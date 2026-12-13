@@ -1,5 +1,5 @@
-/* 2026-10-08 : /admin → « Notifications push » (préférences push de l'admin). Rien n'est envoyé
-   automatiquement : abonnement, retrait et test ne partent que sur un clic. Textes : adminPush.* (i18n.js). */
+/* 2026-10-08: /admin → « Notifications push » (admin push preferences). Nothing is sent
+   automatically: subscribe, unsubscribe and test only happen on a click. Texts: adminPush.* (i18n.js). */
 (function () {
   'use strict';
   var root = document.getElementById('overview-push');

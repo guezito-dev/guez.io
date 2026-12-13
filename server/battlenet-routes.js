@@ -275,8 +275,8 @@ function pickBestLeaderboardMatch(matches) {
   return [...matches].sort((a, b) => (Number(b.player?.score) || 0) - (Number(a.player?.score) || 0))[0];
 }
 
-// 2026-11-02 battlenet-ui : page /profile/battlenet refaite (thème site, i18n, multi-sélection).
-// Les helpers ci-dessous ne servent qu'à cette page ; la carte du profil garde BATTlenET_ROSTER_CSS.
+// 2026-11-02 battlenet-ui: /profile/battlenet page redone (site theme, i18n, multi-selection).
+// The helpers below are only for this page; the profile card keeps BATTlenET_ROSTER_CSS.
 const BNET_VERIFY_BATCH_MAX = db.VERIFIED_CHARACTERS_PER_USER_MAX;
 const BNET_VERIFY_VALUE_MAX_LEN = 160;
 const BNET_VERIFY_RESULT_COOKIE = 'bnetVerifyResult';
@@ -285,19 +285,19 @@ const BNET_VERIFY_RESULT_TTL_MS = 2 * 60 * 1000;
 const BNET_MAX_LEVEL = 90;
 const BNET_VERIFY_ERROR_CODES = new Set(['none', 'too_many', 'invalid', 'rate', 'busy']);
 const BNET_VERIFY_RESULT_MAX_BYTES = 3072;
-// C1 (revue SEC) : limite mémoire par userId sur POST /profile/verify-character.
-// 5 envois / minute, 30 / heure (fenêtre glissante), un seul envoi en cours par utilisateur.
-// Mémoire bornée : horodatages <= 30 par utilisateur, purge des inactifs (> 1 h) au plus une fois
-// par minute, et au-delà de BNET_VERIFY_RATE_MAX_KEYS utilisateurs on retire le plus ancien.
-// Un restart remet les compteurs à zéro (accepté).
+// C1 (SEC review): memory limit per userId on POST /profile/verify-character.
+// 5 sendings / minute, 30 / hour (sliding window), only one sending in progress per user.
+// Bounded memory: timestamps <= 30 per user, purge of inactives (> 1 hour) at most once
+// per minute, and beyond BNET_VERIFY_RATE_MAX_KEYS users we remove the oldest.
+// A restart resets the counters to zero (accepted).
 const BNET_VERIFY_RATE_PER_MINUTE = 5;
 const BNET_VERIFY_RATE_PER_HOUR = 30;
 const BNET_VERIFY_RATE_MAX_KEYS = 5000;
 const BNET_MINUTE_MS = 60 * 1000;
 const BNET_HOUR_MS = 60 * 60 * 1000;
-const bnetVerifyHits = new Map(); // String(userId) -> horodatages (ms) des envois acceptés dans l'heure
-const bnetVerifyInFlight = new Map(); // String(userId) -> début (ms) de l'envoi en cours
-// Un envoi bloqué (appel Blizzard ou refresh token sans fin) ne verrouille pas l'utilisateur plus de 2 min.
+const bnetVerifyHits = new Map(); // String(userId) -> timestamps (ms) of submissions accepted within the hour
+const bnetVerifyInFlight = new Map(); // String(userId) -> start (ms) of current sending
+// A blocked sending (Blizzard call or endless refresh token) does not lock the user for more than 2 min.
 const BNET_VERIFY_INFLIGHT_STALE_MS = 2 * 60 * 1000;
 let bnetVerifyLastSweep = 0;
 
@@ -311,7 +311,7 @@ function sweepBnetVerifyHits(now) {
   bnetVerifyLastSweep = now;
 }
 
-/** Réserve un envoi pour cet utilisateur. Retourne null si accepté (à libérer), sinon 'busy' ou 'rate'. */
+/** Reserve a shipment for this user. Returns null if accepted (to be released), otherwise 'busy' or 'rate'. */
 function acquireBnetVerifySlot(userId, now = Date.now()) {
   const key = String(userId);
   const started = bnetVerifyInFlight.get(key);
@@ -327,7 +327,7 @@ function acquireBnetVerifySlot(userId, now = Date.now()) {
     return 'rate';
   }
   hits.push(now);
-  bnetVerifyHits.delete(key); // réinsertion en fin : l'ordre de la Map = du moins au plus récent
+  bnetVerifyHits.delete(key); // reinsertion at the end: the order of the Map = from least to most recent
   if (bnetVerifyHits.size >= BNET_VERIFY_RATE_MAX_KEYS) bnetVerifyHits.delete(bnetVerifyHits.keys().next().value);
   bnetVerifyHits.set(key, hits);
   bnetVerifyInFlight.set(key, now);
@@ -339,9 +339,9 @@ function releaseBnetVerifySlot(userId) {
 }
 
 /**
- * C1 : recherche dans les classements avec cache par requête. Même résultat que
- * findPlayerAcrossBoards (lib/leaderboard-lookup), mais chaque fichier full-leaderboard-*.json
- * n'est lu et parsé qu'une fois par envoi, même pour 12 personnages.
+ * C1: search in rankings with cache by query. Same result as
+ * findPlayerAcrossBoards (lib/leaderboard-lookup), but every full-leaderboard-*.json file
+ * is only read and parsed once per sending, even for 12 characters.
  */
 function createBoardLookup(rootDir) {
   const indexes = new Map(); // chemin -> Map(playerKey -> joueur) | null
@@ -386,9 +386,9 @@ function createBoardLookup(rootDir) {
 }
 
 /**
- * N3 + N4 : cookie de résultats lié à l'utilisateur ({ u, t, r }) et plafonné à
- * BNET_VERIFY_RESULT_MAX_BYTES une fois encodé (signature comprise, estimation haute).
- * Les résultats qui ne tiennent pas sont comptés dans t (totaux) mais pas listés.
+ * N3 + N4: results cookie linked to the user ({ u, t, r }) and capped at
+ * BNET_VERIFY_RESULT_MAX_BYTES once encoded (signature included, high estimate).
+ * Results that do not hold are counted in t (totals) but not listed.
  */
 function buildBnetVerifyResultCookie(userId, results) {
   const total = { n: results.length, ok: results.filter((r) => r.s !== 'err').length };
@@ -570,7 +570,7 @@ function bnetClassIdForCharacter(char) {
   return Number(char?.playableClassId) || CLASS_NAME_TO_ID[String(char?.playableClass || '').toLowerCase()] || null;
 }
 
-/** Nom de classe traduit par le site (wow.class.*), jamais le libellé Blizzard fr_FR. */
+/** Class name translated by the site (wow.class.*), never the wording Blizzard fr_FR. */
 function renderBnetClassLabel(classId) {
   const slug = bnetClassSlug(classId);
   if (!slug) return '';
@@ -585,7 +585,7 @@ function prettifyRealmSlug(slug) {
     .join(' ');
 }
 
-/** Nom affiché du royaume : celui du roster Blizzard (« Vol'jin »), sinon le slug mis en forme. */
+/** Displayed name of the realm: that of the Blizzard roster (« Vol'jin »), otherwise the formatted slug. */
 function bnetRealmDisplayName(realmSlug, roster) {
   const canon = canonicalRealmSlug(realmSlug);
   const hit = (roster || []).find((c) => c.realmSlugCanonical === canon && c.realmName);
@@ -737,10 +737,10 @@ function renderBnetRosterPanel(roster, verifiedList, csrf) {
     </form>`;
 }
 
-/** Lit le cookie signé de résultats (écrit par POST /profile/verify-character), valide sa forme. */
+/** Reads the results signed cookie (written by POST /profile/verify-character), validates its form. */
 function readBnetVerifyResults(req, userId) {
   const raw = req.signedCookies?.[BNET_VERIFY_RESULT_COOKIE];
-  // N3 : ignoré s'il appartient à un autre utilisateur (ou ancien format sans u).
+  // N3: ignored if it belongs to another user (or old format without u).
   if (!raw || typeof raw !== 'object' || raw.u !== String(userId) || !Array.isArray(raw.r)) return null;
   const out = [];
   for (const r of raw.r.slice(0, BNET_VERIFY_BATCH_MAX)) {
@@ -827,9 +827,9 @@ function renderBnetConfirmModal() {
 }
 
 /**
- * Sélection envoyée par le formulaire : une chaîne (ancien formulaire, un seul personnage)
- * ou un tableau de chaînes `nom|royaume|id`. Tout le reste (objet qs, élément non-chaîne,
- * valeur trop longue) est refusé en bloc. Doublons fusionnés, plafond = limite par compte.
+ * Selection sent by the form: a string (old form, a single character)
+ * or an array of strings `nom|royaume|id`. Everything else (qs object, non-string element,
+ * value too long) is refused en bloc. Merged duplicates, cap = limit per account.
  */
 function parseVerifySelection(rawValue) {
   let values;
@@ -861,10 +861,10 @@ function bnetVerifyError(code, message) {
 }
 
 /**
- * Vérifie un personnage (logique de l'ancienne route, inchangée) contre un roster déjà chargé.
- * Synchrone : une boucle de plusieurs personnages ne laisse pas d'autre requête s'intercaler
- * entre le contrôle du plafond et l'écriture. Nom, royaume et id viennent du roster Blizzard,
- * la valeur du formulaire ne sert qu'à choisir le personnage.
+ * Checks a character (old route logic, unchanged) against an already loaded roster.
+ * Synchronous: a loop of several characters does not allow other requests to intervene
+ * between ceiling control and writing. Name, realm and id come from the Blizzard roster,
+ * the value of the form is only used to choose the character.
  */
 function verifyRosterCharacter(findAcrossBoards, user, roster, item) {
   logBattlenetEvent(db, {
@@ -928,7 +928,7 @@ function verifyRosterCharacter(findAcrossBoards, user, roster, item) {
   }
 }
 
-/** Script de la page /profile/battlenet : multi-sélection, compteur, anti double envoi, modale de confirmation. */
+/** /profile/battlenet page script: multi-selection, counter, anti double sending, confirmation modal. */
 const BNET_PAGE_SCRIPT = `(function () {
   document.documentElement.classList.remove('pwa-refreshing');
   var refreshBtn = document.getElementById('pwa-refresh-btn');
@@ -952,7 +952,7 @@ const BNET_PAGE_SCRIPT = `(function () {
     });
   })();
 
-  // Avatar absent : on retire l'image (pas de onerror inline, bloqué par la CSP) pour laisser l'initiale.
+  // Avatar absent: we remove the image (no inline onerror, blocked by the CSP) to leave the initial.
   document.querySelectorAll('img[data-bnet-avatar]').forEach(function (img) {
     function drop() { img.remove(); }
     if (img.complete && img.naturalWidth === 0) drop(); else img.addEventListener('error', drop);
@@ -1039,7 +1039,7 @@ const BNET_PAGE_SCRIPT = `(function () {
       var checked = picks.filter(function (p) { return p.checked; }).length;
       if (sending || checked === 0) { e.preventDefault(); return; }
       sending = true;
-      // Les cases restent soumises : on ne les désactive pas avant l'envoi (une case disabled n'est pas postée).
+      // The boxes remain submitted: we do not deactivate them before sending (a disabled box is not posted).
       submit.disabled = true;
       submit.classList.add('is-busy');
       submit.setAttribute('aria-busy', 'true');
@@ -1687,7 +1687,7 @@ function registerBattlenetRoutes(app, { ROOT, requireAuth, errorPage }) {
     let slotTaken = false;
     try {
       assertValidCsrf(req);
-      // C1 : limite par utilisateur (pas par IP) avant tout travail ; refus = aucun appel Blizzard.
+      // C1: limit per user (not per IP) before any work; refusal = no Blizzard call.
       const limited = acquireBnetVerifySlot(req.user.id);
       if (limited) return res.redirect(`/profile/battlenet?verify_error=${limited}`);
       slotTaken = true;
@@ -1705,7 +1705,7 @@ function registerBattlenetRoutes(app, { ROOT, requireAuth, errorPage }) {
         return res.redirect(`/profile/battlenet?verify_error=${selection.error}`);
       }
 
-      // Un seul appel Blizzard (sans cache) pour toute la sélection, puis boucle synchrone.
+      // A single Blizzard call (without cache) for the entire selection, then synchronous loop.
       const { roster } = await getRosterForUser(req.user.id, { bypassCache: true });
       const actor = { id: req.user.id, username: user?.username };
       const findAcrossBoards = createBoardLookup(ROOT);

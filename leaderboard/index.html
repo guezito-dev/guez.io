@@ -93,7 +93,7 @@
       font-size: 0.8125rem;
       padding: 0.12rem 0.34rem;
     }
-    /* Tri du leaderboard (2026-10-24) : état dans l'URL ?tri=gain24h, rendu serveur via #content-0[data-lb-sort] */
+    /* Leaderboard sorting (2026-10-24): status in URL ?tri=gain24h, server rendered via #content-0[data-lb-sort] */
     .lb-th-sort {
       display: inline-flex;
       align-items: center;
@@ -414,7 +414,7 @@
     .board-role-specs.is-visible {
       display: flex;
     }
-    /* 2026-10-08 : réserve la hauteur du tableau au premier chargement (le footer ne saute plus quand les lignes arrivent). */
+    /* 2026-10-08: reserves the height of the table on first loading (the footer no longer jumps when the lines arrive). */
     #content-0.lb-first-load { min-height: 100vh; }
     .lb-search-block {
       margin-top: 1.25rem;
@@ -1659,7 +1659,7 @@
   </style>
   <link rel="stylesheet" href="/vendor/slot-text/style.css">
   <link rel="stylesheet" href="/assets/tailwind.css?v=20261007notagline">
-  <!-- 2026-10-24 polices auto-hébergées : Rubik 800 sur le classement (validé via /admin/previews/fonts?v=rubik) -->
+  <!-- 2026-10-24 self-hosted fonts: Rubik 800 on the ranking (validated via /admin/previews/fonts?v=rubik) -->
   <link rel="preload" href="/assets/fonts/rubik-latin-var.woff2?v=20261024r" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/fonts/fonts.css?v=20261024b">
   <style id="lb-font-rubik" data-v="20261024rubik">
@@ -1740,7 +1740,7 @@
     <!-- BNET_PROMO_SLOT -->
 
     <script>
-      // 2026-10-08 : afficher la promo invité dès le parsing (avant, elle apparaissait après le JS et poussait la toolbar et le tableau vers le bas).
+      // 2026-10-08: display the guest promo from the parsing (before, it appeared after the JS and pushed the toolbar and the table down).
       (function () {
         try {
           var auth = window.__GUEZ_AUTH__;
@@ -1754,8 +1754,8 @@
       })();
     </script>
     <!-- LB_TOOLBAR_BEGIN -->
-    <!-- 2026-10-08 : bloc remplacé côté serveur par la toolbar finale (lib/leaderboard-toolbar-ssr.js) quand la saison a des rôles. Sinon, rendu legacy ci-dessous. -->
-    <!-- SÉLECTEUR DE CLASSEMENT - 2 groupes séparés -->
+    <!-- 2026-10-08: block replaced on the server side by the final toolbar (lib/leaderboard-toolbar-ssr.js) when the season has roles. Otherwise, legacy rendering below. -->
+    <!-- LEADERBOARD SELECTOR - 2 separate groups -->
     <div id="board-selector" class="flex flex-wrap items-center gap-1 mb-0">
       <button type="button" id="board-druid-tank"
               class="board-btn board-btn-active p-2 flex items-center justify-center" title="Druid Guardian" aria-label="Druid Guardian"><img src="https://assets-ng.maxroll.gg/images/wow/build-guides/class-icons/druid-guardian-class-icon.webp" class="w-6 h-6" alt=""></button>
@@ -2094,7 +2094,7 @@
     let displayedTopKeys = new Set();
     let currentView = 'fr'; // EU button removed for now - only FR view
     let isLoadingData = false;
-    let currentLoadId = 0; // anti-stale pour les fetches async quand on change vite de board/view
+    let currentLoadId = 0; // anti-stale for async fetches when switching board/view quickly
     const RIO_TIERS_STORAGE_KEY = 'guez-rio-score-tiers-v1';
     let rioScoreTiers = null;
     let rioScoreTiersPromise = null;
@@ -2111,7 +2111,7 @@
 
     let currentLeaderboardData = [];
     let rankOrderedRows = [];
-    // Tri gain 24h : un seul sens (plus haut d'abord), état dans l'URL ?tri=gain24h (rendu serveur, bouton Retour).
+    // 24h gain sort: only one direction (highest first), state in the URL?tri=gain24h (server rendering, Back button).
     const GAIN_SORT_PARAM = 'tri';
     function readGainSortFromUrl() {
       try {
@@ -2120,7 +2120,7 @@
         return null;
       }
     }
-    try { localStorage.removeItem('guez-lb-gain-sort'); } catch { /* ancien tri localStorage, abandonné */ }
+    try { localStorage.removeItem('guez-lb-gain-sort'); } catch { /* old sort localStorage, abandoned */ }
     let gainSortDir = readGainSortFromUrl();
     let seasonCutoffs = null;
     const GUEZ_SEASON = window.__GUEZ_SEASON__ || {
@@ -2254,7 +2254,7 @@
         return;
       }
 
-      // 2026-10-07 : cut-offs cliquables -> page Raider.io des cut-offs (saison affichée, EU)
+      // 2026-10-07: clickable cut-offs -> Raider.io cut-off page (season displayed, EU)
       const cutoffsUrl = 'https://raider.io/mythic-plus/cutoffs/' + encodeURIComponent((GUEZ_SEASON && (GUEZ_SEASON.rioSlug || GUEZ_SEASON.id)) || 'season-mn-2') + '/eu';
       const cutoffsTitle = (document.documentElement.lang || '').startsWith('fr') ? 'Voir les cut-offs sur Raider.io' : 'View cutoffs on Raider.io';
       const parts = [];
@@ -2893,7 +2893,7 @@
           return `<div class="board-role-specs" data-board-role-specs="${role}" role="group" data-i18n-aria-label="${meta.i18n}" aria-label="${meta.label}">${specs.map(specButton).join('')}</div>`;
         }).join('');
         selector.classList.add('board-selector--roles');
-        // 2026-10-08 : toolbar déjà rendue côté serveur (pas de flash de l'ancien sélecteur).
+        // 2026-10-08: toolbar already rendered on the server side (no flash of the old selector).
         if (selector.dataset.ssrToolbar !== '1') selector.innerHTML =
           `<div class="board-selector-bar"><div class="board-role-chips">${chips}${allSpecsHtml}</div></div>` +
           panels;
@@ -3069,7 +3069,7 @@
       }
       syncGainSortHeader();
       applyGainSortWhenIdle();
-      // Pas de guezTrack ici : 'lb_sort_gain24h' n'est pas dans ALLOWED_TYPES (lib/site-events.js), chaque clic finissait en 400.
+      // No guezTrack here: 'lb_sort_gain24h' is not in ALLOWED_TYPES (lib/site-events.js), every click ended in 400.
     }
 
     function paintBoardRows(rows, { append = false } = {}) {
@@ -3225,11 +3225,11 @@
         await loadLeaderboard();
         loadSearchData();
       } catch (e) {
-        // Le loadLeaderboard gère déjà les erreurs et le nettoyage,
-        // ce catch est une sécurité supplémentaire.
+        // The loadLeaderboard already handles errors and cleanup,
+        // this catch is additional security.
         console.error('Board load error (outer):', e);
       } finally {
-        // le flag est déjà géré à l'intérieur de loadLeaderboard via myLoadId
+        // the flag is already managed inside loadLeaderboard via myLoadId
       }
     }
 
@@ -5247,8 +5247,8 @@
       isLoadingData = true;
       displayedTopKeys = new Set();
 
-      // Nettoie tout de suite les tableaux et affiche "Chargement..."
-      // → plus de données précédentes qui restent visibles pendant le switch
+      // Immediately cleans the tables and displays "Chargement..."
+      // → no more previous data remaining visible during the switch
       const tbody = document.getElementById("tablebody");
       const grid = document.getElementById("mobile-grid");
       if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">${i18nT('lb.loading')}</td></tr>`;
@@ -5294,7 +5294,7 @@
         currentLeaderboardData = data;
         seedTwitchProfilesFromPlayers(config.mergeAll ? allPlayers : data);
 
-        // === VÉRIFICATIONS ROBUSTES ===
+        // === ROBUST VERIFICATIONS ===
         if (!Array.isArray(data) || data.length === 0) {
           const msg = i18nT('lb.noData');
           if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">${msg}</td></tr>`;
@@ -5304,7 +5304,7 @@
           return;
         }
 
-      // === TABLEAU DESKTOP - FR only (full columns) ===
+      // === DESKTOP TABLE - FR only (full columns) ===
       // Ensure EU RANK and GAIN columns are visible (FR only mode with full columns)
       const thead = document.querySelector('#content-0 thead tr');
       if (thead) {
@@ -5327,7 +5327,7 @@
       } finally {
         if (myLoadId === currentLoadId) {
           isLoadingData = false;
-          // 2026-10-08 : fin du premier chargement, on libère la hauteur réservée.
+          // 2026-10-08: end of the first loading, we release the reserved height.
           document.getElementById('content-0')?.classList.remove('lb-first-load');
         }
       }
@@ -6019,7 +6019,7 @@
       renderEuCutoffsBar();
       setupSearchListeners();
       document.getElementById('all-specs-load-more')?.addEventListener('click', loadMoreAllSpecs);
-      // Défini dans le <script type="module"> (portée module) et exposé via window : exécuté avant load.
+      // Defined in <script type="module"> (module scope) and exposed via window: executed before load.
       if (typeof window.refreshLeaderboardI18n === 'function') window.refreshLeaderboardI18n();
       document.getElementById('content-0')?.classList.remove('hidden');
     };
@@ -6111,7 +6111,7 @@
       }
     }
 
-    // Les fonctions d'un module ne sont pas globales : le window.onload du script classique l'appelle via window.
+    // A module's functions are not global: the classic script's window.onload calls it via window.
     window.refreshLeaderboardI18n = refreshLeaderboardI18n;
     window.addEventListener('guez:langchange', refreshLeaderboardI18n);
 

@@ -139,7 +139,7 @@ async function prewarmPlayer(entry) {
     return false;
   }
 
-  // Double check rapide au cas où le quota aurait bougé
+  // Quick double check in case the quota has moved
   try {
     const q = await fetchWclRateLimitData({ usageSource: 'cron:prewarm-logpanel', timeoutMs: 4000 });
     if (q && q.limitPerHour > 0) {
@@ -197,7 +197,7 @@ async function prewarmPlayer(entry) {
 }
 
 async function main() {
-  // Toujours vérifier le quota avant tout pré-warm Lean
+  // Always check the quota before any Lean pre-warm
   let quota = null;
   try {
     quota = await fetchWclRateLimitData({
@@ -205,7 +205,7 @@ async function main() {
       timeoutMs: 6000
     });
   } catch (e) {
-    // On continue prudemment si la vérification quota échoue
+    // We continue cautiously if the quota check fails
   }
 
   if (quota && quota.limitPerHour > 0) {
@@ -238,7 +238,7 @@ async function main() {
   state.lastRunAt = new Date().toISOString();
 
   try {
-    // Exécuter le pré-warm sous la source 'cron:prewarm-logpanel' pour tracking précis des pts
+    // Run the pre-warm under the 'cron:prewarm-logpanel' source for precise tracking of pts
     await runWithWclUsageSource('cron:prewarm-logpanel', async () => {
       await prewarmPlayer(entry);
     });
@@ -250,7 +250,7 @@ async function main() {
 }
 
 if (require.main === module) {
-  // Script activé avec protection quota (arrêt à 40% utilisé)
+  // Script enabled with quota protection (stop at 40% used)
   main().catch((err) => {
     console.error('Erreur fatale dans le pré-warm WCL:', err);
     process.exit(1);

@@ -1,141 +1,141 @@
-# Exigences — panneau Timed Keys / WCL (vue preview `/player`)
+# Requirements — Timed Keys / WCL panel (preview view `/player`)
 
-**Lire ce fichier avant toute modification du log panel WCL.**  
-Dernière mise à jour : 2026-10-09 (règle 1b « run WCL pas encore sur Raider.io » ; règle 3 et « Interdit » alignés sur la règle active : log de la run affichée, jamais mélangé). Avant : 2026-07-11.
+**Read this file before making any modification to the WCL log panel.**  
+Last update: 2026-10-09 (rule 1b « run WCL pas encore sur Raider.io »; rule 3 and « Interdit » aligned with the active rule: log of the run displayed, never mixed). Before: 2026-07-11.
 
-> Ce document existe parce que les mêmes demandes ont été répétées plusieurs fois en session.
-> Toute régression listée ci-dessous est un **bug**, pas un choix de design.
+> This document exists because the same requests were repeated several times in session.
+> Any regression listed below is a **bug**, not a design choice.
 
 ---
 
-## Règle principale — une ligne par donjon = une run = un fight
+## Main rule — one line per dungeon = one run = one fight
 
-Pour chaque **donjon** affiché dans « Timed keys » :
+For each **dungeon** displayed in “Timed keys”:
 
-1. Pour chaque donjon, la ligne affichée est la **dernière run** au **plus haut niveau** de clé (best runs + recent runs Raider.io). Une +18 plus récente remplace une +18 plus ancienne même si le score Rio est un peu plus bas. Une +19 reste devant une +18 plus récente.
-1b. **Run timée vue sur Warcraft Logs mais pas encore sur Raider.io** (depuis 2026-10-09, `lib/wcl-pending-runs.js`, appelé juste après `pickDisplayedTimedRuns`) : si le cache `encounterRankings` WCL **déjà présent** du joueur (lecture cache-only, **0 requête WCL** en plus) contient pour ce donjon un fight
-   - timé de façon **certaine** : médaille WCL `bronze`/`silver`/`gold` (`none` = dépassé) **et** durée ≤ timer Raider.io du donjon (`par_time_ms` de la ligne) ; sans timer connu → ignoré ;
-   - **absent de Raider.io** : aucune run Rio (best + recent, timée ou non) du même donjon au même niveau avec une durée à ±2,5 s ou une fin à ±15 min ;
-   - de la saison active ;
-   - de **niveau plus haut** que la ligne Rio, **ou même niveau et plus récent** ;
+1. For each dungeon, the line displayed is the **last run** at the **highest key level** (best runs + recent runs Raider.io). A more recent +18 replaces an older +18 even if the Rio score is a little lower. A +19 remains ahead of a more recent +18.
+1b. **Timed run seen on Warcraft Logs but not yet on Raider.io** (since 2026-10-09, `lib/wcl-pending-runs.js`, called just after `pickDisplayedTimedRuns`): if the player's `encounterRankings` WCL cache **already present** (cache-only read, **0 WCL requests** in addition) contains a fight for this dungeon
+   - timed with **certainty**: WCL medal `bronze`/`silver`/`gold` (`none` = over time) **and** duration ≤ Raider.io timer of the dungeon (`par_time_ms` of the line); without known timer → ignored;
+   - **absent from Raider.io**: no Rio run (best + recent, timed or not) of the same dungeon at the same level with a duration within ±2.5 s or an end within ±15 min;
+   - from the active season;
+   - **higher level** than the Rio line, **or same level and more recent**;
    
-   alors ce fight **remplace** la ligne (le plus haut, puis le plus récent). Tout vient de **ce fight** : temps restant (timer Rio − durée WCL), date (début + durée), lien WCL, DPS (`amount`), Parse % (`todayPercent`), couleur ; Deaths / Def % calculés ensuite sur ce même fight. **Score Rio = aucun** (WCL ne donne pas le score Rio, on n’invente pas) ; le lien Rio de la ligne pointe vers le profil. Upgrades : seuils 0,8 / 0,6 du timer recoupés avec la médaille, la plus petite valeur gagne (non affiché dans le tableau). `keystone_run_id` = `wcl-<code>-<fight>`. Une run WCL dépassée ne remplace **jamais** une run timée. Quand Raider.io ingère la run (même durée), elle est exclue et la ligne redevient **naturellement** la run Rio (même fight), sans doublon. Le tableau « Recent timed keys » reste 100 % Raider.io. Le module ne fait que lire le cache : si le cache rankings n’a pas encore le fight (pas de visite connectée récente / prewarm), la ligne reste Rio.
-1c. **Depuis 2026-10-25 (`lib/best-dps-timed-runs.js`, appelé après la règle 1b)** : à **même niveau timé**, la ligne est la run Raider.io (best + recent) qui a le **DPS WCL le plus élevé** (`amount` du cache encounterRankings, cache-only, apparié niveau + durée ±2,5 s). Toute la ligne vient de **cette** run (temps, date, score, lien, DPS, Parse %, morts, Def %) — on change la run choisie, on ne mélange jamais (règle 2 inchangée). Le niveau le plus haut reste prioritaire. Si le DPS de la ligne ou du candidat est inconnu (pas de cache / pas de log) → sélection 1/1b conservée. Cas d’origine : Guez-Vol’jin KR +21, 296 816 DPS (24/10 23:34Z) affiché au lieu de 304 980 DPS (24/10 19:36Z). **Depuis 2026-10-29** : (a) si le DPS de la ligne est inconnu (cas normal juste après une nouvelle run : son fight n’est pas encore dans le cache) et qu’un concurrent de même niveau existe, **une** lecture rankings normale est faite avant de choisir (cache frais < 30 min sinon WCL, timeout 5 s, budget 8 s par page), seulement pour un utilisateur métriques quand le quota n’est pas en pause (mêmes garde-fous que `/wcl-log-panel`) ; (b) Raider.io ne donnant que 10 runs récentes + 1 best par donjon, un fight WCL **timé de façon certaine** (médaille + durée ≤ timer, saison active) de même niveau, absent du pool Rio, au DPS strictement supérieur devient la ligne, construite comme une ligne 1b (tout vient de ce fight, score Rio vide). Cas : Guez-Vol’jin BV +22, 407 860 DPS (29/10 00:51Z) affiché au lieu de 437 021 DPS (25/10 22:09Z) ; AOF +22 440 704 (24/10) au lieu de 446 517 (22/10, sortie des runs récentes Rio).
-2. Le log, le DPS et le Parse % viennent de **cette** run (celle de la ligne), pas d’un autre fight du même niveau — même si un autre fight du même donjon + niveau a un meilleur DPS.
-3. Deaths et Def % doivent correspondre à **ce même log** (celui de la run affichée), pas à un autre run du même +N.
+   then this fight **replaces** the line (the highest, then the most recent). Everything comes from **this fight**: remaining time (Rio timer − WCL duration), date (start + duration), WCL link, DPS (`amount`), Parse % (`todayPercent`), color; Deaths / Def % then calculated on this same fight. **Rio score = none** (WCL does not give the Rio score, we are not making this up); the Rio link in the line points to the profile. Upgrades: thresholds 0.8 / 0.6 of the timer intersected with the medal, the smallest value wins (not displayed in the table). `keystone_run_id` = `wcl-<code>-<fight>`. An over-time WCL run **never** replaces a timed run. When Raider.io ingests the run (same duration), it is excluded and the line becomes **naturally** the Rio run (same fight), without duplicates. The “Recent timed keys” table remains 100% Raider.io. The module only reads the cache: if the rankings cache does not yet have the fight (no recent connected visit / prewarm), the line remains Rio.
+1c. **Since 2026-10-25 (`lib/best-dps-timed-runs.js`, called after rule 1b)**: at **same timed level**, the line is the Raider.io run (best + recent) which has the **highest WCL DPS** (`amount` of encounterRankings cache, cache-only, matched level + duration ±2.5 s). The whole line comes from **this** run (time, date, score, link, DPS, Parse %, deaths, Def%) — we change the chosen run, we never mix (rule 2 unchanged). The highest level remains priority. If the DPS of the line or candidate is unknown (no cache / no log) → selection 1/1b kept. Original case: Guez-Vol'jin KR +21, 296,816 DPS (24/10 23:34Z) displayed instead of 304,980 DPS (24/10 19:36Z). **Since 2026-10-29**: (a) if the DPS of the line is unknown (normal case just after a new run: its fight is not yet in the cache) and a competitor of the same level exists, **a** normal rankings reading is done before choosing (fresh cache < 30 min otherwise WCL, timeout 5 s, budget 8 s per page), only for a metric user when the quota is not paused (same guardrails as `/wcl-log-panel`); (b) Raider.io giving only 10 recent runs + 1 best per dungeon, a WCL fight **timed with certainty** (medal + duration ≤ timer, active season) of the same level, absent from the Rio pool, with strictly higher DPS becomes the line, constructed like a 1b line (everything comes from this fight, empty Rio score). Case: Guez-Vol’jin BV +22, 407,860 DPS (29/10 00:51Z) displayed instead of 437,021 DPS (25/10 22:09Z); AOF +22 440 704 (24/10) instead of 446 517 (22/10, dropped out of Rio's recent runs).
+2. The log, DPS and Parse % come from **this** run (the one in the line), not from another fight of the same level — even if another fight of the same dungeon + level has better DPS.
+3. Deaths and Def % must correspond to **this same log** (that of the displayed run), not to another run of the same +N.
 
-### Interdit explicitement
+### Explicitly prohibited
 
-- **Ne jamais** remplacer le log de la run affichée par le « meilleur DPS » d’un **autre** fight du même donjon + niveau (ancienne règle « meilleur DPS », abandonnée le 2026-09-30).
-- **Ne jamais** mélanger dans une ligne le temps / la date d’une run et le DPS, le Parse %, les Deaths ou le Def % d’un autre fight.
-- **Ne jamais** afficher une run WCL non certaine comme timée (pas de médaille, pas de timer, ou durée > timer).
+- **Never** replace the log of the run displayed with the « meilleur DPS » of **another** fight of the same dungeon + level (old « meilleur DPS » rule, abandoned on 2026-09-30).
+- **Never** mix in a line the time / date of a run and the DPS, Parse%, Deaths or Def% of another fight.
+- **Never** display an uncertain WCL run as timed (no medal, no timer, or duration > timer).
 
 ---
 
-## Parse % (tooltip + couleur)
+## Parse % (tooltip + color)
 
-Depuis 2026-09-25, Warcraft Logs n’affiche plus le Key % sur le log. Le pourcentage affiché est le **Parse %** tel qu’imprimé sur la page du report WCL (damage-done) pour **ce fight** = percentile **au niveau de clé** (bracket), valeur **actuelle**, arrondie **à l’entier inférieur** (74,43 → 74).
+Since 2026-09-25, Warcraft Logs no longer displays the Key % on the log. The percentage displayed is the **Parse %** as printed on the WCL (damage-done) report page for **this fight** = percentile **at key level** (bracket), **current** value, rounded **down to the nearest integer** (74.43 → 74).
 
-**Attention : le nom du champ dépend du payload WCL** (vérifié 2026-09-30, Base-Vol'jin DON +19 `t46rgGTZvWAkq2hB#fight=11` → WCL 74) :
+**Attention: the name of the field depends on the WCL payload** (verified 2026-09-30, Base-Vol'jin DON +19 `t46rgGTZvWAkq2hB#fight=11` → WCL 74):
 
-| Source | Champ à utiliser | Ne pas utiliser |
+| Source | Field to use | Do not use |
 |---|---|---|
-| `character.encounterRankings(byBracket: true)` | `todayPercent` (repli `rankPercent`) | `rankPercent` seul = historique (figé au moment du log) |
-| `report.rankings(fightIDs)` | **`bracketPercent`** | `rankPercent` = tous niveaux de clé (≈ 99 partout) → **jamais** |
+| `character.encounterRankings(byBracket: true)` | `todayPercent` (fallback `rankPercent`) | `rankPercent` alone = history (frozen at log time) |
+| `report.rankings(fightIDs)` | **`bracketPercent`** | `rankPercent` = all key levels (≈ 99 everywhere) → **never** |
 
-Code : `wclRankPercentFromEntry` / `wclFightParsePercentFromCharacter` (`lib/wcl-parse-color.js`). Un fight où tout le groupe est à 0/0 (rank = totalParses) = non classé → pas de parse (pas un 0).
+Code: `wclRankPercentFromEntry` / `wclFightParsePercentFromCharacter` (`lib/wcl-parse-color.js`). A fight where the whole group is at 0/0 (rank = totalParses) = unranked → no parse (not a 0).
 
-1. Afficher un **pourcentage** au survol du DPS (tooltip « Parse % »).
-2. Le **pourcentage et la couleur** doivent correspondre au **même fight** que le DPS affiché.
-3. La ligne donjon est la **dernière run** au plus haut niveau de clé (best + recent Raider.io, ou run WCL pas encore sur Raider.io selon la règle 1b), pas une run plus ancienne au score Rio légèrement supérieur.
-4. La **couleur du texte DPS** suit le parse WCL (couleur du percentile), comme sur warcraftlogs.com.
-5. DPS affiché en **gras** (`.player-log-dps-metric`).
+1. Display a **percentage** when hovering over the DPS (“Parse %” tooltip).
+2. The **percentage and color** must correspond to the **same fight** as the DPS displayed.
+3. The dungeon line is the **latest run** at the highest key level (best + recent Raider.io, or WCL run not yet on Raider.io per rule 1b), not an older run at slightly higher Rio score.
+4. The **DPS text color** follows the WCL parse (percentile color), as on warcraftlogs.com.
+5. DPS displayed in **bold** (`.player-log-dps-metric`).
 
-### Interdit
+### Prohibited
 
-- DPS affiché **sans** couleur ni tooltip Parse % quand WCL a les données.
-- Parse % ou couleur issus d’un fight différent de celui du DPS affiché.
+- DPS displayed **without** color or tooltip Parse % when WCL has the data.
+- Parse % or color from a fight different from that of the DPS displayed.
 
 ---
 
 ## Deaths / Def %
 
-1. Doivent se remplir en **quelques secondes** après chargement de la page — **jamais de spinner infini**.
-2. Si WCL ne répond pas dans le délai (~15 s max côté client) : afficher `n/a`, pas un loader éternel.
-3. Les insights sont récupérés pour l’URL WCL de la **run affichée** (après résolution de l’URL), **pas avant** un éventuel changement d’URL.
+1. Must fill within **a few seconds** after page load — **never infinite spinner**.
+2. If WCL does not respond within the time limit (~15 s max on the client side): display `n/a`, not an eternal loader.
+3. Insights are retrieved for the WCL URL of the displayed **run** (after URL resolution), **not before** a possible URL change.
 
-### Interdit
+### Prohibited
 
-- Spinners Deaths / Def % qui tournent 30+ secondes.
-- Laisser `wcl_insights_ready === false` en réponse API finale.
-
----
-
-## Ordre d’affichage des donjons
-
-1. Trier par **Remaining décroissant** — clés avec le **plus de temps restant** en premier (`par_time_ms - clear_time_ms`).
-2. Les clés en overtime (remaining négatif) passent après celles avec du temps restant.
+- Spinners Deaths / Def % that spin for 30+ seconds.
+- Leave `wcl_insights_ready === false` as final API response.
 
 ---
 
-## Ce qu’il ne faut PAS afficher sur `/player` (preview)
+## Dungeon display order
 
-- Pas de **Top 100 FR** dans les objectifs de saison (retiré volontairement).
-- Pas de **Favorite on board** (retiré volontairement).
+1. Sort by **Remaining descending** — keys with the **most time remaining** first (`par_time_ms - clear_time_ms`).
+2. Keys in overtime (negative remaining) go after those with time remaining.
 
-## Ce qu’il faut garder sur `/player`
+---
 
-- Objectifs **Top 1 % EU** et **Top 0,1 % EU** (barres season goals).
+## What NOT to display on `/player` (preview)
+
+- No **Top 100 FR** in the season objectives (voluntarily removed).
+- No **Favorite on board** (voluntarily removed).
+
+## What to keep on `/player`
+
+- Objectives **Top 1% EU** and **Top 0.1% EU** (season goals bars).
 
 ---
 
 ## Rate limit WCL (429)
 
-- WCL renvoie souvent **429 Too many requests** si trop d’appels GraphQL en parallèle.
-- **Ne jamais** lancer 8+ encounter rankings en même temps : `rankingsConcurrency: 2` max.
-- En cas de 429 : backoff ~90 s, réutiliser le **cache disque** (`data/wcl_encounter_rankings_cache.json`) même périmé.
-- SSR : si rate limit actif, **ne pas** appeler `enrichLogPanelRunUrls` ni `forceRefresh` sur les rankings.
-- Afficher `n/a` plutôt qu’un spinner si les métriques ne sont pas disponibles.
+- WCL often returns **429 Too many requests** if too many GraphQL calls in parallel.
+- **Never** run 8+ encounter rankings at the same time: `rankingsConcurrency: 2` max.
+- In case of 429: backoff ~90 s, reuse the **disk cache** (`data/wcl_encounter_rankings_cache.json`) even if it is expired.
+- SSR: if rate limit active, **do not** call `enrichLogPanelRunUrls` nor `forceRefresh` on rankings.
+- Show `n/a` rather than a spinner if metrics are not available.
 
-## Quota horaire > 90 % (sauf guezio)
+## Hourly quota > 90% (except guezio)
 
-- Si `pointsSpentThisHour / limitPerHour >= 0.90`, **tous les comptes sauf guezio** : pas d’appels métriques WCL (`wcl-log-panel`, `wcl-metrics`, enrich live `wcl-runs`).
-- UI Timed Keys : même traitement que visiteur non connecté (placeholders floutés + encadré). Texte : revenir plus tard, API saturée.
-- guezio continue d’avoir le panneau + la barre de quota admin.
-
----
-
-## Pipeline technique (ordre obligatoire)
-
-1. Hydrater URLs / métriques cache (`hydrateLogPanelRuns`).
-2. Enrichir URLs Rio si manquantes (`enrichLogPanelRunUrls`).
-3. **`applyEncounterRankDpsForRunGroups`** — métriques rankings (DPS / Parse % / couleur) **seulement** si c’est le même fight que la run affichée ; sinon on garde le log de la run (« Keep this run's log »).
-4. **`invalidateStaleRunInsights`** — invalider deaths/def si l’URL de la run a changé.
-5. Hydrater insights cache pour le **nouveau** fight (`hydrateLogPanelInsights`).
-6. Fetch insights WCL (deaths / def) en parallèle (`attachInsightsForRuns` / `processLogPanelRun`).
-7. **`finalizeLogPanelRuns`** avec `abandonInsights: true` — timeout → `n/a`, jamais spinner infini.
-
-### SSR `/player` (preview Guezio)
-
-Le handler **doit** appeler `prepareLogPanelTimedRuns` **avant** `buildLogPanelInitialRows` et `renderPlayerTimedKeysPanel`.
-
-`prepareLogPanelTimedRuns` lance un **fetch WCL complet côté serveur** (budget ~14 s, sous l’écran de chargement) pour que **la première visite** affiche DPS / Deaths / Def % sans refresh. Le client ne complète que si le SSR timeout.
+- If `pointsSpentThisHour / limitPerHour >= 0.90`, **all accounts except guezio**: no WCL metric calls (`wcl-log-panel`, `wcl-metrics`, enrich live `wcl-runs`).
+- UI Timed Keys: same treatment as non-connected visitor (blurred placeholders + box). Text: come back later, API full.
+- guezio continues to have the panel + the admin quota bar.
 
 ---
 
-## Fichiers concernés
+## Technical pipeline (order required)
 
-| Fichier | Rôle |
-|---------|------|
-| `lib/wcl-encounter-rankings.js` | `bestBracketRank`, `applyEncounterRankDpsForRunGroups`, Key % / couleur |
-| `lib/wcl-pending-runs.js` | Règle 1b : run WCL timée pas encore sur Raider.io (cache rankings seulement) |
-| `lib/wcl-log-panel.js` | `prepareLogPanelTimedRuns`, pipeline API, tri |
+1. Hydrate URLs/cache metrics (`hydrateLogPanelRuns`).
+2. Enrich Rio URLs if missing (`enrichLogPanelRunUrls`).
+3. **`applyEncounterRankDpsForRunGroups`** — rankings metrics (DPS / Parse % / color) **only** if it is the same fight as the displayed run; otherwise we keep the log of the run (“Keep this run's log”).
+4. **`invalidateStaleRunInsights`** — invalidate deaths/def if the run URL has changed.
+5. Hydrate cache insights for the **new** fight (`hydrateLogPanelInsights`).
+6. Fetch WCL insights (deaths / def) in parallel (`attachInsightsForRuns` / `processLogPanelRun`).
+7. **`finalizeLogPanelRuns`** with `abandonInsights: true` — timeout → `n/a`, never infinite spinner.
+
+### SSR `/player` (Guezio preview)
+
+The handler **must** call `prepareLogPanelTimedRuns` **before** `buildLogPanelInitialRows` and `renderPlayerTimedKeysPanel`.
+
+`prepareLogPanelTimedRuns` runs a **full server-side WCL fetch** (budget ~14 s, under the loading screen) so that **the first visit** shows DPS / Deaths / Def % without refreshing. The client only completes if the SSR timeout.
+
+---
+
+## Affected files
+
+| File | Role |
+|--------|------|
+| `lib/wcl-encounter-rankings.js` | `bestBracketRank`, `applyEncounterRankDpsForRunGroups`, Key % / color |
+| `lib/wcl-pending-runs.js` | Rule 1b: WCL run timed not yet on Raider.io (cache rankings only) |
+| `lib/wcl-log-panel.js` | `prepareLogPanelTimedRuns`, API pipeline, sort |
 | `lib/wcl-fight-insights.js` | Deaths / Def % |
-| `server/player-routes.js` | SSR, client `bootLogPanel`, API `wcl-log-panel` |
+| `server/player-routes.js` | SSR, `bootLogPanel` client, `wcl-log-panel` API |
 
 ---
 
-## Tests de régression rapides
+## Quick regression tests
 
 ```bash
 cd "$GUEZ_APP_ROOT" && node -e "
@@ -155,7 +155,7 @@ const { prepareLogPanelTimedRuns } = require('./lib/wcl-log-panel');
 sudo systemctl restart guez-auth
 ```
 
-Cas manuels :
-- (Cas Guezio WS / Seat +22 « meilleur DPS » : obsolètes depuis la règle 2 du 2026-09-30 — le DPS est celui du log de la run affichée.)
-- **Guez-Vol'jin** DON +19 du 2026-10-09 (WCL `bvqmdFZjJVT87H6y#fight=22`, ~+6:07, ~325K, 92 %) : affiché via la règle 1b tant que Raider.io ne l’a pas ingérée, puis même fight côté Rio.
-- Aucun spinner DPS / Deaths / Def % après ~15 s max.
+Manual cases:
+- (Case Guezio WS / Seat +22 « meilleur DPS »: obsolete since rule 2 of 2026-09-30 — the DPS is that of the log of the run displayed.)
+- **Guez-Vol'jin** DON +19 from 2026-10-09 (WCL `bvqmdFZjJVT87H6y#fight=22`, ~+6:07, ~325K, 92%): displayed via rule 1b as long as Raider.io has not ingested it, then the same fight on the Rio side.
+- No spinner DPS / Deaths / Def % after ~15 sec max.

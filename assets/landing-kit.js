@@ -715,7 +715,7 @@
     v.play().catch(() => {});
   });
 })();
-// Collecte FR exhaustive : le transport navigateur vit dans cet asset, pas dans le rendu serveur.
+// Exhaustive FR collection: the browser transport lives in this asset, not in the server rendering.
 window.guezFetchRankingsSlice = async function ({ offset = 0, limit = 1000, query = '', sort = 'score' } = {}) {
   const params = new URLSearchParams({ offset, limit, query, sort });
   const response = await fetch('/api/leaderboard-rankings?' + params);

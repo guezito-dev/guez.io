@@ -1,11 +1,11 @@
-/* guez.io marquee « Porte-étendard » (créneau 18-24), lot marquee-rotation-20261028 */
+/* guez.io marquee « Porte-étendard » (slot 18-24), lot marquee-rotation-20261028 */
 .gz-o5 .gz-ch svg g { transform-box: view-box; }
 .gz-o5 .gz-o5__legb { transform-origin: 26px 48px; }
 .gz-o5 .gz-o5__legf { transform-origin: 33px 48px; }
 .gz-o5.is-moving .gz-o5__legf { animation: gzO5Leg .36s ease-in-out infinite alternate; }
 .gz-o5.is-moving .gz-o5__legb { animation: gzO5Leg .36s ease-in-out infinite alternate-reverse; }
 .gz-o5.is-moving .gz-mrail__hop:not(.is-hop) { animation: gzChStep .18s steps(2, jump-none) infinite; }
-/* bannière : carrée, accent orange, texte sombre ; contre-retournée au demi-tour pour rester lisible */
+/* banner: square, orange accent, dark text; counter-turned to remain legible */
 .gz-o5__flag {
   position: absolute; left: -19px; top: -6px; width: 28px; height: 15px; z-index: -1;
   background: #ff8000; border: 1px solid #0e0e10; transform-origin: 100% 0;

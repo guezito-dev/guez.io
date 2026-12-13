@@ -1,10 +1,10 @@
 'use strict';
 /**
- * 2026-10-24 : preview admin « animation de scroll » (piixpal 0.4.0, MIT), demandée après la validation des
- * animations A-E. PAS EN PROD : aucune page publique ne change.
- *   GET /admin/previews/scroll-anim?o=1..4   longue page maquette (sidebar, ticker, bouton de scroll factices)
- *     o=1 Scrolly (comme guez.dev)   o=2 Shibe   o=3 Bitbug orange   o=4 Mage (sprite wizard, barre maison)
- * Assets locaux seulement (/assets/anim/), pas de script inline (CSP inchangée). Admin seulement (adminOnly de
+ * 2026-10-24: admin preview « animation de scroll » (piixpal 0.4.0, MIT), requested after validation of
+ * animations A-E. NOT IN PROD: no public pages change.
+ *   GET /admin/previews/scroll-anim?o=1..4 long page mockup (sidebar, ticker, dummy scroll button)
+ *     o=1 Scrolly (like guez.dev) o=2 Shibe o=3 Bitbug orange o=4 Mage (sprite wizard, house bar)
+ * Local assets only (/assets/anim/), no inline script (CSP unchanged). Admin Only
  * admin-previews.js), noindex, private no-store.
  */
 

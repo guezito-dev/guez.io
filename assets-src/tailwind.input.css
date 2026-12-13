@@ -1,15 +1,15 @@
 @tailwind base;
 
-/* 2026-10-07 : accent d'interface du site = orange légendaire WoW (#ff8000).
-   Survol, focus, onglets actifs, sélections. Ne pas l'utiliser pour les couleurs sémantiques WoW
-   (classes, parse %, score io, cut-offs). */
+/* 2026-10-07: site UI accent = WoW legendary orange (#ff8000).
+   Hover, focus, active tabs, selections. Do not use it for WoW semantic colors
+   (classes, parse %, io score, cut-offs). */
 @layer base {
   :root {
     --guez-accent: #ff8000;
     --guez-accent-rgb: 255 128 0;
     --guez-accent-strong: #e67300;
     --guez-accent-strong-rgb: 230 115 0;
-    --guez-accent-ink: #0a0a0a; /* texte sur fond accent (contraste ≈ 7.6:1) */
+    --guez-accent-ink: #0a0a0a; /* text on accent background (contrast ≈ 7.6:1) */
   }
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: 2px solid var(--guez-accent);

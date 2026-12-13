@@ -144,7 +144,7 @@
   min-height: 0;
 }
 
-/* 2026-10-16 : mobile — panneau entièrement dans l’écran (top/bottom/max-height posés par positionMobilePanel) */
+/* 2026-10-16: mobile — panel entirely within the screen (top/bottom/max-height placed by positionMobilePanel) */
 .activity-notifications__panel--mobile {
   left: 8px;
   right: 8px;

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * 2026-10-20 — Aperçu « Activité FR en Mythique+ » : agrégats pour /activite-mplus/preview.
- * Aucun appel réseau. Entrées : data/mplus-activity/rio-runs-*.json (dernier), history/*.json.gz,
- * full-leaderboard-all-specs-merged.json. Sortie : data/mplus-activity/aggregate.json.
- * Usage : node build-mplus-activity.js [--snapshot]  (--snapshot : copie d'abord le classement du jour dans history/)
+ * 2026-10-20 — Preview « Activité FR en Mythique+ »: aggregates for /activite-mplus/preview.
+ * No network calls. Inputs: data/mplus-activity/rio-runs-*.json (latest), history/*.json.gz,
+ * full-leaderboard-all-specs-merged.json. Output: data/mplus-activity/aggregate.json.
+ * Usage: node build-mplus-activity.js [--snapshot] (--snapshot: first copy today's ranking into history/)
  */
 "use strict";
 const fs = require("fs");
@@ -61,13 +61,13 @@ function build() {
     const sc = list.map((r) => Number(r.score) || 0).filter((s) => s > 0);
     const minScore = sc.length ? Math.min(...sc) : 0;
     const th = {};
-    for (const t of [2000, 2500, 3000, 3500, 4000]) th[t] = minScore > t + 1 ? null : sc.filter((s) => s >= t).length; // null = seuil non couvert par ce fichier
+    for (const t of [2000, 2500, 3000, 3500, 4000]) th[t] = minScore > t + 1 ? null : sc.filter((s) => s >= t).length; // null = threshold not covered by this file
     return { day, week: weekOf(Date.parse(day + "T12:00:00Z")), tracked: sc.length, minScore: Math.round(minScore), th, list };
   });
   const aug27 = snaps.find((s) => s.day === "2026-08-27");
   const aug27ByKey = new Map((aug27 ? aug27.list : []).map((r) => [keyOf(r.name, r.realm), r]));
 
-  // --- retention (cohort B = échantillon des joueurs avec un score au 27/08) ---
+  // --- retention (cohort B = sample of players with a score on 08/27) ---
   const retention = [];
   for (let w = 1; w <= nowWeek; w++) {
     const ws = SEASON_START + (w - 1) * WEEK;
@@ -88,7 +88,7 @@ function build() {
   weekly.runsThisWeek = idsW.size; weekly.runsLastWeek = idsPW.size;
   weekly.capped = { thisWeek: A.filter((p) => p.wk >= 10).length, lastWeek: A.filter((p) => p.pwk >= 10).length };
 
-  // --- dernière clé jouée ---
+  // --- last key played ---
   const buckets = [["24 h", 1], ["1 à 3 jours", 3], ["3 à 7 jours", 7], ["1 à 2 semaines", 14], ["2 à 4 semaines", 28], ["1 à 2 mois", 61], ["Plus de 2 mois", Infinity]];
   const lastBuckets = (list) => {
     const out = buckets.map(([label]) => ({ label, n: 0 }));
@@ -100,7 +100,7 @@ function build() {
     return out.map((b) => ({ ...b, pct: pct(b.n, list.length) }));
   };
 
-  // --- scores : même échantillon, 27/08 vs aujourd'hui ---
+  // --- scores: same sample, 08/27 vs today ---
   const paired = [];
   for (const p of B) { const r = aug27ByKey.get(keyOf(p.n, p.r)); if (r) paired.push({ before: Number(r.score) || 0, now: p.sc || 0, keyBefore: maxLevel(r.recent_dungeons), keyNow: maxLevel((p.runs || []).filter((x) => x.rc).sort((a, b) => Date.parse(b.t) - Date.parse(a.t)).slice(0, 5).map((x) => x.l)) }); }
   const BIN = 250, MAXS = 4500;
@@ -112,14 +112,14 @@ function build() {
     above3000: { before: paired.filter((x) => x.before >= 3000).length, now: paired.filter((x) => x.now >= 3000).length },
     gained: paired.filter((x) => x.now > x.before + 0.5).length
   };
-  // niveaux de clé (même échantillon, plus haute des 5 dernières clés)
+  // key levels (same sample, highest of last 5 keys)
   const lvlHist = (vals) => { const m = {}; for (const v of vals) if (v) m[v] = (m[v] || 0) + 1; return m; };
   const keyCompare = {
     before: { median: median(paired.map((x) => x.keyBefore).filter(Boolean)), hist: lvlHist(paired.map((x) => x.keyBefore)) },
     now: { median: median(paired.map((x) => x.keyNow).filter(Boolean)), hist: lvlHist(paired.map((x) => x.keyNow)) }
   };
 
-  // --- cette semaine (cohorte A) : niveaux, donjons, plus hautes clés ---
+  // --- this week (cohort A): levels, dungeons, highest keys ---
   const levelsThisWeek = {}; const dungeons = {};
   for (const r of idsW.values()) {
     levelsThisWeek[r.l] = (levelsThisWeek[r.l] || 0) + 1;
@@ -127,7 +127,7 @@ function build() {
     d.runs++; if (r.u > 0) d.timed++; d.levels.push(r.l);
   }
   const dungeonsThisWeek = Object.values(dungeons).map((d) => ({ abbr: d.abbr, runs: d.runs, timedPct: pct(d.timed, d.runs), medianLevel: median(d.levels), maxLevel: Math.max(...d.levels) })).sort((a, b) => b.runs - a.runs);
-  // plus hautes clés timed cette semaine : regroupe les joueurs FR par run
+  // highest keys timed this week: groups FR players by run
   const merged = rows(readJson(MERGED));
   const mergedByKey = new Map(merged.map((r) => [keyOf(r.name, r.realm), r]));
   const runPlayers = new Map();
@@ -139,7 +139,7 @@ function build() {
     e.players.push({ name: p.n, realm: p.r, color: cs ? cs.color : "#f4f4f5", score: p.sc });
     runPlayers.set(r.id, e);
   }
-  // une ligne par run, en sautant les runs dont tous les joueurs FR sont déjà affichés (8 lignes max)
+  // one line per run, skipping runs for which all FR players are already displayed (8 lines max)
   const shown = new Set(); const topKeys = [];
   for (const r of [...runPlayers.values()].sort((a, b) => b.level - a.level || b.upgrades - a.upgrades || b.players.length - a.players.length || Date.parse(a.t) - Date.parse(b.t))) {
     if (r.players.every((pl) => shown.has(keyOf(pl.name, pl.realm)))) continue;
@@ -148,13 +148,13 @@ function build() {
     topKeys.push(r); if (topKeys.length >= 8) break;
   }
 
-  // --- meilleurs runs actuels : semaine de réalisation (cohorte A) ---
+  // --- current best runs: week of achievement (cohort A) ---
   const bestByWeek = Array.from({ length: nowWeek }, (_, i) => ({ week: i + 1, n: 0 }));
   let bestTotal = 0;
   for (const p of A) for (const r of p.runs || []) { if (!r.b) continue; const w = weekOf(Date.parse(r.t)); if (w >= 1 && w <= nowWeek) { bestByWeek[w - 1].n++; bestTotal++; } }
   bestByWeek.forEach((b) => { b.pct = pct(b.n, bestTotal); });
 
-  // --- classes / spés : classement actuel (>= 3000) vs 27/08 (même nombre de joueurs, meilleurs scores) ---
+  // --- classes / specs: current ranking (>= 3000) vs 08/27 (same number of players, best scores) ---
   const specCount = (list) => { const m = new Map(); for (const r of list) { const cs = resolveClassSpec(r); if (!cs) continue; const label = classSpecLabel(r, "fr"); const k = `${cs.classSlug}:${cs.specSlug || ""}`; const e = m.get(k) || { key: k, label, cls: cs.classSlug, color: cs.color, n: 0 }; e.n++; m.set(k, e); } return m; };
   const nowSpecs = specCount(merged);
   const earlyTop = aug27 ? aug27.list.filter((r) => Number(r.score) > 0).sort((a, b) => b.score - a.score).slice(0, merged.length) : [];

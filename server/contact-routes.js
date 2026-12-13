@@ -432,7 +432,7 @@ function notifyContactCapPush(db) {
     });
 }
 
-// 2026-10-27 contact-quarantine: /admin « Libérer ». Sends the owner mail now; on failure the message stays suspect.
+// 2026-10-27 contact-quarantine: /admin « Libérer ». Send the owner mail now; on failure the message remains suspicious.
 // Claimed atomically (suspect -> releasing): two clicks or two tabs send at most one mail.
 // contact-push: in push mode no mail and no push; one atomic UPDATE suspect -> released moves it to the normal inbox.
 async function releaseSuspectContactMessage(db, id) {

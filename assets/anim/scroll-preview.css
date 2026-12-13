@@ -1,12 +1,12 @@
-/* 2026-10-24 : preview admin /admin/previews/scroll-anim (animation de scroll Piixpal). Pas en prod.
-   Maquette de la mise en page guez.io : rail 200 px (z45), ticker Twitch 36 px (z48), bouton scroll (z210). */
+/* 2026-10-24: admin preview /admin/previews/scroll-anim (Piixpal scroll animation). Not in prod.
+   Mockup of the guez.io layout: 200 px rail (z45), 36 px Twitch ticker (z48), scroll button (z210). */
 :root { --piix-z: 39; --sp-rail-w: 200px; --sp-ticker-h: 36px; }
 *, *::before, *::after { box-sizing: border-box; border-radius: 0; }
 html, body { margin: 0; background: #0a0a0a; color: #e4e4e7; }
 body.sp { font-family: 'Rubik Site', 'Rubik', 'Inter', system-ui, sans-serif; font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 piix-pal { display: none; }
 
-/* maquette : sidebar, ticker, bouton de scroll */
+/* mockup: sidebar, ticker, scroll button */
 .sp-side { position: fixed; top: 0; bottom: 0; left: 0; width: var(--sp-rail-w); background: #0e0e10; border-right: 1px solid #1a1a1e; z-index: 45; padding: 20px 16px calc(var(--sp-ticker-h) + 16px); }
 .sp-side__logo { font-size: 26px; font-weight: 700; letter-spacing: -.05em; color: #fff; margin: 0 0 20px; }
 .sp-side__logo span { color: #ff8000; }
@@ -32,7 +32,7 @@ piix-pal { display: none; }
 .sp-reco { color: #ff8000; font-weight: 600; }
 .sp-back { color: #a1a1aa; }
 
-/* faux classement pour avoir une longue page */
+/* false ranking to have a long page */
 .sp-table { width: 100%; border-collapse: collapse; background: #0e0e10; border: 1px solid #1a1a1e; }
 .sp-table th, .sp-table td { padding: 9px 12px; border-bottom: 1px solid #17171a; text-align: left; white-space: nowrap; }
 .sp-table th { color: #71717a; font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
@@ -41,7 +41,7 @@ piix-pal { display: none; }
 .sp-table .sp-cls { color: #a1a1aa; }
 .sp-end { margin: 32px 0 0; color: #71717a; text-align: center; }
 
-/* LE RAIL D'ANIMATION : juste au-dessus du ticker, à droite de la sidebar, s'arrête avant le bouton de scroll */
+/* THE ANIMATION RAIL: just above the ticker, to the right of the sidebar, stops before the scroll button */
 .gz-srail { position: fixed; left: var(--sp-rail-w); right: 84px; bottom: calc(var(--sp-ticker-h) + env(safe-area-inset-bottom, 0px)); height: 30px; pointer-events: none; z-index: 38; }
 .gz-srail > div { border-radius: 0 !important; }
 /* option 4 : barre maison + mage */
@@ -56,7 +56,7 @@ piix-pal { display: none; }
   .sp-side { display: none; }
   .sp-main { padding: 20px 12px calc(var(--sp-ticker-h) + 96px); }
   .sp-table .sp-hide-m { display: none; }
-  /* mobile : rail pleine largeur au-dessus du ticker, s'arrête avant le bouton de scroll */
+  /* mobile: full width rail above the ticker, stops before the scroll button */
   .gz-srail { left: 0; right: 76px; }
 }
 @media (prefers-reduced-motion: reduce) { .gz-srail__walker { will-change: auto; } }

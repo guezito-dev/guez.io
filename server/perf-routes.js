@@ -1,10 +1,10 @@
 'use strict';
 /**
- * 2026-10-27 perf-monitor : routes publiques des mesures navigateur.
- *   GET  /api/perf/rum.js : petit script (servi par Express → /var/www intact), injecté via renderFooterScrollAssets.
- *   POST /api/perf        : beacon text/plain ≤ 2 ko, validé strictement (lib/perf-monitor.validateRumBeacon).
- * Aucun cookie, compte, IP ni chemin brut n'est stocké : seulement l'onglet normalisé + 4 durées + mobile/desktop.
- * Exempté du CSRF (sendBeacon ne peut pas poser d'en-tête) mais refusé si l'Origin / Sec-Fetch-Site est d'un autre site.
+ * 2026-10-27 perf-monitor: public routes from browser measurements.
+ *   GET /api/perf/rum.js: small script (served by Express → /var/www intact), injected via renderFooterScrollAssets.
+ *   POST /api/perf: beacon text/plain ≤ 2 kb, strictly validated (lib/perf-monitor.validateRumBeacon).
+ * No cookies, accounts, IP or raw paths are stored: only the standardized tab + 4 durations + mobile/desktop.
+ * Exempt from CSRF (sendBeacon cannot set a header) but refused if the Origin / Sec-Fetch-Site is from another site.
  */
 const express = require('express');
 const perf = require('../lib/perf-monitor');
@@ -18,8 +18,8 @@ function sampleRate() {
   return Math.min(1, Math.max(0, raw));
 }
 
-// Script client : mesure 1 fois par chargement de page, envoi au masquage de la page ou 15 s après load.
-// Rien n'est exécuté avant l'événement load (ne retarde ni le rendu ni le LCP).
+// Client script: measure 1 time per page load, send when hiding the page or 15 s after load.
+// Nothing is executed before the load event (does not delay rendering or LCP).
 function rumScript(rate) {
   return `/* guez.io perf-monitor 20261027 */
 (function () {

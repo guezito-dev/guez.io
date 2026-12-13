@@ -141,7 +141,7 @@ function createFrPrivateArchiveStore(options = {}) {
 
 const frPrivateArchiveStore = createFrPrivateArchiveStore();
 function createFrRefreshRunner() {
-  // Collecte FR incrémentale : mêmes transport d’accès, entrée cron et lease R3.
+  // Incremental FR collection: same access transport, cron entry and R3 lease.
   const fs = require('fs');
   const path = require('path');
   const crypto = require('crypto');
@@ -177,8 +177,8 @@ function createFrRefreshRunner() {
       if (fs.existsSync(temp)) fs.unlinkSync(temp);
     }
   }
-  // La clé publique du lecteur n’est PAS la clé de partage des appels API.
-  // Garder les lignes originales (même doublons de représentation) tant qu’aucune donnée réelle ne les remplace.
+  // The reader's public key is NOT the sharing key for API calls.
+  // Keep the original lines (even duplicate representations) as long as no real data replaces them.
   function publicationTable(rows, key) {
     const map=new Map(rows.map(p=>[key(p),p])), touched=new Set(),patches=new Map();
     return { touched, get:k=>map.get(k), set(k,p){map.set(k,{...map.get(k),...p});patches.set(k,{...patches.get(k),...p});touched.add(k);}, delete(k){map.delete(k);touched.add(k);},
@@ -217,7 +217,7 @@ function createFrRefreshRunner() {
       if(state.candidates!==undefined&&(!object(state.candidates)||Object.entries(state.candidates).some(([k,v])=>!object(v)||!v.name||!v.realmSlug||c.key(v)!==k)))
         throw Error('Candidats de reprise FR invalides avant publication');
     }
-    // La collecte de liste est première ; sa publication n’attend aucun fetch de profil.
+    // List collection is first; its publication does not expect any profile fetch.
     const ranks = await c.withBudget(workBudget(c.budgetOptions), () => c.collectRankings());
     await c.publishList(ranks);
     const tail = frPrivateArchiveStore.read(tailFile);
@@ -229,8 +229,8 @@ function createFrRefreshRunner() {
     if (ranks.ok && ranks.rows.length) s.lastAllCompleteAt = s.lastAllAttemptAt;
     const records = new Map(tail.players.map(p => [c.key(p),p]));
     const tailKeys = new Set(records.keys()), liveRankKeys=new Set(ranks.rows.map(c.key));
-    // Drift/due : brut de liste s'il est là, pas scoreAll arrondi. Centièmes pour l’IEEE, seuil 0,05 inchangé.
-    // Voisinage d’un point (liste arrondie vs profil) : un point d’écart n’est pas un vrai drift à bloquer.
+    // Drift/due: raw list if it is there, not rounded scoreAll. Hundredths for IEEE, threshold 0.05 unchanged.
+    // Neighborhood of a point (rounded list vs profile): a point of difference is not a real drift to block.
     const listRawByKey=new Map();
     for(const row of ranks.rows){const raw=Number(row.scoreAllRaw);if(Number.isFinite(raw))listRawByKey.set(c.key(row),raw);}
     const listScoreOf=p=>{const raw=listRawByKey.get(c.key(p));return Number.isFinite(raw)?raw:p.scoreAll;};
@@ -255,7 +255,7 @@ function createFrRefreshRunner() {
     for(const p of otherRows)if(c.isPublicEligible(p)&&!records.has(c.key(p)))records.set(c.key(p),{...p,realmSlug:realmFor(p),profile:null});
     const legacyMerged = strictJson(path.join(c.root, 'full-leaderboard-all-specs-merged.json'),[]);
     if (!Array.isArray(legacyMerged)) throw new Error('Merged FR invalide');
-    // Les exceptions/carry restent dans le merged même hors classement royaumes.
+    // Exceptions/carries remain in the merged even outside of realm rankings.
     for (const p of legacyMerged) if (c.isPublicEligible(p) && !records.has(c.key(p))) records.set(c.key(p),{...p,realmSlug:realmFor(p),profile:null});
     for (const p of records.values()) if (p.profile?.scoresBySeason) {
       const profile=c.restoreProfile(p);
@@ -264,7 +264,7 @@ function createFrRefreshRunner() {
     for (const p of c.seeds) if (c.isPublicEligible(p) && !records.has(c.key(p))) records.set(c.key(p),{...p,realmSlug:p.realmSlug||p.realm,profile:null});
     const knownOrder=[...memberships.keys()].sort((a,b)=>memberships.get(b).size-memberships.get(a).size||a.localeCompare(b));
     if (!Array.isArray(s.order)) s.order=knownOrder;
-    // Les nouvelles cohortes attendent la fin de l’ancienne : pas de dénominateur mouvant.
+    // The new cohorts are waiting for the end of the old one: no moving denominator.
     for (const id of knownOrder) {
       const prev=s.boards[id];
       if (!prev || prev.completedAt || !prev.members.length) s.boards[id]={members:[...memberships.get(id)],acks:{},nextAttemptIndex:0,startedAt:at(),
@@ -288,7 +288,7 @@ function createFrRefreshRunner() {
     const known=()=>{
       for(let n=0;n<s.order.length;n++){
         const id=s.order[turn%s.order.length], b=s.boards[id];
-        // La position d’essai tourne même après un échec non terminal ; seul ack atteste une issue.
+        // The test position rotates even after a non-terminal failure; only ack attests to an outcome.
         const start=b.nextAttemptIndex||0;let key=null;
         for(let i=0;i<b.members.length;i++){const index=(start+i)%b.members.length,k=b.members[index];
           if(!attempted.has(k)&&records.has(k)&&due(records.get(k))&&!unavailable(records.get(k))){key=k;b.nextAttemptIndex=(index+1)%b.members.length;break;}}
@@ -302,7 +302,7 @@ function createFrRefreshRunner() {
     };
     const budget=workBudget(c.slowBudgetOptions||c.budgetOptions),runsFirst=s.runsFirst!==false;
     await c.withBudget(budget,async()=>{
-      // Au plus une page ; alterner l’ordre évite que runs consomme tous les petits lots.
+      // At most one page; alternating the order prevents runs from consuming all the small batches.
       const visitRunPage=async()=>{if(c.skipRuns||!budget.available)return;
         let candidates;
         try{candidates=await c.discoverRunPage(s.runPage);}catch(e){if(e.code==='FR_WORK_BUDGET')return;throw e;}
@@ -314,18 +314,18 @@ function createFrRefreshRunner() {
         let fromUnknown=false;
         const pickUnknown=()=>{const key=unknown();if(key){fromUnknown=true;s.unknownAttemptCursor=key;}return key;};
         const key=(choice++%4===3?pickUnknown()||known():known()||pickUnknown());if(!key)break;
-        // Partager la visite uniquement avec les têtes identiques : ne jamais sauter une autre fiche.
+        // Share the visit only with identical faces: never skip another file.
         for(const b of Object.values(s.boards))if(b.members[b.nextAttemptIndex||0]===key)b.nextAttemptIndex=((b.nextAttemptIndex||0)+1)%b.members.length;
         attempted.add(key);const p=records.get(key), prior={...p};
         try {
-          // Toujours v1 réel à échéance, jamais currentTailProfile comme substitut de refresh.
+          // Always real v1 when due, never currentTailProfile as a substitute for refresh.
           const fetchedV1=due(p);
           const profile=fetchedV1?await c.fetchProfile(p):c.restoreProfile(p);
           if(c.isPrivate(p)){p.privateProfileAt=at();ack(key,'unavailable');continue;}
           const season=c.pickSeason(profile), all=Number(season?.scores?.all);
           if(!profile?.name||!Number.isFinite(all)){failed.add(key);continue;}
-          // La liste publique reste l’autorité du global ; une fiche discordante ne remplace pas le cache.
-          // Écart brut >0,05 mais liste arrondie à au plus un point du profil : ack, liste inchangée.
+          // The public list remains the global authority; a discordant file does not replace the cache.
+          // Raw deviation >0.05 but list rounded to at most one point in the profile: ack, list unchanged.
           if(liveRankKeys.has(key)&&Number.isFinite(listScoreOf(p))&&scoresDiverge(all,listScoreOf(p))&&!listProfileClose(p.scoreAll,all)){p.scoreDriftAt=at();drifted.add(key);continue;}
           if(!liveRankKeys.has(key))p.scoreAll=all;
           const publishedKey=publicKey(p);
@@ -368,7 +368,7 @@ function createFrRefreshRunner() {
     c.assertActive();
     const status={version:1,scope:'known-profiles',all:{lastCompleteAt:s.lastAllCompleteAt||null,partial:!ranks.ok},boards:{}};
     for(const[id,b]of Object.entries(s.boards)){
-      // Un refus privé connu est une issue disponible à afficher, PAS un refresh réussi.
+      // A known private denial is an available issue to display, NOT a successful refresh.
       for(const key of b.members){
         const record=records.get(key);
         if(!record?.privateProfileAt)continue;
@@ -389,7 +389,7 @@ function createFrRefreshRunner() {
     s.workChoice=choice%4;s.boardCursor=turn;s.boardBatchCount=inTurn;s.lastRequestCount=budget.used;
     s.candidates=Object.fromEntries([...records].filter(([key])=>!tailKeys.has(key)));
     tail.hydrated=tail.players.filter(p=>p.profile?.socialCheckedAt).length;
-    // Retrait immédiat des lignes publiques hors royaume FR / exception officielle (y compris déjà publiées).
+    // Immediate withdrawal from public lines outside the FR realm / official exception (including already published).
     for (const [id, table] of maps) {
       for (const row of [...table.values()]) {
         if (c.isPublicEligible(row)) continue;
@@ -397,7 +397,7 @@ function createFrRefreshRunner() {
         changed.add(id);
       }
     }
-    // Les données/copies précèdent toujours l’acquittement durable ; crash => rejeu sûr, pas d’ack mensonger.
+    // The data/copies always precede the lasting acknowledgment; crash => safe replay, no false ack.
     const outputs=[],stateOutputs=[];
     for(const id of changed){const rows=rankRows([...maps.get(id).values()]);
       const prepared=c.prepareBoard?c.prepareBoard(id,rows):{full:rows,top:rows.slice(0,100),stateFiles:[]};
@@ -409,12 +409,12 @@ function createFrRefreshRunner() {
     for (const row of [...merged.values()]) if (!c.isPublicEligible(row)) merged.delete(publicKey(row));
     for(const p of tail.players){const current=records.get(c.key(p));if(current&&current!==p)
       for(const field of ['profile','customizations','twitch_profile','privateProfileAt','scoreDriftAt'])if(Object.hasOwn(current,field))p[field]=current[field];}
-    // Sans nouvelle donnée publique vérifiée : recopier exactement le cache, sans fusion/rang/normalisation implicites.
+    // Without new public data verified: copy the cache exactly, without implicit merge/rank/normalization.
     const mergedBody=merged.touched.size?JSON.stringify(rankRows(merged.values().filter(p=>!merged.touched.has(publicKey(p))||p.score>=(c.minAllScore||3000))))
       :fs.readFileSync(path.join(c.root,'full-leaderboard-all-specs-merged.json'),'utf8');
     outputs.push(['full-leaderboard-all-specs-merged.json',mergedBody]);
     for(const[name,body]of outputs)for(const root of c.publicRoots){c.assertActive();atomicWrite(path.join(root,name),body);}
-    // Relire/hash avant d’annoncer la publication ; chaque fichier est atomique, pas le lot multifiche entier.
+    // Proofread/hash before announcing publication; each file is atomic, not the entire multifile batch.
     for(const[name,body]of outputs)for(const root of c.publicRoots)if(hash(fs.readFileSync(path.join(root,name)))!==hash(body))throw Error('Miroir FR divergent');
     for(const[file,body]of stateOutputs){c.assertActive();atomicWrite(file,body);}
     for(const[file,body]of stateOutputs)if(hash(fs.readFileSync(file))!==hash(body))throw Error('État quotidien FR divergent');
@@ -462,8 +462,8 @@ const MAX_PAGES = 500;  // Increased for registered app with higher limits (was 
 // Pack A: broad must not re-fetch pass-1 pages (1..MAX_PAGES). Was 50..1000 (overlap 50–500).
 const BROAD_PAGE_START = MAX_PAGES + 1;
 const BROAD_PAGE_END = 1000;
-// 14/11 rankings-fr : classement Raider.io par royaume (13 groupes FR connectés), score global >= 3000.
-// État durable dans data/mplus-activity/rankings-fr-tail-SEASON.json (privé HTTP, sauvegardé avec data/).
+// 14/11 rankings-fr: Raider.io ranking by realm (13 FR groups connected), overall score >= 3000.
+// Durable state in data/mplus-activity/rankings-fr-tail-SEASON.json (HTTP private, saved with data/).
 const RANKINGS_MIN_SCORE = 3000;
 const RANKINGS_MAX_PAGES_PER_GROUP = 400;
 const RANKINGS_TAIL_FILE = `rankings-fr-tail-${SEASON}.json`;
@@ -528,7 +528,7 @@ function releaseLeaderboardLock() {
 
 // Rate limiting for registered app (target safe 850/min/key to have headroom)
 const RATE_LIMIT_PER_KEY = 850;
-// 14/11 rankings-fr : plafond global 200/min (toutes requêtes Raider.io du cron confondues).
+// 14/11 rankings-fr: global ceiling 200/min (all Raider.io cron requests combined).
 const RATE_LIMIT_PER_MIN = Math.min(200, RATE_LIMIT_PER_KEY * RIO_ACCESS_KEYS.length);
 const RIO_REGISTERED_LIMIT_PER_MIN = 1000 * RIO_ACCESS_KEYS.length;
 let apiCallsThisWindow = 0;
@@ -576,7 +576,7 @@ function logApiBudget(runStartedAt, boardCount) {
   }
 }
 
-// Sérialisation des créneaux : y compris les enrichissements Twitch concurrents.
+// Slot Serialization: Including competing Twitch enrichments.
 let rioRequestSlots = Promise.resolve();
 let nextRioRequestAt = 0;
 async function rateLimitedDelayIfNeeded() {
@@ -584,7 +584,7 @@ async function rateLimitedDelayIfNeeded() {
     const delay = Math.max(0, nextRioRequestAt - Date.now());
     if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
     const now = Date.now();
-    nextRioRequestAt = now + 310; // <= 194 départs/minute, tous appels confondus
+    nextRioRequestAt = now + 310; // <= 194 departures/minute, all calls combined
     if (now - windowStartTime >= 60000) {
       apiCallsThisWindow = 0;
       windowStartTime = now;
@@ -641,7 +641,7 @@ const REGION_EXCEPTIONS = new Set(
     : (regionConfig.exceptions || [])
 );
 
-// Raider.io realm slugs can include accents (e.g. confrérie-du-thorium). Match canonically so
+// Raider.io realm slugs can include accents (e.g. thorium-brotherhood). Match canonically so
 // config entries without diacritics still match API slugs from run rosters.
 function canonicalRealmSlug(realm) {
   return String(realm || '')
@@ -667,7 +667,7 @@ function resolveApiRealmSlug(realmSlugOrName) {
   return REGION_REALM_API_SLUG.get(canonical) || String(realmSlugOrName || '').toLowerCase();
 }
 
-// Classement public FR : royaume FR ou exception officielle (config + admin), jamais une simple liste de suivi.
+// Public FR ranking: FR realm or official exception (config + admin), never a simple tracking list.
 function isPublicFrEligible(name, realmSlug) {
   if (!name || !realmSlug) return false;
   const slug = resolveApiRealmSlug(realmSlug);
@@ -683,17 +683,17 @@ function isPublicFrEligible(name, realmSlug) {
 const SUPPLEMENTAL_SEEDS_STATIC = [
   { name: "Epiroul", realm: "hyjal", boards: ["monk-tank"] },
   { name: "Oupsïtv", realm: "confrérie-du-thorium", boards: ["shaman-heal"] },
-  { name: "Héléna", realm: "ravencrest", boards: ["shaman-heal"] }, // FR sur serveur EN
-  { name: "Razhäg", realm: "draenor", boards: ["monk-heal"] }, // FR sur serveur DE
-  { name: "Razhag", realm: "draenor", boards: ["paladin-holy"] }, // FR sur serveur EN (marquee razhagtw)
-  { name: "Azgarok", realm: "tarren-mill", boards: ["mage-arcane"] }, // FR sur serveur EN (marquee azgarok)
+  { name: "Héléna", realm: "ravencrest", boards: ["shaman-heal"] }, // FR on EN server
+  { name: "Razhäg", realm: "draenor", boards: ["monk-heal"] }, // FR on DE server
+  { name: "Razhag", realm: "draenor", boards: ["paladin-holy"] }, // FR on EN server (marquee razhagtw)
+  { name: "Azgarok", realm: "tarren-mill", boards: ["mage-arcane"] }, // FR on EN server (marquee azgarok)
   { name: "Kolle", realm: "khaz-modan", boards: ["dk-blood"] }, // marquee rouge_treize
   { name: "Astralâya", realm: "dalaran", boards: ["dk-blood"] }, // marquee astralaya
   { name: "Magélius", realm: "hyjal", boards: ["mage-arcane"] }, // marquee boubou_xe
   { name: "Ønoo", realm: "hyjal", boards: ["dk-blood"] }, // marquee oonolive
   { name: "Gromleboeuf", realm: "hyjal", boards: ["dk-blood"] }, // marquee gromaya
-  { name: "Yursh", realm: "sylvanas", boards: ["monk-heal"] }, // FR sur serveur EN (REGION_EXCEPTIONS)
-  { name: "Xursh", realm: "sylvanas", boards: ["paladin-holy"] }, // FR sur serveur EN (REGION_EXCEPTIONS)
+  { name: "Yursh", realm: "sylvanas", boards: ["monk-heal"] }, // FR on EN server (REGION_EXCEPTIONS)
+  { name: "Xursh", realm: "sylvanas", boards: ["paladin-holy"] }, // FR on EN server (REGION_EXCEPTIONS)
   { name: "Dkavc", realm: "hyjal", boards: ["dk-unholy"] },
   { name: "Nirï", realm: "suramar", boards: ["monk-heal"] },
   { name: "Tomthxx", realm: "hyjal", boards: ["dk-unholy"] },
@@ -710,11 +710,11 @@ const SUPPLEMENTAL_SEEDS_STATIC = [
   { name: "Flyermonk", realm: "hyjal", boards: ["monk-tank"] },
   { name: "Flyerwïng", realm: "hyjal", boards: [] }, // Paladin Protection
   { name: "Frøøster", realm: "dalaran", boards: ["mage-arcane"] },
-  { name: "Lalwena", realm: "krasus", boards: ["mage-arcane"] }, // streamer Twitch lalwena — absent du scan runs + trou search-advanced RIO
+  { name: "Lalwena", realm: "krasus", boards: ["mage-arcane"] }, // Twitch streamer lalwena — missing from the runs scan + RIO search-advanced gap
   { name: "Louveaytchou", realm: "hyjal", boards: ["mage-frost"] }, // streamer Twitch huskaxs — score < 3000 gate discovery
-  { name: "Aseylia", realm: "hyjal", boards: ["druid-resto"] }, // streamer Twitch aseylia — score < 3000, Twitch non lié RIO
-  { name: "Aseylïa", realm: "hyjal", boards: ["evoker-pres"] }, // alt Evoker Pres, même Twitch aseylia
-  { name: "Kohâku", realm: "dalaran", boards: ["evoker-aug"] }, // clés max +15, le scan runs s'arrête à +19
+  { name: "Aseylia", realm: "hyjal", boards: ["druid-resto"] }, // Twitch streamer aseylia — score < 3000, Twitch unrelated RIO
+  { name: "Aseylïa", realm: "hyjal", boards: ["evoker-pres"] }, // alt Evoker Pres, same Twitch aseylia
+  { name: "Kohâku", realm: "dalaran", boards: ["evoker-aug"] }, // max keys +15, scan runs stop at +19
   // Add more known FR mains here if their runs are not surfaced in /mythic-plus/runs scans.
 ];
 
@@ -1565,7 +1565,7 @@ function getParisDate(d) {
   }).format(d);
 }
 
-// Tous les appels Raider.io du cron (y compris les détails Twitch) partagent le même plafond.
+// All Raider.io calls in the cron (including Twitch details) share the same cap.
 function assertPublicUrl142(url) {
   const parsed = new URL(url);
   if (parsed.protocol !== 'https:' || parsed.hostname !== 'raider.io' || parsed.port
@@ -1772,7 +1772,7 @@ async function fetchJson(url, kind = 'other') {
   return result.data;
 }
 
-// Installation limitée au processus de ce cron ; les autres services gardent leur transport habituel.
+// Installation limited to this cron's process; the other services keep their usual transport.
 require('../lib/fetch-json').setRioTransport(requestRioJson);
 
 function loadJson(filePath, fallback) {
@@ -1799,7 +1799,7 @@ function extractStrictScore(seasonData, scoreField) {
   return scores[scoreField] || 0;
 }
 
-// 12/11 lb-merged-overall : score Raider.io global (scores.all) de la saison courante, pour ALL SPECS.
+// 12/11 lb-merged-overall: overall Raider.io score (scores.all) for the current season, for ALL SPECS.
 function extractOverallScore(profile) {
   return Number(pickSeasonData(profile)?.scores?.all) || 0;
 }
@@ -1885,8 +1885,8 @@ function upsertPlayer(map, key, entry) {
   }
 }
 
-// === 14/11 rankings-fr : classement Raider.io par royaume ===
-// Une requête realm=X renvoie tout le groupe connecté de X : un groupe déjà lu est sauté dès sa page 0.
+// === 14/11 rankings-fr: Raider.io ranking by realm ===
+// A realm=X query returns the entire connected group of X: a group already read is skipped from page 0.
 function dominantConnectedRealmId(list) {
   const counts = new Map();
   for (const item of list) {
@@ -1975,7 +1975,7 @@ async function collectFrRealmRankings() {
           break;
         }
       }
-      // Classement trié par score décroissant : arrêt au premier joueur sous 3000.
+      // Ranking sorted by descending score: stop at the first player under 3000.
       let below = list.length === 0;
       for (const item of list) {
         if ((Number(item?.score) || 0) < RANKINGS_MIN_SCORE) {
@@ -2020,7 +2020,7 @@ function summarizeTailProfile(profile, leaderboards, rankScore, at) {
     regionRank: best?.regionRank || null,
     euRank: extractGlobalEuRank(profile),
     recent_dungeons: buildRecentDungeons(profile),
-    // Données complètes déjà récupérées aujourd'hui : scores de chaque spé, rangs et guilde.
+    // Complete data already retrieved today: scores for each spec, ranks and guild.
     scoresBySeason: profile.mythic_plus_scores_by_season || [],
     ranks: profile.mythic_plus_ranks || {},
     guild: profile.guild || null,
@@ -2032,7 +2032,7 @@ function summarizeTailProfile(profile, leaderboards, rankScore, at) {
   };
 }
 
-/** Ajoute le joueur aux boards (déjà pleins) où il bat le 100e : listes du site plus justes sans grossir les petits boards. */
+/** Adds the player to the boards (already full) where he beats the 100th: fairer site lists without making the small boards larger. */
 function fillTop100Gaps(profile, entry, leaderboards, boardState, topScores) {
   let added = 0;
   const rankKey = getRankKey(entry.name, entry.realmSlug);
@@ -2066,13 +2066,13 @@ function currentTailProfile(entry) {
     mythic_plus_scores_by_season: prof.scoresBySeason,
     mythic_plus_ranks: prof.ranks || {}, guild: prof.guild,
     faction: prof.faction || null, achievement_points: prof.achievementPoints ?? null,
-    // Les libellés récents déjà calculés restent dans le résumé ; pas de reconstruction fictive de runs.
+    // Recent labels already calculated remain in the summary; no fictitious reconstruction of runs.
     thumbnail_url: prof.thumbnail || null,
     _rankingsRecentDungeons: prof.recent_dungeons || []
   };
 }
 
-// Un score de spé ne peut pas dépasser le score global : cette borne couvre aussi un logout dans une autre spé.
+// A spec score cannot exceed the overall score: this limit also covers a logout in another spec.
 function mayEnterTop100(entry, leaderboards, topScores) {
   if (currentTailProfile(entry)) return false;
   return leaderboards.some((board) => {
@@ -2089,7 +2089,7 @@ function orderRankingsHydration(entries, leaderboards, topScores, cursor) {
     const pa = priority(a), pb = priority(b);
     if (pa !== pb) return pa - pb;
     if (pa <= 1) return b.scoreAll - a.scoreAll || a.id - b.id;
-    // Le curseur tourne sur les nouveaux joueurs ; les liens sociaux vieillissants passent ensuite.
+    // The cursor rotates on new players; aging social bonds come next.
     if (pa === 2) return Number(a.id <= cursor) - Number(b.id <= cursor) || a.id - b.id;
     if (pa === 4) return Date.parse(a.privateProfileAt) - Date.parse(b.privateProfileAt) || a.id - b.id;
     return Date.parse(a.profile?.socialCheckedAt || '1970-01-01') - Date.parse(b.profile?.socialCheckedAt || '1970-01-01') || a.id - b.id;
@@ -2097,9 +2097,9 @@ function orderRankingsHydration(entries, leaderboards, topScores, cursor) {
 }
 
 async function processRankingsTail(rankings, { leaderboards, boardState, otherSpecState, tailPath, carryDataDir, parisDate, currentHour, profileBudget = RANKINGS_PROFILE_BUDGET, fillBoardGaps = true }) {
-  // Répertoire M+ déjà existant, privé HTTP et inclus dans la sauvegarde quotidienne data/.
+  // Already existing M+ directory, HTTP private and included in the daily data/ backup.
   if (!fs.existsSync(path.dirname(tailPath))) throw new Error("Répertoire durable M+ absent : collecte interrompue sans perdre les anciennes données");
-  // Une corruption du fichier durable ne doit jamais effacer silencieusement les liens déjà hydratés.
+  // Long-lasting file corruption should never silently erase already hydrated links.
   const prevTail = frPrivateArchiveStore.read(tailPath);
   if (prevTail && (!Array.isArray(prevTail.players) || prevTail.season !== SEASON)) {
     throw new Error('État durable FR invalide : restauration de la sauvegarde requise, aucun écrasement');
@@ -2122,18 +2122,18 @@ async function processRankingsTail(rankings, { leaderboards, boardState, otherSp
     return;
   }
 
-  // Le handle live vient directement du classement. Ne pas passer par getCachedProfile ici :
-  // ce chemin téléchargerait des avatars et contournerait le budget de profils de la traîne.
+  // The live handle comes directly from the ranking. Do not use getCachedProfile here:
+  // this path would download avatars and bypass the trolling profiles budget.
   const live = rankings.rows.filter((r) => r.stream);
 
-  // 2) 100e score de chaque board plein (liste précédente) : seuil d'entrée pour combler un trou du top 100.
+  // 2) 100th score of each full board (previous list): entry threshold to fill a hole in the top 100.
   const topScores = new Map();
   for (const board of leaderboards) {
     const prevFull = loadJson(path.join(carryDataDir, `full-leaderboard-${board.id}.json`), []);
     topScores.set(board.id, prevFull.map((p) => Number(p.score) || 0).sort((a, b) => b - a).slice(0, TOP_SIZE));
   }
 
-  // 3) Profil si jamais vu ou score changé (gratuit s'il est déjà en cache ce passage), plus haut score d'abord, budget par passage.
+  // 3) Profile if never seen or score changed (free if already cached this passage), highest score first, budget per passage.
   const at = new Date().toISOString();
   let at8am = prevTail?.at8am || {};
   let at8amDate = prevTail?.at8amDate || null;
@@ -2194,7 +2194,7 @@ async function processRankingsTail(rankings, { leaderboards, boardState, otherSp
   const pending = orderRankingsHydration(needProfile, leaderboards, topScores, cursor);
   let backfillCursor = cursor;
   const deadline = Date.now() + 8 * 60 * 1000;
-  // Profils de la traîne : pas de cache mémoire ni d'avatar (sauf entrée dans un top 100).
+  // Trolling profiles: no memory cache or avatar (unless entered in a top 100).
   for (const entry of pending) {
     if (fetched >= Math.min(profileBudget, RANKINGS_PROFILE_BUDGET) || Date.now() >= deadline) break;
     if (rioPrivateProfiles.has(rioProfileIdentityParts('eu', entry.realmSlug, cleanDisplayName(entry.name)))) {
@@ -2215,13 +2215,13 @@ async function processRankingsTail(rankings, { leaderboards, boardState, otherSp
       }
       continue;
     }
-    // Les rangs et scores réels sont utilisables même si la lecture des liens sociaux échoue ensuite.
+    // Actual ranks and scores are usable even if reading social links subsequently fails.
     if (!storedProfile) {
       const oldSocialAt = entry.profile?.socialCheckedAt || null;
       entry.profile = { ...entry.profile, ...summarizeTailProfile(profile, leaderboards, entry.scoreAll, at) };
       entry.profile.socialCheckedAt = oldSocialAt;
     }
-    // Le lien Twitch n'est pas dans l'API v1, seulement dans les détails du personnage (même hors ligne).
+    // Twitch link is not in API v1, only in character details (even offline).
     const detailsUrl = `https://raider.io/api/characters/eu/${encodeURIComponent(entry.realmSlug)}/${encodeURIComponent(entry.name)}`;
     const details = await requestRioJson(detailsUrl, 10000);
     if (details.profileUnavailable === 'private') {
@@ -2235,7 +2235,7 @@ async function processRankingsTail(rankings, { leaderboards, boardState, otherSp
     if (!details.data?.characterDetails) {
       failedProfiles++;
       entry.profile.socialPending = true;
-      continue; // scores conservés, lecture des liens sociaux reprise au prochain passage
+      continue; // scores kept, reading of social links resumed on the next pass
     }
     const characterDetails = details.data.characterDetails;
     const customizations = characterDetails.characterCustomizations || null;
@@ -2248,7 +2248,7 @@ async function processRankingsTail(rankings, { leaderboards, boardState, otherSp
     if (!hadProfile) backfillCursor = entry.id;
   }
 
-  // 4) Collecte incomplète : les joueurs non revus gardent leurs données précédentes.
+  // 4) Incomplete collection: players not reviewed keep their previous data.
   if (!rankings.ok) {
     for (const [k, p] of prevByKey) {
       if (!seen.has(k)) players.push(p);
@@ -2270,8 +2270,8 @@ async function processRankingsTail(rankings, { leaderboards, boardState, otherSp
     groups: rankings.groups,
     backfillCursor,
     ...(recoveryState ? { refreshState: { ...recoveryState, candidates: retainedCandidates } } : {}),
-    // Conserver la recherche locale des joueurs déjà disponibles avant le rattrapage.
-    // Cette liste ne grossit pas à chaque profil ajouté : pas de transfert 37k au chargement.
+    // Keep the local search for players already available before catching up.
+    // This list does not grow with each added profile: no 37k transfer when loading.
     legacySearchKeys: prevTail?.legacySearchKeys || loadJson(path.join(carryDataDir, 'full-leaderboard-all-specs-merged.json'), [])
       .map((p) => getRankKey(p.name, p.realmSlug || p.realm)),
     hydrated: players.filter((p) => p.profile?.socialCheckedAt).length,
@@ -2471,7 +2471,7 @@ async function updateLeaderboard() {
   if (SKIP_RUNS) {
     console.log('⏭ --skip-runs: discovery pages skipped (seeds + carry only)');
   }
-  // 14/11 : les pages Raider.io commencent à 0 (la page 0 = 20 meilleures clés était sautée).
+  // 11/14: Raider.io pages start at 0 (page 0 = 20 best keys was skipped).
   for (let page = 0; !SKIP_RUNS && page <= MAX_PAGES; page++) {
     const url = `https://raider.io/api/v1/mythic-plus/runs?region=eu&season=${SEASON}&page=${page}&access_key=${nextRioAccessKey()}`;
     const data = await fetchJson(url, 'runs');
@@ -2494,7 +2494,7 @@ async function updateLeaderboard() {
     await new Promise(r => setTimeout(r, 10));
   }
 
-  // 14/11 rankings-fr : collecte par royaume (le crawl runs reste actif, il sert aussi de secours).
+  // 14/11 rankings-fr: collection by realm (the crawl runs remain active, it also serves as a backup).
   let rankings = null;
   if (!SKIP_RANKINGS && REGION === 'fr') {
     rankings = await collectFrRealmRankings();
@@ -2787,7 +2787,7 @@ async function updateLeaderboard() {
       if (entry.scoreAll) row.scoreAll = entry.scoreAll;
       return row;
     });
-    // 14/11 rankings-fr : JSON compact (même contenu, ~22 % plus léger à parser pour le navigateur).
+    // 14/11 rankings-fr: compact JSON (same content, ~22% lighter to parse for the browser).
     fs.writeFileSync(path.join(dataDir, `full-leaderboard-${board.id}.json`), JSON.stringify(fullLeaderboard));
 
     if (!SKIP_STATE_WRITE) {
@@ -2981,6 +2981,6 @@ async function main() {
 if (require.main === module) {
   main();
 } else {
-  // Tests sur la box uniquement (aucun effet pour le cron).
+  // Tests on the box only (no effect for the cron).
   module.exports = { updateLeaderboard, collectFrRealmRankings, processRankingsTail, rankingRowFromItem, BOARDS, PROFILE_MATCHERS, apiBudget, requestRioJson, fillTop100Gaps, orderRankingsHydration, mayEnterTop100, isPublicFrEligible };
 }

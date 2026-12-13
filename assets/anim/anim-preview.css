@@ -1,4 +1,4 @@
-/* 2026-10-24 : preview admin /admin/previews/animations (Piixpal). Copie des styles réels pour la mise en contexte. */
+/* 2026-10-24: preview admin /admin/previews/animations (Piixpal). Copying actual styles for context. */
 *, *::before, *::after { box-sizing: border-box; border-radius: 0; }
 html { background: #0a0a0a; }
 body.ap { margin: 0; background: #0a0a0a; color: #e4e4e7; font-family: 'Inter', system-ui, sans-serif; font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
@@ -25,7 +25,7 @@ body.ap { margin: 0; background: #0a0a0a; color: #e4e4e7; font-family: 'Inter', 
 .ap-stage { position: relative; flex: 1 1 auto; padding: 34px 22px; background: #0a0a0a; min-height: 200px; }
 .ap-note { margin: 0; padding: 10px 12px; border-top: 1px solid #1a1a1e; color: #a1a1aa; font-size: 12.5px; }
 
-/* A : copie de l'écran de chargement /player (server/player-routes.js) */
+/* A: copy of loading screen /player (server/player-routes.js) */
 .ap-stage--load { display: flex; justify-content: center; align-items: center; padding: 30px 14px; }
 .player-loading-shimmer-card { position: relative; width: 100%; max-width: 28rem; min-width: 0; border: 1px solid #27272a; background: rgba(9, 9, 11, .85); padding: 1.75rem 1.5rem; }
 .player-loading-shimmer-head { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid #27272a; }
@@ -55,21 +55,21 @@ body.ap { margin: 0; background: #0a0a0a; color: #e4e4e7; font-family: 'Inter', 
 .wl-empty { margin: 0; padding: 28px 16px; text-align: center; color: #8a8a8a; font-size: 13px; }
 .wl-empty--compact { padding: 22px 12px 26px; text-align: left; }
 
-/* C : /lfg sans résultat (server/availability-routes.js) */
+/* C: /lfg without result (server/availability-routes.js) */
 .ap-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 56px; }
 .ap-chip { padding: 4px 10px; border: 1px solid #27272a; color: #a1a1aa; font-size: 12px; }
 .ap-chip.is-on { border-color: #ff8000; color: #ff8000; }
 .avail-browse-empty-filters { display: none; font-size: .875rem; color: #71717a; margin: 26px 0 1.5rem; }
 .avail-browse-empty-filters.is-visible { display: block; }
 
-/* D : page 404 proposée */
+/* D: proposed 404 page */
 .ap-404 { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 70px 20px 44px; min-height: 340px; }
 .ap-brand { position: absolute; top: 16px; left: 18px; font-size: 20px; font-weight: 700; letter-spacing: -.05em; color: #fff; text-decoration: none; opacity: .92; }
 .ap-404-code { margin: 0; font-family: 'Rubik', 'Inter', sans-serif; font-weight: 800; font-size: clamp(84px, 16vw, 132px); line-height: 1; letter-spacing: -.02em; color: #f4f4f5; font-variant-numeric: tabular-nums; }
 .ap-404-t { margin: 18px 0 0; font-size: 16px; font-weight: 600; color: #f4f4f5; }
 .ap-404-s { margin: 6px 0 20px; color: #71717a; font-size: 13px; }
 
-/* E : bannière maintenance WCL (server/nav.js .guez-wcl-maint) */
+/* E: WCL maintenance banner (server/nav.js .guez-wcl-maint) */
 .ap-stage--wcl { padding: 22px 22px 120px; }
 .guez-wcl-maint { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 14px; padding: 9px 8px 9px 12px; background: #0e0e10; border: 1px solid #1a1a1e; border-left: 2px solid #ff8000; color: #a1a1aa; font-size: 13px; line-height: 1.45; }
 .guez-wcl-maint__ico { flex: 0 0 auto; width: 14px; height: 14px; margin-top: 2px; color: #ff8000; }

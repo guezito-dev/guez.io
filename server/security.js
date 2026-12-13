@@ -107,7 +107,7 @@ function csrfMiddleware(errorPage) {
     if (req.path === '/api/wcl-health/audit') return next();
     // First-party analytics beacons (sendBeacon cannot set CSRF headers reliably)
     if (req.path === '/api/site-events') return next();
-    // 2026-10-27 perf-monitor : beacon de temps de chargement (text/plain, validé + même origine dans perf-routes)
+    // 2026-10-27 perf-monitor: loading time beacon (text/plain, validated + same origin in perf-routes)
     if (req.path === '/api/perf') return next();
     // Discord Interactions (signed with Ed25519, no browser CSRF)
     if (req.path === '/api/discord/interactions') return next();

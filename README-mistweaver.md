@@ -1,15 +1,15 @@
 # Monk Mistweaver FR Leaderboard
 
-Leaderboard des meilleurs Monk Mistweaver français (serveurs FR + exceptions FR sur serveurs anglais).
+Leaderboard of the best French Monk Mistweaver (FR servers + FR exceptions on English servers).
 
-## Fichiers
+## Files
 
-- `backend/update-mistweaver-leaderboard.js` — Script Node à exécuter régulièrement (cron)
-- `mistweaver-leaderboard.json` — Données générées (à consommer par le frontend)
+- `backend/update-mistweaver-leaderboard.js` — Node script to run regularly (cron)
+- `mistweaver-leaderboard.json` — Generated data (to be consumed by the frontend)
 
-## Ajout de joueurs français sur serveurs non-FR
+## Adding French players on non-FR servers
 
-Édite le tableau `MANUAL_FRENCH_PLAYERS` dans le script :
+Edit the `MANUAL_FRENCH_PLAYERS` table in the script:
 
 ```js
 const MANUAL_FRENCH_PLAYERS = new Set([
@@ -18,24 +18,24 @@ const MANUAL_FRENCH_PLAYERS = new Set([
 ]);
 ```
 
-Format : `nom-en-minuscules-royaume-slug` (ex: yursh-sylvanas).
+Format: `nom-en-minuscules-royaume-slug` (e.g.: yursh-sylvanas).
 
-Le script force leur inclusion même s'ils n'apparaissent pas dans les runs scannées ou s'ils sont sur serveur EN.
+The script forces their inclusion even if they do not appear in the scanned runs or if they are on an EN server.
 
-## Exécution
+## Execution
 
 ```bash
 cd backend
 node update-mistweaver-leaderboard.js
 ```
 
-## Cron (toutes les heures)
+## Cron (hourly)
 
 ```cron
 0 * * * * cd "$GUEZ_APP_ROOT/backend" && /usr/bin/node update-mistweaver-leaderboard.js >> "$GUEZ_LOG_DIR/mistweaver-update.log" 2>&1
 ```
 
-## Données exposées (exemple)
+## Data exposed (example)
 
 ```json
 {
@@ -50,10 +50,10 @@ node update-mistweaver-leaderboard.js
 }
 ```
 
-`note` n'est présent que pour les exceptions manuelles.
+`note` is only present for manual exceptions.
 
-## Intégration frontend
+## Frontend integration
 
-Charge `mistweaver-leaderboard.json` et affiche un tableau classique (rank FR, nom, serveur, score, rang EU healer, lien profil).
+Loads `mistweaver-leaderboard.json` and displays a classic table (FR rank, name, server, score, EU healer rank, profile link).
 
-Le script scanne les runs EU + enrichit chaque perso via /characters/profile (scores + class_healer rank).
+The script scans the EU runs + enriches each character via /characters/profile (scores + class_healer rank).

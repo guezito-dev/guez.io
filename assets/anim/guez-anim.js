@@ -1,10 +1,10 @@
-/* guez.io : petites animations Piixpal (MIT, assets locaux /assets/anim/piixpal/0.4.0).
-   2026-10-24, validé par l'owner (preview /admin/previews/animations) : B watchlist vide (lurk),
-   C /lfg sans résultat (moss), D page 404 (bitbug), E bannière maintenance WCL (thread).
-   Les cibles sont rendues côté serveur avec data-piix="<pal>" ; ce script n'est inclus que sur ces pages.
-   Le pal n'est monté (et son script chargé) que quand la cible est visible : un pal posé sur un
-   élément display:none se colle en (0,0). Aucune requête tierce, aucun script inline (CSP inchangée).
-   prefers-reduced-motion : Piixpal fige les pals (géré par la lib). */
+/* guez.io: small Piixpal animations (MIT, local assets /assets/anim/piixpal/0.4.0).
+   2026-10-24, validated by the owner (preview /admin/previews/animations): B empty watchlist (lurk),
+   C /lfg with no result (moss), D 404 page (bitbug), E WCL maintenance banner (thread).
+   Targets are rendered server-side with data-piix="<pal>"; this script is only included on those pages.
+   The pal is only mounted (and its script loaded) when the target is visible: a pal placed on a
+   display:none element sticks at (0,0). No third-party request, no inline script (CSP unchanged).
+   prefers-reduced-motion: Piixpal freezes the pals (handled by the lib). */
 (function () {
   'use strict';
   if (window.__guezAnim) return;
@@ -86,7 +86,7 @@
       targets.push({ el: el, pal: pal, key: key, node: null, pad: pad > 0 && pad < 120 ? pad : 0, prevPad: el.style.paddingTop });
     }
     if (!targets.length) return;
-    // Overlay sous la sidebar (z45), le ticker Twitch (z48) et les boutons de scroll (z210).
+    // Overlay under the sidebar (z45), the Twitch ticker (z48) and the scroll buttons (z210).
     document.documentElement.style.setProperty('--piix-z', '39');
     sync();
     var mo = new MutationObserver(queue);

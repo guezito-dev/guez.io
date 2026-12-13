@@ -1,11 +1,11 @@
 'use strict';
 /**
- * 2026-10-24 : preview admin « animations Piixpal » (créatures pixel, piixpal 0.4.0, MIT).
- *   GET /admin/previews/animations   maquettes des emplacements proposés (chargement /player, watchlist vide,
- *                                    /lfg sans résultat, page 404, bannière maintenance WCL)
- * Aucune page de prod n'est modifiée. Bibliothèque auto-hébergée dans /assets/anim/piixpal/ (aucun CDN, aucune
- * requête tierce). Pas de script inline : seulement des balises <piix-*> et des <script src> locaux (CSP inchangée).
- * Admin seulement (adminOnly de admin-previews.js), noindex + private, no-store.
+ * 2026-10-24: admin preview « animations Piixpal » (pixel creatures, piixpal 0.4.0, MIT).
+ *   GET /admin/previews/model animations of the proposed locations (loading /player, empty watchlist,
+ *                                    /lfg without result, page 404, WCL maintenance banner)
+ * No production page is modified. Self-hosted library in /assets/anim/piixpal/ (no CDN, no
+ * third-party request). No inline script: only <piix-*> tags and local <script src> (CSP unchanged).
+ * Admin only (adminOnly from admin-previews.js), noindex + private, no-store.
  */
 
 const V = '0.4.0';

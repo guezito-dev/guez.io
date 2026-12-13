@@ -1,23 +1,23 @@
 'use strict';
 /**
- * 2026-10-24 : preview admin « polices auto-hébergées » (Inter + Syne servies depuis /assets/fonts, plus de Google Fonts).
- *   GET /admin/previews/fonts?v=current   rendu actuel : Google Fonts bloqué par la CSP, donc police système
- *                                         (si Inter est installée sur le poste de l'admin, elle s'affiche quand même ici)
- *   GET /admin/previews/fonts?v=fonts     Inter/Syne auto-hébergées (/assets/fonts/fonts.css), graisses actuelles
- *   GET /admin/previews/fonts?v=bold      Inter/Syne auto-hébergées + éléments du classement en gras
+ * 2026-10-24: admin preview « polices auto-hébergées » (Inter + Syne served from /assets/fonts, no more Google Fonts).
+ *   GET /admin/previews/fonts?v=current rendered current: Google Fonts blocked by CSP, therefore system font
+ *                                         (if Inter is installed on the administrator's computer, it is still displayed here)
+ *   GET /admin/previews/fonts?v=self-hosted Inter/Syne fonts (/assets/fonts/fonts.css), current fonts
+ *   GET /admin/previews/fonts?v=bold Inter/Syne self-hosted + leaderboard items in bold
  *   GET /admin/previews/fonts?v=m900|nunito|baloo2|fredoka|rubik|dosis
- *                                         polices candidates « arrondies et grasses » (/assets/fonts/fonts-candidates.css)
- *                                         appliquées au classement avec le même traitement en gras
- * Réutilise renderLeaderboardPage (app.locals.guezRenderLeaderboardPage) puis transforme le HTML pour cette page seulement.
- * Aucun changement de prod : leaderboard/index.html, landing-kit.css, welcome-modal.css et la CSP ne sont pas modifiés.
- * Admin seulement (adminOnly de admin-previews.js), noindex + private, no-store.
+ *                                         candidate fonts « arrondies et grasses » (/assets/fonts/fonts-candidates.css)
+ *                                         applied to the ranking with the same treatment in bold
+ * Reuses renderLeaderboardPage (app.locals.guezRenderLeaderboardPage) then transforms the HTML for this page only.
+ * No change to product: leaderboard/index.html, landing-kit.css, welcome-modal.css and CSP are not modified.
+ * Admin only (adminOnly from admin-previews.js), noindex + private, no-store.
  */
 
 const FONTS_CSS = '/assets/fonts/fonts.css?v=20261024';
 const CANDIDATES_CSS = '/assets/fonts/fonts-candidates.css?v=20261024r';
 
-// Polices candidates : famille, graisses (pseudos/rangs/gain/en-têtes, scores, texte secondaire), fichier préchargé.
-// tnum : la police a des chiffres de même largeur (par défaut ou via la fonctionnalité OpenType tnum).
+// Candidate fonts: family, weights (nicknames/ranks/gain/headers, scores, secondary text), preloaded file.
+// tnum: the font has numbers of the same width (by default or via the OpenType tnum feature).
 const CANDIDATES = {
   m900: { label: 'M PLUS Rounded 1c 900', family: 'M PLUS Rounded 1c', strong: 800, score: 900, soft: 500, preload: 'mplus-rounded-1c-latin-900.woff2', tnum: true,
     hint: 'Rounded Mplus 1c (nom interne de la police), équivalent libre le plus proche de « M900 » : pseudos, rangs, gain 800, scores 900, texte secondaire 500. Chiffres à largeur fixe par défaut.' },
@@ -66,7 +66,7 @@ const BOLD_CSS = `
 }
 `;
 
-// Même traitement en gras que BOLD_CSS, avec la police candidate sur le classement (tableau, cartes mobiles, seuils).
+// Same treatment in bold as BOLD_CSS, with the candidate font on the leaderboard (table, mobile cards, thresholds).
 function candidateCss(c) {
   const fam = `'${c.family}', 'Inter', system-ui, sans-serif`;
   return `

@@ -54,7 +54,7 @@
     if (!refresh) return;
     var clock = document.getElementById('guez-paris-clock');
     if (mobile) {
-      // 2026-10-07 : mobile — bouton refresh PWA dans la ligne 1 du header, juste à gauche de l’horloge
+      // 2026-10-07: mobile — PWA refresh button in line 1 of the header, just to the left of the clock
       if (clock && refresh.nextElementSibling !== clock) clock.insertAdjacentElement('beforebegin', refresh);
       else if (!clock && alerts && refresh.parentElement !== alerts) alerts.insertBefore(refresh, alerts.firstChild);
       return;
@@ -66,7 +66,7 @@
 
   function cutoffLabel(kind) {
     var fr = uiLang() === 'fr';
-    // 2026-10-07 : header sans « Top », avec « EU »
+    // 2026-10-07: header without « Top », with « EU »
     if (kind === 'top01') return fr ? '0,1 % EU' : '0.1% EU';
     return fr ? '1 % EU' : '1% EU';
   }
@@ -116,11 +116,11 @@
   }
 
   /*
-   * 2026-10-08 : croix de fermeture DANS le tiroir (.guez-rail-close), créée ici. Elle suit donc le
-   * tiroir dans tous les cas (burger, swipe, Échap, fond) et ne dépend plus du header (sur le
-   * classement le burger est dans .main-container en overflow auto : cause probable de la croix
-   * absente sur iPhone).
-   * Le burger reste le bouton « trois barres » du header (sous le tiroir quand il est ouvert).
+   * 2026-10-08: close cross INSIDE the drawer (.guez-rail-close), created here. It therefore follows the
+   * drawer in every case (burger, swipe, Escape, backdrop) and no longer depends on the header (on the
+   * leaderboard the burger is in .main-container with overflow auto: likely cause of the cross
+   * missing on iPhone).
+   * The burger stays the « trois barres » button of the header (under the drawer when it is open).
    */
   function ensureRailClose() {
     var btn = document.getElementById('guez-rail-close');
@@ -523,29 +523,29 @@
   });
 
   /*
-   * 2026-10-08 : swipe mobile (≤767px) pour ouvrir / fermer le tiroir du rail (v3, « swipe3 »).
-   * Spec complète : /workspace/player-redesign/swipe/guezio-swipe-spec.md (copie dans le backup swipe3).
-   * - Ouverture (tiroir fermé) : départ entre SWIPE_IOS_MIN (iOS, 0 ailleurs) et SWIPE_WIDE × largeur
-   *   de l'écran. Exclus : champs de saisie et vrais conteneurs à scroll horizontal (rien d'autre :
-   *   un drag horizontal parti d'un bouton ouvre le menu, un tap reste un tap).
-   * - Fermeture (tiroir ouvert) : swipe vers la gauche démarré sur le tiroir ou le fond.
-   * - Listeners passifs sur document, jamais de preventDefault. Verrouillage horizontal dès que
-   *   |dx| ≥ SWIPE_LOCK_PX et |dx| > SWIPE_AXIS_RATIO × |dy| (dans le bon sens, sinon abandon).
-   *   Tant que ce n'est pas décidé, rien ne bouge ; abandon (= scroll) quand |dy| ≥ SWIPE_ABORT_PX
-   *   et |dy| > SWIPE_ABORT_RATIO × |dx| (nettement vertical), ou |dy| ≥ SWIPE_ABORT_MAX_PX sans
-   *   décision : un arc de pouce qui part un peu en diagonale n'est pas perdu.
-   * - Pendant le geste : transitions coupées (html.guez-rail-dragging), translateX((p − 1) · w) inline
-   *   sur le tiroir, opacité du fond = p. La croix (.guez-rail-close) est DANS le tiroir : elle suit.
-   * - Lâcher : retour à l'état de départ si le geste a fini nettement vertical (|dy| >
-   *   SWIPE_RELEASE_SLOPE × |dx| : c'était un scroll). Sinon change d'état si |dx| > SWIPE_MIN_DX
-   *   et (p ≥ SWIPE_SNAP ou vitesse > SWIPE_FLICK px/ms, mesurée sur les SWIPE_VEL_WINDOW_MS
-   *   derniers ms), sinon retour. La classe html.guez-rail-open
-   *   n'est posée / retirée qu'au lâcher, par setMenuOpen() (comme le burger) ; le tiroir et le fond
-   *   finissent avec leur transition CSS (.2s ease) depuis la position du doigt.
-   * - Deuxième doigt / touchcancel : retour à l'état de départ. Un état resté accroché (touchend jamais
-   *   reçu, cible retirée du DOM) est nettoyé au touchstart suivant, qui démarre normalement.
-   * - Jamais si un panneau / modal est ouvert (swipeBlocked). Rien sur desktop.
-   * - prefers-reduced-motion : pas de suivi du doigt, état final directement.
+   * 2026-10-08: mobile swipe (≤767px) to open / close the rail drawer (v3, « swipe3 »).
+   * Full spec: /workspace/player-redesign/swipe/guezio-swipe-spec.md (copy in the swipe3 backup).
+   * - Opening (drawer closed): start between SWIPE_IOS_MIN (iOS, 0 elsewhere) and SWIPE_WIDE × screen
+   *   width. Excluded: input fields and real horizontally scrollable containers (nothing else:
+   *   a horizontal drag started on a button opens the menu, a tap stays a tap).
+   * - Closing (drawer open): swipe to the left started on the drawer or the backdrop.
+   * - Passive listeners on document, never preventDefault. Horizontal lock as soon as
+   *   |dx| ≥ SWIPE_LOCK_PX and |dx| > SWIPE_AXIS_RATIO × |dy| (in the right direction, otherwise abort).
+   *   Until that is decided, nothing moves; abort (= scroll) when |dy| ≥ SWIPE_ABORT_PX
+   *   and |dy| > SWIPE_ABORT_RATIO × |dx| (clearly vertical), or |dy| ≥ SWIPE_ABORT_MAX_PX without
+   *   a decision: a thumb arc that starts slightly diagonal is not lost.
+   * - During the gesture: transitions off (html.guez-rail-dragging), inline translateX((p − 1) · w)
+   *   on the drawer, backdrop opacity = p. The cross (.guez-rail-close) is INSIDE the drawer: it follows.
+   * - Release: back to the starting state if the gesture ended clearly vertical (|dy| >
+   *   SWIPE_RELEASE_SLOPE × |dx|: it was a scroll). Otherwise changes state if |dx| > SWIPE_MIN_DX
+   *   and (p ≥ SWIPE_SNAP or velocity > SWIPE_FLICK px/ms, measured over the last SWIPE_VEL_WINDOW_MS
+   *   ms), otherwise back. The html.guez-rail-open class
+   *   is only set / removed on release, by setMenuOpen() (like the burger); the drawer and the backdrop
+   *   finish with their CSS transition (.2s ease) from the finger position.
+   * - Second finger / touchcancel: back to the starting state. A state left stuck (touchend never
+   *   received, target removed from the DOM) is cleaned up on the next touchstart, which starts normally.
+   * - Never if a panel / modal is open (swipeBlocked). Nothing on desktop.
+   * - prefers-reduced-motion: no finger tracking, final state directly.
    */
   var SWIPE_WIDE = 0.5;
   var SWIPE_IOS_MIN = 12;

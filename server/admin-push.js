@@ -1,13 +1,13 @@
 /**
- * 2026-10-08 : /admin → section « Notifications push » (préférences push de l'admin).
- *
- * - Catégories : lib/admin-push-prefs.js (stockage data/admin-push-prefs.json, par compte admin).
- * - Routes (requireAuth + requireAdmin, CSRF global via _csrf comme le reste de /admin) :
- *     POST /admin/push/prefs  category, enabled=1|0   → JSON (fetch) ou redirection /admin#overview-push
- *     POST /admin/push/test                         → push test vers les SEULS appareils de l'admin connecté
- * - Appareils : lignes push_subscriptions de l'admin (fournisseur + date). L'endpoint n'est jamais
- *   envoyé au navigateur : seulement un hash court, comparé côté client pour repérer « cet appareil ».
- * - Client : assets/admin-push.js (pas de script inline). Textes FR/EN : assets/i18n.js (adminPush.*).
+ * 2026-10-08: /admin → « Notifications push » section (admin push preferences).
+ * 
+ * - Categories: lib/admin-push-prefs.js (data/admin-push-prefs.json storage, by admin account).
+ * - Routes (requireAuth + requireAdmin, global CSRF via _csrf like the rest of /admin):
+ *     POST /admin/push/prefs category, enabled=1|0 → JSON (fetch) or redirect /admin#overview-push
+ *     POST /admin/push/test → push test to ONLY devices of the connected admin
+ * - Devices: push_subscriptions lines from the admin (provider + date). The endpoint is never
+ *   sent to the browser: only a short hash, compared on the client side to identify « cet appareil ».
+ * - Client: assets/admin-push.js (no inline script). FR/EN texts: assets/i18n.js (adminPush.*).
  */
 
 const crypto = require('crypto');
@@ -37,7 +37,7 @@ function providerForHost(host) {
 function listAdminDevices(db, userId) {
   let rows = [];
   try {
-    // Lecture seule (date d'ajout) ; repli sur le helper existant si la connexion brute manque.
+    // Read only (date added); fallback to the existing helper if the raw connection is missing.
     rows = db.db && typeof db.db.prepare === 'function'
       ? db.db.prepare('SELECT id, endpoint, created_at FROM push_subscriptions WHERE user_id = ? ORDER BY created_at DESC, id DESC').all(userId)
       : db.getPushSubscriptions(userId);
@@ -109,7 +109,7 @@ function renderDevices(devices) {
     </li>`).join('')}</ul>`;
 }
 
-/** Section HTML (même structure que renderAdminSection, avec titres traduits). */
+/** HTML section (same structure as renderAdminSection, with translated titles). */
 function renderAdminPushSection(db, adminUser, { csrfInput = '' } = {}) {
   const prefs = getAdminPushPrefs(adminUser.id);
   const site = readSiteSettings(db, adminUser.id);
@@ -246,7 +246,7 @@ function registerAdminPushRoutes(app, { db, requireAuth, requireAdmin }) {
     }
   });
 
-  // Test : uniquement les abonnements de l'admin connecté (req.user.id), jamais ceux des autres.
+  // Test: only the subscriptions of the connected admin (req.user.id), never those of others.
   app.post('/admin/push/test', requireAuth, requireAdmin, async (req, res) => {
     const pushLib = require('../lib/push-notifications');
     const subscriptions = db.getPushSubscriptions(req.user.id);

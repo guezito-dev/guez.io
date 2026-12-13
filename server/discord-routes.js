@@ -86,12 +86,12 @@ function registerDiscordRoutes(app, { db }) {
     const commandName = String(interaction.data?.name || '').toLowerCase();
     const appId = getDiscordApplicationId() || interaction.application_id;
     console.log(`[discord] /${commandName} interaction=${interaction.id}`);
-    // 2026-11-01 discord-stats : 1 ligne par interaction (dédoublonnée sur interaction.id), jamais bloquant ;
-    // appelé APRÈS res.json (les E/S fichier ne retardent jamais la réponse à Discord).
+    // 2026-11-01 discord-stats: 1 line per interaction (deduplicated on interaction.id), never blocking;
+    // called AFTER res.json (file I/O never delays response to Discord).
     const countCommand = (ok, via) => {
       try {
         recordCommand({ interactionId: interaction.id, cmd: commandName, guildId: interaction.guild_id || null, ok, via });
-      } catch { /* stats jamais bloquantes */ }
+      } catch { /* stats never blocking */ }
     };
 
     if (commandName !== RANK_COMMAND_NAME && commandName !== CUTOFFS_COMMAND_NAME) {

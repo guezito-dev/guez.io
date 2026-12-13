@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * 2026-10-20 — Aperçu « Activité FR en Mythique+ » (non public, voir AGENTS.md).
- * Collecte légère Raider.io : 1 appel profil par personnage (3 requêtes en parallèle max, ~1,5 req/s, keys du site).
- * Cohorte A = tous les joueurs du classement ALL SPECS actuel (score >= 3000).
- * Cohorte B = échantillon aléatoire (graine fixe) des joueurs qui avaient un score au 27/08 (J+8),
- *             pour mesurer la rétention de tous les niveaux, pas seulement >= 3000.
- * Sortie : data/mplus-activity/rio-runs-<date>.json (compact). Reprise possible (fichier .partial).
- * Usage : node collect-mplus-activity.js [--sample=1000] [--delay=340] [--conc=3] [--limit=N]
+ * 2026-10-20 — Overview « Activité FR en Mythique+ » (non-public, see AGENTS.md).
+ * Raider.io light collection: 1 profile call per character (3 requests in parallel max, ~1.5 req/s, site keys).
+ * Cohort A = all players in the current ALL SPECS ranking (score >= 3000).
+ * Cohort B = random sample (fixed seed) of players who had a score on 08/27 (D+8),
+ *             to measure retention of all levels, not just >= 3000.
+ * Output: data/mplus-activity/rio-runs-<date>.json (compact). Possible recovery (.partial file).
+ * Usage: node collect-mplus-activity.js [--sample=1000] [--delay=340] [--conc=3] [--limit=N]
  */
 "use strict";
 const fs = require("fs");
@@ -47,7 +47,7 @@ function slugOf(row) {
   try { const s = realmSlugFromProfileUrl(row.profile_url || ""); if (s) return s; } catch {}
   return String(row.realm || "").toLowerCase().replace(/\s+/g, "-").replace(/\x27/g, "");
 }
-// mulberry32 seeded RNG (échantillon reproductible)
+// mulberry32 seeded RNG (reproducible sample)
 function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 function compactRun(r) {

@@ -25,9 +25,9 @@ const { findVerifiedCharacterRecord } = require(path.join(ROOT, 'lib/verified-ch
 const { DEFAULT_TIMEZONE } = require(path.join(ROOT, 'lib/availability'));
 const { playerDemoSnapshotPath } = require(path.join(ROOT, 'lib/player-demo-snapshot'));
 
-// 2026-10-09 : démo = Xursh (Sylvanas). Garder en phase avec PLAYER_WCL_DEMO (server/player-routes.js).
+// 2026-10-09: demo = Xursh (Sylvanas). Keep in step with PLAYER_WCL_DEMO (server/player-routes.js).
 const DEMO = { name: 'Xursh', realmSlug: 'sylvanas' };
-// --out <fichier> : écrit ailleurs que le snapshot servi par /demo (pour valider avant de le remplacer).
+// --out <file>: writes somewhere other than the snapshot served by /demo (to validate before replacing it).
 const OUT_ARG = (() => { const i = process.argv.indexOf('--out'); return i > -1 ? process.argv[i + 1] : null; })();
 
 async function main() {
@@ -46,11 +46,11 @@ async function main() {
   const specName = profile.active_spec_name || profile.spec || 'Unknown';
   const className = profile.class || 'Unknown';
   const recentRuns = enrichRecentRuns(profile.mythic_plus_recent_runs);
-  // 2026-10-09 : même sélection que /player (clé la plus haute par donjon, puis la plus récente ; tri par niveau puis temps restant).
+  // 2026-10-09: same selection as /player (highest key per dungeon, then most recent; sort by level then remaining time).
   let timedRuns = sortTimedRunsByRemaining(pickDisplayedTimedRuns(enrichBestTimedRuns(profile.mythic_plus_best_runs), recentRuns));
   const wclPlayer = { name: profile.name, realmSlug: DEMO.realmSlug, className };
-  // 2026-10-09 (option A) : même règle que /player — run WCL timée pas encore sur Raider.io
-  // (cache rankings seulement, 0 requête WCL de plus).
+  // 2026-10-09 (option A): same rule as /player — WCL run timed not yet on Raider.io
+  // (rankings cache only, 0 additional WCL queries).
   timedRuns = sortTimedRunsByRemaining(await applyWclPendingTimedRuns(
     wclPlayer,
     timedRuns,

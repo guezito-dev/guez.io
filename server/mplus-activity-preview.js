@@ -1,11 +1,11 @@
 'use strict';
 /**
- * 2026-10-20 — Aperçu NON PUBLIC « Activité FR en Mythique+ » (noindex, hors menu / sitemap).
- * GET /stats/activite-mplus           : compte admin connecté seulement (sinon 404).
- * GET /stats/activite-mplus/:token    : lien privé (jeton aléatoire, data/mplus-activity/preview-token, 600).
- * Données : data/mplus-activity/aggregate.json (backend/build-mplus-activity.js, aucun appel réseau ici).
- * Graphiques en HTML/SVG rendus côté serveur : aucun JS ajouté (CSP stricte respectée).
- * Retrait : supprimer ce module, sa ligne require dans server/index.js (rollback.sh du backup).
+ * 2026-10-20 — NON-PUBLIC preview « Activité FR en Mythique+ » (noindex, excluding menu / sitemap).
+ * GET /stats/activite-mplus: connected admin account only (otherwise 404).
+ * GET /stats/activite-mplus/:token: private link (random token, data/mplus-activity/preview-token, 600).
+ * Data: data/mplus-activity/aggregate.json (backend/build-mplus-activity.js, no network calls here).
+ * HTML/SVG graphics rendered server-side: no JS added (strict CSP respected).
+ * Removal: remove this module, its require line in server/index.js (rollback.sh from the backup).
  */
 const fs = require('fs');
 const path = require('path');
@@ -109,7 +109,7 @@ const CSS = `
   .ma-sw--dash { height: 0; width: 14px; border-top: 2px dashed #71717a; }
   .ma-sw--hollow { border: 1px solid #ff8000; background: #0e0e10; }
 
-  /* courbe de rétention */
+  /* retention curve */
   .ma-line { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); grid-template-rows: 240px auto; }
   .ma-line__y { position: relative; font-size: 11.5px; color: #71717a; }
   .ma-line__y span { position: absolute; right: 0.45rem; transform: translateY(-50%); }
@@ -337,7 +337,7 @@ function renderBody(agg) {
     tile('Plus haute clé timée', top ? `+${top.level} <span class="ma-dim" style="font-size:15px;font-weight:600">${e(top.dungeon)}</span>` : '…', top ? `${e(topDg)} : ${top.players.slice(0, 3).map(playerLink).join(', ')}${top.players.length > 3 ? '…' : ''}` : 'Aucune cette semaine')
   ].join('');
 
-  // dernière clé
+  // last key
   const lr = agg.lastRun.B.map((b, i) => ({ label: b.label, b: b.pct, a: agg.lastRun.A[i].pct }));
   const lrMax = niceMax(Math.max(...lr.map((r) => Math.max(r.b || 0, r.a || 0))));
 
@@ -353,7 +353,7 @@ function renderBody(agg) {
   const scMax = niceMax(Math.max(...scBefore, ...scNow));
   const scLabels = idx.map((i) => (binsFrom[i] >= 1000 ? `${binsFrom[i] / 1000}k` : String(binsFrom[i])).replace('.', ','));
 
-  // niveaux de clé cette semaine
+  // key levels this week
   const lv = agg.levelsThisWeek;
   const lvKeys = Object.keys(lv).map(Number).sort((a, b) => a - b);
   const lvFrom = lvKeys[0] || 2, lvTo = lvKeys[lvKeys.length - 1] || 2;
@@ -370,7 +370,7 @@ function renderBody(agg) {
   const bb = agg.bestByWeek;
   const bbMax = niceMax(Math.max(...bb.map((b) => b.pct || 0)));
 
-  // spés
+  // specials
   const specMax = Math.max(...agg.specs.map((s) => Math.max(s.pct || 0, s.pctBefore || 0)), 1);
   const specRow = (s) => {
     const d = (s.pct || 0) - (s.pctBefore || 0);
@@ -383,7 +383,7 @@ function renderBody(agg) {
   };
   const specsTop = agg.specs.slice(0, 12), specsRest = agg.specs.slice(12);
 
-  // instantanés
+  // snapshots
   const snapRows = agg.snapshots.map((s) => `<tr><td>${e(dLong(s.day + 'T12:00:00Z'))}</td><td class="ma-dim">${s.week}</td><td class="r">${n0(s.tracked)}</td>${[2500, 3000, 3500, 4000].map((t) => `<td class="r${t === 2500 ? ' ma-hide-sm' : ''}${s.th[t] == null ? ' ma-dim' : ''}">${s.th[t] == null ? 'non suivi' : n0(s.th[t])}</td>`).join('')}</tr>`).join('');
 
   return `

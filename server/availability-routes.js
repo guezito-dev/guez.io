@@ -25,8 +25,8 @@ const { formatRealmSlugDisplay } = require('../lib/realm-slug');
 const { issueCsrfToken, csrfField, assertValidCsrf } = require('./security');
 const { LOCAL_DATETIME_SCRIPT } = require('../lib/datetime-markup');
 const { RESI_FICHE_CSS, renderResiFiche } = require('../lib/resi-fiche');
-// 2026-10-22 : style RESI / activité « Fiche technique » par défaut (cartes /lfg, démo invité).
-// Ancien rendu (badges I AM RESI / TO BE RESI / activité) gardé : opts.resiStyle = 'legacy' ou LFG_DEMO_RESI_FICHE = false.
+// 2026-10-22: RESI style / default « Fiche technique » activity (cards /lfg, guest demo).
+// Old rendering (I AM RESI / TO BE RESI / activity badges) kept: opts.resiStyle = 'legacy' or LFG_DEMO_RESI_FICHE = false.
 const LFG_DEMO_RESI_FICHE = true;
 const { inlineScript } = require('../lib/csp');
 const { playerPagePath, SEASON, fetchCharacterProfile, extractSeasonScore } = require('../lib/player-profile');
@@ -1589,10 +1589,10 @@ function loadBoardScoreMap(boardId) {
 }
 
 /*
- * 2026-10-07 — perf /lfg (connecté) : le rendu attendait un profil Raider.io par joueur (timeout 7 s,
- * cache 10 min) et le téléchargement des avatars. Désormais : cache « stale-while-revalidate » (frais 10 min,
- * servi jusqu'à 24 h pendant le rafraîchissement en arrière-plan), attente max 2,5 s sur un profil jamais vu
- * (repli sur le score du leaderboard), préchauffage périodique des joueurs ayant des créneaux.
+ * 2026-10-07 — perf /lfg (connected): rendering expected one Raider.io profile per player (timeout 7 s,
+ * cache 10 min) and downloading avatars. Now: « stale-while-revalidate » cache (fresh 10 min,
+ * served up to 24h during background refresh), max wait 2.5s on never seen profile
+ * (fall back on the leaderboard score), periodic warm-up of players with slots.
  */
 const LFG_PROFILE_FRESH_MS = 10 * 60 * 1000;
 const LFG_PROFILE_STALE_MS = 24 * 60 * 60 * 1000;
@@ -1679,7 +1679,7 @@ async function enrichPlayersForBrowse(players, { withResilience = false } = {}) 
     let missingResilienceDungeons = [];
     try {
       if (profile) {
-        // 2026-10-07 : avatar mis en cache en arrière-plan (ne bloque plus le rendu de /lfg)
+        // 2026-10-07: avatar cached in background (no longer blocks rendering of /lfg)
         ensureBrowsePlayerAvatarCached(player.name, player.realm_slug, profile).catch(() => {});
         classId = classIdFromProfile(profile) || classId;
         inferredBoardId = player.board_id || boardIdFromProfile(profile) || inferredBoardId;
@@ -2030,7 +2030,7 @@ function renderLfgCardResiNextHtml(player) {
 }
 
 function renderAvailabilityBrowsePage(user, csrf, csrfToken, cspNonce, players, opts = {}) {
-  // 2026-10-22 : fiche technique par défaut ; 'legacy' = anciens badges. 'fiche' explicite = preview admin (cas limites en plus).
+  // 2026-10-22: default datasheet; 'legacy' = old badges. explicit 'file' = preview admin (additional borderline cases).
   const ficheStyle = opts.resiStyle !== 'legacy';
   const previewMode = opts.resiStyle === 'fiche';
   const showFilters = Boolean(opts.showFilters);
@@ -2327,7 +2327,7 @@ function renderLfgGuestDemoPage(csrf, csrfToken, cspNonce, rioTiers) {
 }
 
 function registerAvailabilityRoutes(app, { requireAuth, checkRateLimit }) {
-  // 2026-10-07 : préchauffage du cache profils /lfg (au démarrage puis toutes les 9 min)
+  // 2026-10-07: preheating of the /lfg profile cache (at startup then every 9 min)
   const lfgWarmStart = setTimeout(warmLfgProfiles, 15 * 1000);
   if (lfgWarmStart.unref) lfgWarmStart.unref();
   const lfgWarmTimer = setInterval(warmLfgProfiles, 9 * 60 * 1000);
@@ -2607,7 +2607,7 @@ function registerAvailabilityRoutes(app, { requireAuth, checkRateLimit }) {
 
 module.exports = {
   registerAvailabilityRoutes,
-  // 2026-10-22 : pour la preview admin RESI / Push (server/admin-previews.js, cas limites)
+  // 2026-10-22: for the RESI / Push admin preview (server/admin-previews.js, edge cases)
   renderAvailabilityBrowsePage,
   enrichPlayersForBrowse,
   sortAvailabilityPlayersByRioScore,

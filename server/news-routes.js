@@ -354,7 +354,7 @@ div.news-page--article {
   color: #71717a;
   margin-right: 0.2rem;
 }
-/* Category chips: same encadré as former channel tabs */
+/* Category chips: same box as former channel tabs */
 .news-tag-filters a.news-tag-filter,
 .news-tag-filters .news-tag {
   font-size: 0.75rem !important;
@@ -536,7 +536,7 @@ div.news-page--article {
   gap: 0.3rem;
 }
 /*
- * Category chips — same encadré as channel tabs (.news-tab):
+ * Category chips — same box as channel tabs (.news-tab):
  * font 0.75rem · padding 0.38rem 0.75rem · weight 600
  * Applied on list cards (next to date) and article kicker.
  */
@@ -699,11 +699,11 @@ div.news-page--article {
 /* —— Journal article layout —— */
 .news-article-layout {
   display: grid;
-  /* 2026-10-30 news-tags : sommaire inline dans l'article (façon Wowhead) → plus de colonne latérale ;
-     largeur de lecture inchangée (80rem − marges − ancienne colonne 15rem + 1.75rem) */
+  /* 2026-10-30 news-tags: inline table of contents in the article (Wowhead-style) → no more side column;
+     reading width unchanged (80rem − margins − former 15rem column + 1.75rem) */
   grid-template-columns: minmax(0, 1fr);
-  /* 2026-10-31 news-width : carte = largeur du filet d'en-tête (container du site, 96rem − marges) ;
-     ancien plafond 60.25rem. Mobile inchangé (déjà pleine largeur). */
+  /* 2026-10-31 news-width: card = width of the header rule (site container, 96rem − margins);
+     former cap 60.25rem. Mobile unchanged (already full width). */
   max-width: none;
   margin: 0 auto;
   gap: 1.5rem 1.75rem;
@@ -724,7 +724,7 @@ div.news-page--article {
   text-align: left;
 }
 .news-article-cover {
-  /* 2026-10-28 : centrée quand plafonnée à sa largeur native (style max-width, jamais agrandie) */
+  /* 2026-10-28: centered when capped at its native width (max-width style, never expanded) */
   margin: 0 auto 1.35rem;
   border: 1px solid #3f3f46;
   background: #09090b;
@@ -734,8 +734,8 @@ div.news-page--article {
 .news-article-cover img {
   display: block;
   width: 100%;
-  /* 2026-10-31 news-width : hauteur qui suit la largeur de la carte (24rem jusqu'à 1280 px, 34rem max)
-     pour ne pas rogner davantage la bannière quand la carte s'élargit */
+  /* 2026-10-31 news-width: height that follows the card width (24rem up to 1280 px, 34rem max)
+     so the banner is not cropped further when the card gets wider */
   max-height: clamp(24rem, 30vw, 34rem);
   object-fit: cover;
 }
@@ -942,8 +942,8 @@ div.news-page--article {
 .news-article-body .news-figure-grid > .news-figure {
   flex: 1 1 14rem;
   width: auto;
-  /* 2026-10-30 news-tags : Wowhead affiche les paires à 400 px (width=400) — 300 px rendait les
-   * captures plus petites que la source ; 25rem = 400 px, images pleine résolution (nettes). */
+  /* 2026-10-30 news-tags: Wowhead displays the pairs at 400 px (width=400) — 300 px made the
+   * screenshots smaller than the source; 25rem = 400 px, full-resolution images (sharp). */
   max-width: min(100%, 25rem);
   margin: 0;
 }
@@ -1186,7 +1186,7 @@ div.news-page--article {
   padding-top: 0;
   margin-top: 0.25rem;
 }
-/* 2026-10-30 news-tags : repère carré accent #ff8000 devant les titres de section (identité guez.io, angles droits) */
+/* 2026-10-30 news-tags: square marker accent #ff8000 in front of the section titles (guez.io identity, right angles) */
 .news-article-body h2.news-h2:not(.news-h2--dungeon)::before {
   content: "";
   display: inline-block;
@@ -2190,9 +2190,9 @@ div.news-page--article {
   background: #ff8000;
   color: #0e0e10;
 }
-/* Generic pull-quote — 2026-10-30 news-tags : comme le quote-box Wowhead (fond sombre plat, filet
- * discret, texte clair ; dialogues PNJ en jaune « say »), identité guez.io : angles droits, 1px, Rubik.
- * Le bleu Blizzard reste réservé à [quote type=blizzard] (.news-quote--blizzard), comme sur Wowhead. */
+/* Generic pull-quote — 2026-10-30 news-tags: like the Wowhead quote-box (flat dark background, subtle
+ * rule, light text; NPC dialogues in yellow « say »), guez.io identity: square corners, 1px, Rubik.
+ * Blizzard blue remains reserved for [quote type=blizzard] (.news-quote--blizzard), as on Wowhead. */
 .news-article-body blockquote,
 .news-article-body .news-quote {
   margin: 1.55rem 0 1.75rem;
@@ -2205,14 +2205,14 @@ div.news-page--article {
   border-radius: 0;
   box-shadow: none;
 }
-/* Dialogues PNJ ([color=say/yell/whisper] Wowhead) : une réplique par ligne */
+/* NPC dialogues ([color=say/yell/whisper] Wowhead): one line per line */
 .news-article-body .news-quote--speech .news-quote__body p {
   line-height: 1.6;
 }
 .news-article-body .news-say { color: #fffb9f; }
 .news-article-body .news-say--yell { color: #ff3f40; }
 .news-article-body .news-say--whisper { color: #ffb2eb; }
-/* Bandeau WARNING / ATTENTION (Wowhead : petit encadré, texte rouge) */
+/* WARNING / ATTENTION banner (Wowhead: small box, red text) */
 .news-article-body blockquote.news-quote--warning {
   border-left-color: #ff3f40;
 }
@@ -2502,9 +2502,9 @@ div.news-page--article {
   font-weight: 700;
   color: #fbbf24;
 }
-/* 2026-11-03 news-currency-icons : « 250 » + icône carrée (nom dans l'infobulle Wowhead / title).
- * Le nom reste dans le lien (lecteurs d'écran) ; réaffiché si l'icône ne charge pas (.is-icon-broken,
- * posé par news-wowhead.js). Sans montant : icône + nom. */
+/* 2026-11-03 news-currency-icons: « 250 » + square icon (name in the Wowhead tooltip / title).
+ * The name stays in the link (screen readers); shown again if the icon fails to load (.is-icon-broken,
+ * set by news-wowhead.js). No amount: icon + name. */
 a.news-entity--currency-icon {
   display: inline-flex !important;
   align-items: center;
@@ -2516,8 +2516,8 @@ a.news-entity--currency-icon .news-entity__amount {
   font-size: max(13px, 1em);
   line-height: 1.2;
 }
-/* 2026-11-03 news-currency-icons-24 : icône 24×24 (image medium 36 px), marges verticales négatives
- * pour ne pas agrandir l'interligne du texte des news (alignement vertical centré sur le nombre). */
+/* 2026-11-03 news-currency-icons-24: 24×24 icon (medium image 36 px), negative vertical margins
+ * so as not to enlarge the line spacing of the news text (vertical alignment centered on the number). */
 a.news-entity--currency-icon img.news-entity__icon--currency {
   width: 24px !important;
   height: 24px !important;
@@ -2531,8 +2531,8 @@ a.news-entity--currency-icon img.news-entity__icon--currency {
   object-fit: cover;
   flex: 0 0 24px;
 }
-/* icons-24 : étiquettes des tables d'objets avec monnaie un peu plus hautes (toutes identiques, Type compris)
- * pour contenir l'icône 24 px sans toucher les bordures ; colonnes news-cost-align inchangées. */
+/* icons-24: labels of item tables with currency slightly taller (all identical, Type included)
+ * to fit the 24 px icon without touching the borders; news-cost-align columns unchanged. */
 .news-article-body .news-table--items:has(a.news-entity--currency-icon) td:not(:first-child) {
   line-height: 26px;
 }
@@ -2596,7 +2596,7 @@ a.news-entity--currency-icon.is-icon-broken img.news-entity__icon--currency {
   height: 100%;
   border: 0;
 }
-/* 2026-10-30 news-tags : façade YouTube (miniature + lecture, iframe au clic) — carrée, plate */
+/* 2026-10-30 news-tags: YouTube facade (thumbnail + playback, iframe on click) — square, flat */
 .news-yt { position: relative; }
 .news-yt__btn {
   position: relative;
@@ -2706,8 +2706,8 @@ a.news-entity--currency-icon.is-icon-broken img.news-entity__icon--currency {
   margin-left: auto;
   margin-right: auto;
 }
-/* 2026-10-31 news-width : carte élargie → vidéos (façade YouTube, Twitch, MP4) plafonnées à l'ancienne
-   largeur utile (57.25rem ≈ 916 px), centrées : même rendu qu'avant, pas de lecteur de 800 px de haut. */
+/* 2026-10-31 news-width: wider card → videos (YouTube facade, Twitch, MP4) capped at the former
+   usable width (57.25rem ≈ 916 px), centered: same rendering as before, no 800 px tall player. */
 .news-article-body .news-embed--youtube,
 .news-article-body .news-embed--twitch,
 .news-article-body .news-embed--video {
@@ -2716,21 +2716,21 @@ a.news-entity--currency-icon.is-icon-broken img.news-entity__icon--currency {
   margin-right: auto;
 }
 /* lot-news-x-embeds-20261203 — issue #75
-   Remplace le bloc « Wowhead [bluetweet id=…] » dans NEWS_CSS (server/news-routes.js).
-   Accent : #ff8000, celui actuellement peint sur guez.io live
-   (--guez-accent:#ff8000 dans /assets/tailwind.css, constaté le 3 déc. 2026
-   vers 21:55–21:56 JST). Pas de migration Coral 500, pas de bleu Twitter.
-   Logo officiel X (signe X, pas l'oiseau) en 48×48 en haut à droite, via
-   ::after sur __head : les articles déjà stockés le reçoivent sans
-   réécriture du HTML. Le libellé bas « Tweet » / « X » est masqué.
+   Replaces the « Wowhead [bluetweet id=…] » block in NEWS_CSS (server/news-routes.js).
+   Accent: #ff8000, the one currently painted on guez.io live
+   (--guez-accent:#ff8000 in /assets/tailwind.css, observed on Dec 3, 2026
+   around 21:55–21:56 JST). No Coral 500 migration, no Twitter blue.
+   Official X logo (X sign, not the bird) at 48×48 top right, via
+   ::after on __head: articles already stored get it without
+   rewriting the HTML. The bottom label « Tweet » / « X » is hidden.
 */
 
-/* OBLIGATOIRE dans le même geste : ajouter :not(.news-bluetweet__avatar)
-   à la règle générale « .news-article-body img:not(...) ».
-   Cette règle a une spécificité (0,8,1) à cause des :not(.classe).
-   Sans l'exclusion, margin:auto continue de centrer l'avatar et de
-   rejeter le nom à droite, même si width/height 48 px sont posés.
-   Voir patch/img-not-exclusion.txt */
+/* MANDATORY in the same change: add :not(.news-bluetweet__avatar)
+   to the general rule « .news-article-body img:not(...) ».
+   This rule has a specificity of (0,8,1) because of the :not(.class).
+   Without the exclusion, margin:auto keeps centering the avatar and
+   pushing the name to the right, even if width/height 48 px are set.
+   See patch/img-not-exclusion.txt */
 
 .news-article-body .news-bluetweet {
   margin: 1.55rem 0 1.75rem;
@@ -2794,10 +2794,10 @@ a.news-entity--currency-icon.is-icon-broken img.news-entity__icon--currency {
   font-size: 0.88rem;
   color: #a1a1aa;
 }
-/* Logo officiel X, 48×48 comme l'avatar, en haut à droite.
-   À l'intérieur du <a class="news-bluetweet__card"> déjà lié vers le post
-   (pas de second <a> imbriqué). Coins carrés, blanc sur fond sombre,
-   accent #ff8000 au survol / focus. */
+/* Official X logo, 48×48 like the avatar, top right.
+   Inside the <a class="news-bluetweet__card"> already linked to the post
+   (no second nested <a>). Square corners, white on dark background,
+   accent #ff8000 on hover / focus. */
 .news-article-body .news-bluetweet__head::after {
   content: "";
   flex: 0 0 48px;
@@ -2820,8 +2820,8 @@ a.news-entity--currency-icon.is-icon-broken img.news-entity__icon--currency {
   color: #e4e4e7;
   white-space: pre-wrap;
 }
-/* Plus de libellé « Tweet » / « X » en bas : le logo en tête suffit.
-   Masque le texte déjà stocké dans les articles, sans réécrire le HTML. */
+/* No more « Tweet » / « X » label at the bottom: the logo at the top is enough.
+   Hides the text already stored in the articles, without rewriting the HTML. */
 .news-article-body .news-bluetweet__via {
   display: none;
 }
@@ -3017,7 +3017,7 @@ body.news-lightbox-open {
   max-width: none;
 }
 
-/* 2026-10-30 news-tags : sommaire inline après l'intro (Wowhead « Table of Contents »), identité guez.io */
+/* 2026-10-30 news-tags: inline summary after the intro (Wowhead « Table of Contents »), guez.io identity */
 .news-article-body .news-toc-inline {
   margin: 1.5rem 0 1.75rem;
   padding: 0.95rem 1.15rem 1rem;
@@ -3059,8 +3059,8 @@ body.news-lightbox-open {
 }
 .news-article-body .news-toc-inline__list li.news-toc-inline__l3 { margin-left: 1rem; }
 .news-article-body .news-toc-inline__list li.news-toc-inline__l3::before { background: #52525b; }
-/* 2026-10-31 news-width : carte large (desktop ≥ 1280 px) → sommaire long (8+ entrées) sur 2 colonnes,
-   lu colonne par colonne ; sommaires courts et mobile inchangés */
+/* 2026-10-31 news-width: wide card (desktop ≥ 1280 px) → long table of contents (8+ entries) on 2 columns,
+   read column by column; short tables of contents and mobile unchanged */
 @media (min-width: 1280px) {
   .news-article-body .news-toc-inline__list:has(> li:nth-child(8)) {
     display: block;
@@ -3073,7 +3073,7 @@ body.news-lightbox-open {
   }
 }
 .news-article-body .news-toc-inline__list a {
-  /* !important : la règle liens violets du corps (.news-article-body a:not(…×6)) est plus spécifique */
+  /* !important: the purple body links rule (.news-article-body a:not(…×6)) is more specific */
   color: #e4e4e7 !important;
   font-size: 0.92rem;
   font-weight: 600;
@@ -3184,7 +3184,7 @@ body.news-lightbox-open {
   gap: 0.75rem;
   text-align: left;
 }
-/* #146 / t599u : icône Wowhead en bas d'article (jamais retirer) */
+/* #146 / t599u: Wowhead icon at the bottom of the article (never remove) */
 .news-wowhead-link {
   display: inline-flex;
   align-items: center;
@@ -3407,8 +3407,8 @@ function scrubDisplayText(text) {
 }
 
 // 2026-10-30 news-tags : balises BB Wowhead brutes → titres / texte propre (lib/wow-news-bbclean.js).
-// Module absent ou en échec → chaîne d'origine (jamais d'exception à l'affichage).
-let bbCleanMod; // undefined = pas encore chargé, null = échec
+// Module missing or failed → original string (never an exception on display).
+let bbCleanMod; // undefined = not yet loaded, null = failure
 function loadBbClean() {
   if (bbCleanMod === undefined) {
     try {
@@ -3576,7 +3576,7 @@ function fixWarboundFrenchDisplay(text) {
   t = t.replace(/\btemporairement liés? à la guerre\b/gi, 'temporairement liés au compte');
   t = t.replace(/\ben Warbound\b/gi, 'liés au compte');
   t = t.replace(/\bWarbound\b/gi, 'lié au compte');
-  // FR calques — preserve agreement (liées / liée / liés / lié)
+  // FR layers — preserve agreement (linked / linked / linked / linked)
   t = t.replace(/\bliées\s+à\s+la\s+guerre\b/gi, 'liées au compte');
   t = t.replace(/\bliée\s+à\s+la\s+guerre\b/gi, 'liée au compte');
   t = t.replace(/\bliés\s+à\s+la\s+guerre\b/gi, 'liés au compte');
@@ -3640,9 +3640,9 @@ function migrateLegacyItemChips(html) {
   return out;
 }
 
-// 2026-10-28 news-spec-class : module chargé une seule fois ; échec mémorisé (pas de nouvel essai à chaque
-// rendu) et un seul avertissement dans les logs. Absent ou cassé → corps affiché tel quel.
-let specClassMod; // undefined = pas encore chargé, null = échec
+// 2026-10-28 news-spec-class: module loaded once; failure stored (no new attempt at each
+// rendered) and a single warning in the logs. Missing or broken → body displayed as is.
+let specClassMod; // undefined = not yet loaded, null = failure
 let specClassWarned = false;
 function specClassWarn(e) {
   if (specClassWarned) return;
@@ -3686,7 +3686,7 @@ function displayBody(article) {
   }
 
   let html = scrubDisplayText(article.bodyHtmlFr || article.bodyHtmlEn || '');
-  // 2026-10-30 news-tags : [major-heading]… → <h2 id> avant enhance (sommaire)
+  // 2026-10-30 news-tags: [major-heading]… → <h2 id> before enhance (table of contents)
   html = bbClean('cleanBodyEarly', html);
   html = repairNestedHrefs(html);
   html = migrateLegacyItemChips(html);
@@ -3706,16 +3706,16 @@ function displayBody(article) {
     .split(/(<[^<>]+>)/g)
     .map((p) => (p.startsWith('<') ? p : p.replace(/\bMinuit\b/g, 'Midnight')))
     .join('');
-  // 2026-10-28 news-spec-class (corps FR seulement) : spé partagée → classe de la source EN (aussi pour les
-  // traductions déjà en cache, news 383617) ; titres de spé restés en anglais sous leur classe → FR
-  // (« Fire » sous Mage → « Feu »). Doute → rien ; aucun déclencheur → même chaîne ; erreur → HTML conservé.
+  // 2026-10-28 news-spec-class (FR body only): shared spec → EN source class (also for
+  // translations already in cache, news 383617); special titles remaining in English under their class → FR
+  // (« Fire » under Mage → « Feu »). Doubt → nothing; no trigger → same string; error → HTML preserved.
   const sc = article.bodyHtmlFr ? loadSpecClass() : null;
   if (sc) {
     try {
       if (article.bodyHtmlEn) html = sc.reconcileSharedSpecClasses(html, article.bodyHtmlEn).html;
       html = sc.translateSpecHeadings(html).html;
     } catch (e) {
-      specClassWarn(e); // HTML d'origine conservé
+      specClassWarn(e); // Original HTML preserved
     }
   }
   // Live enhance: images, spacing, dungeon structure, class colors, heading ids
@@ -3725,7 +3725,7 @@ function displayBody(article) {
   } catch {
     html = ensureHeadingIdsInBody(html);
   }
-  // FR body polish (DaMage→dégâts, Le Kings' Rest→Kings' Rest, table chrome…) even if store is stale
+  // FR body polish (DaMage→damage, The Kings' Rest→Kings' Rest, chrome table…) even if store is stale
   // #147: skipEnhance — enhance already ran above; polish only text/table passes
   // #147 v2: mapHtmlTextNodes in polish skips .news-dj text (glossary); colorize also skips DJ
   try {
@@ -3754,24 +3754,24 @@ function displayBody(article) {
     const { forceFrenchWowheadHrefs } = require('../lib/wow-news-wowhead');
     html = modelProt.restore(html, (b) => finalizeModelBlock(b, { forceFrench: forceFrenchWowheadHrefs }));
   }
-  // 2026-10-28 news-items-design : onglets imbriqués, titres dupliqués, champs vides, marquage des
-  // tables / listes d'objets (news-items.css). No-op (même chaîne) sans déclencheur.
+  // 2026-10-28 news-items-design: nested tabs, duplicate titles, empty fields, marking of
+  // tables/lists of objects (news-items.css). No-op (same chain) without trigger.
   try {
     const { fixNewsBlocks } = require('../lib/wow-news-blocks');
     html = fixNewsBlocks(html);
   } catch (e) {
-    console.warn('[news-blocks]', e && e.message); // HTML d'origine conservé
+    console.warn('[news-blocks]', e && e.message); // Original HTML preserved
   }
-  // 2026-11-03 news-currency-icons : monnaies (liens currency=ID) façon Wowhead, « 250 » + icône, nom en
-  // infobulle. No-op (même chaîne) sans lien de monnaie ou sans icône connue.
+  // 2026-11-03 news-currency-icons: currencies (currency=ID links) Wowhead style, « 250 » + icon, name in
+  // tooltip. No-op (same channel) without currency link or known icon.
   try {
     const { iconizeCurrencies } = require('../lib/wow-news-blocks');
     html = iconizeCurrencies(html);
   } catch (e) {
-    console.warn('[news-currency-icons]', e && e.message); // HTML d'origine conservé
+    console.warn('[news-currency-icons]', e && e.message); // Original HTML preserved
   }
   // 2026-10-30 news-tags : repli final (balises BB minuscules restantes, liens « URL brute »,
-  // citations façon Wowhead) — après toutes les conversions, avant le sanitizer.
+  // Wowhead-style quotes) — after all conversions, before the sanitizer.
   html = bbClean('cleanBodyLate', html);
   // 2026-10-01 security batch 3: allow-list sanitizer on the final article HTML
   const out = sanitizeNewsHtml(html);
@@ -3823,8 +3823,8 @@ function displayHeadings(article, precomputedBody) {
   return headings;
 }
 
-// 2026-10-28 : taille native de la bannière — article.imageWidth/Height (import RSS media:content)
-// sinon table figée des articles déjà stockés (lib/wow-news-cover-dims.json, mesurée sur les fichiers).
+// 2026-10-28: native size of the banner — article.imageWidth/Height (RSS import media:content)
+// otherwise frozen table of articles already stored (lib/wow-news-cover-dims.json, measured on files).
 let coverDimsMap = null;
 function coverImageDims(article, img) {
   const ok = (w, h) => Number.isInteger(w) && Number.isInteger(h) && w >= 16 && h >= 16 && w <= 20000 && h <= 20000;
@@ -3840,14 +3840,14 @@ function coverImageDims(article, img) {
 }
 
 /**
- * #147 v3 — corps : forcer lazy hors héro, decoding async.
- * (Le héro est hors body, dans coverHtml.) Ne change pas le design.
+ * #147 v3 — body: force lazy out of hero, decoding async.
+ * (The hero is outside the body, in coverHtml.) Don't change the design.
  */
 /**
- * #147 v3 — URL d’affichage zamimg blog (maxwidth) : même hôte, fichier plus léger.
- * Ne touche pas aux icônes /icons/ ni aux URLs déjà paramétrées.
+ * #147 v3 — zamimg blog display URL (maxwidth): same host, lighter file.
+ * Do not touch icons /icons/ or URLs already configured.
  */
-/** #147 : charger les feuilles /news pour l'écran (le defer print+onload ne s'appliquait pas). */
+/** #147: load /news sheets for the screen (the print+onload defer did not apply). */
 function deferredStylesheet(href) {
   const h = escapeHtml(href);
   return `<link rel="stylesheet" href="${h}">`;
@@ -3862,7 +3862,7 @@ function displayImageUrl(url, maxWidth) {
 }
 
 function optimizeNewsBodyImages(html) {
-  // #147 v4: lazy + maxwidth 900 sur blog zamimg (corps) — pas les /icons/ ni /journal/
+  // #147 v4: lazy + maxwidth 900 on zamimg blog (body) — not the /icons/ nor /journal/
   return String(html || '').replace(/<img\b([^<>]*)>/gi, (full, attrs) => {
     let a = attrs;
     if (!/\bloading\s*=/i.test(a)) a += ' loading="lazy"';
@@ -3886,8 +3886,8 @@ function articleImage(article) {
   return m ? m[1] : null;
 }
 
-// 2026-10-30 news-tags : sommaire inline après l'intro (façon Wowhead), plus de colonne latérale.
-// Moins de 2 chapitres → pas de sommaire (Wowhead n'en affiche pas).
+// 2026-10-30 news-tags: inline summary after the intro (Wowhead style), no more side column.
+// Fewer than 2 chapters → no table of contents (Wowhead does not show one).
 function renderArticleToc(headings) {
   if (!headings || headings.length < 2) return '';
   const items = headings.map((h) => {
@@ -3899,7 +3899,7 @@ function renderArticleToc(headings) {
 
 const WOWHEAD_LOGO_SRC = '/assets/wowhead-logo.png?v=20260730';
 
-/** Lien logo Wowhead vers article.url — bas de page article seulement (t599u : ne jamais retirer). */
+/** Wowhead logo link to article.url — article footer only (t599u: never remove). */
 function renderWowheadSourceLink(url, { className = '' } = {}) {
   const href = escapeHtml(url || 'https://www.wowhead.com/news');
   const extra = className ? ` ${className}` : '';
@@ -3927,7 +3927,7 @@ function renderNewsListItems(articles, { admin = false, csrf = '', pinnedIds = [
           compact: true
         })
       : '';
-    // #147 v4: maxwidth 320 (pas le JPG plein) ; 3 premiers eager ; au-delà de 12 : data-src (pas de GET)
+    // #147 v4: maxwidth 320 (not the full JPG); 3 first eager; beyond 12: data-src (no GET)
     const thumbLoading = idx < 3 ? 'eager' : 'lazy';
     const thumbPrio = idx === 0 ? ' fetchpriority="high"' : '';
     const thumbSrc = displayImageUrl(img, 320);
@@ -4061,7 +4061,7 @@ function renderNewsListPage({
   let listPreload = '';
   try {
     const firstImg = articles && articles[0] ? articleImage(articles[0]) : null;
-    // #147 v4: preconnect seul — le preload miniature était inutilisé (LCP liste = texte)
+    // #147 v4: preconnect only — the miniature preload was unused (LCP list = text)
     if (firstImg) {
       listPreload = `<link rel="preconnect" href="https://wow.zamimg.com" crossorigin>`;
     }
@@ -4149,11 +4149,11 @@ function renderNewsArticlePage({
     if (coverRe.test(body)) {
       body = body.replace(coverRe, '');
     }
-    // Jamais agrandie au-delà de sa largeur native (Wowhead n'a parfois qu'un 596 px) : cadre plafonné
-    // à largeur native + bordure 2 px, centré ; inconnue → news-wowhead.js le fait au chargement.
+    // Never enlarged beyond its native width (Wowhead sometimes only has 596 px): capped frame
+    // at native width + 2 px border, centered; unknown → news-wowhead.js does this on loading.
     const dims = coverImageDims(article, img);
-    // #147 v4: cadre CSS plafonné à la largeur native, mais attributs width/height = taille d'affichage
-    // (maxwidth 1200) pour éviter un decode/LCP planifié en 3840×2160.
+    // #147 v4: CSS frame capped at native width, but width/height attributes = display size
+    // (maxwidth 1200) to avoid a planned decode/LCP in 3840×2160.
     const fit = dims ? ` news-article-cover--fit" style="max-width:${Math.min(dims.width, 1200) + 2}px` : '';
     let wh = ' width="1200" height="675"';
     if (dims && dims.width > 0 && dims.height > 0) {
@@ -4161,7 +4161,7 @@ function renderNewsArticlePage({
       const dh = Math.max(1, Math.round((dims.height / dims.width) * dw));
       wh = ` width="${dw}" height="${dh}"`;
     }
-    // #147 v3/v4: LCP — eager + high + maxwidth affichage (og:image garde le full)
+    // #147 v3/v4: LCP — eager + high + display maxwidth (og:image keeps the full one)
     const coverSrc = displayImageUrl(img, 1200);
     coverHtml = `<figure class="news-article-cover${fit}"><img src="${escapeHtml(coverSrc)}" alt="" loading="eager" fetchpriority="high" decoding="async" referrerpolicy="no-referrer"${wh}></figure>`;
     coverPreload = `<link rel="preconnect" href="https://wow.zamimg.com" crossorigin>\n  <link rel="preload" as="image" href="${escapeHtml(coverSrc)}" fetchpriority="high">`;

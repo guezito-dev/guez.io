@@ -67,7 +67,7 @@ const {
   prepareLogPanelTimedRunsCacheFirst,
   prepareLogPanelTimedRunsFromCache
 } = require('../lib/wcl-log-panel');
-// 2026-10-09 (option A) : run WCL timée pas encore ingérée par Raider.io (cache rankings seulement).
+// 2026-10-09 (option A): timed WCL run not yet ingested by Raider.io (cache rankings only).
 const { applyWclPendingTimedRuns } = require('../lib/wcl-pending-runs');
 const { applyBestDpsTimedRunSelection } = require('../lib/best-dps-timed-runs');
 const {
@@ -105,10 +105,10 @@ const { getPublicBattletag } = require('../lib/public-battletags');
 const { csrfField } = require('./security');
 const { dungeonAbbr, dungeonIconUrl, dungeonTitle } = require('../lib/dungeon-display');
 const { summarizeGear } = require('../lib/player-gear');
-// 2026-11-11 (lot player-bnet-fallback) : + secours Blizzard de /player quand Raider.io ne répond pas.
+// 2026-11-11 (lot player-bnet-fallback): + Blizzard fallback of /player when Raider.io is not responding.
 const { fetchCharacterStats, fetchCharacterProfileFromBnet, getCachedBnetProfile, dropBnetProfile } = require('../lib/player-stats');
-const PLAYER_BNET_HEDGE_MS = 4000; // Blizzard lancé en parallèle après 4 s d'attente Raider.io (aucune fiche en cache)
-const PLAYER_BNET_COPY_GRACE_MS = 1500; // copie Blizzard récente servie si Raider.io n'a pas répondu en 1,5 s
+const PLAYER_BNET_HEDGE_MS = 4000; // Blizzard launched in parallel after 4 seconds of waiting Raider.io (no cached file)
+const PLAYER_BNET_COPY_GRACE_MS = 1500; // recent Blizzard copy served if Raider.io did not respond in 1.5 sec
 const { localTimeTag, LOCAL_DATETIME_SCRIPT } = require('../lib/datetime-markup');
 const { inlineScript } = require('../lib/csp');
 const { computeResilienceLevel, computeMissingResilienceDungeons } = require('../lib/resilience');
@@ -1092,7 +1092,7 @@ function renderPlayerTimedKeysMobileCard(run, {
       </div>`;
 }
 
-/** 2026-10-07 : tri client des colonnes Dungeon / Remaining / DPS (desc puis asc). */
+/** 2026-10-07: client-side sorting of the Dungeon / Remaining / DPS columns (desc then asc). */
 function renderPlayerLogSortScript(cspNonce = '') {
   return inlineScript(cspNonce, `(function () {
       var table = document.currentScript && document.currentScript.parentNode.querySelector('table.player-log-table');
@@ -2524,7 +2524,7 @@ function renderGoalBar({ labelKey, labelVars, labelFallback, sublabelKey, sublab
 
 const PLAYER_V3_CSS = `
     /* player v3 (option 3 Nuit, 2026-10-07) */
-/* Base commune v2 : angles droits, pas de dégradé ni halo. Couleurs WoW inchangées (inline). */
+/* Common base v2: right angles, no gradient or halo. WoW colors unchanged (inline). */
 .player-v3 .player-hero, .player-v3 .player-keys-panel, .player-v3 .player-log-card { border-radius: 0 !important; box-shadow: none !important; background-image: none !important; }
 .player-v3 .player-log-table { font-variant-numeric: tabular-nums; }
 .player-v3 .player-log-table thead th { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #71717a; padding-top: 0.7rem !important; padding-bottom: 0.7rem !important; }
@@ -2536,7 +2536,7 @@ const PLAYER_V3_CSS = `
 .player-v3 .player-external-links a:hover { transform: none !important; outline: 1px solid var(--guez-accent); outline-offset: 2px; }
 .player-v3 .player-hero-ranks-wrap *, .player-v3 .player-raid-progress { text-align: left !important; justify-content: flex-start !important; }
 
-/* Option 3 — deux colonnes : fiche à gauche, runs à droite */
+/* Option 3 — two columns: record on the left, runs on the right */
 .player-v3-cols { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 1.5rem; align-items: start; }
 .player-v3-cols > .player-v3-side { position: sticky; top: 1rem; }
 .player-v3 .player-hero { padding: 1.25rem !important; border-color: #27272a !important; border-top: 2px solid var(--guez-accent) !important; background: #0f0f11 !important; margin: 0 !important; }
@@ -2567,7 +2567,7 @@ const PLAYER_V3_CSS = `
 .player-v3 .player-gear-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 .player-v3 .player-gear-main { min-width: 0; }
 
-/* === Nuit : même slab que le leaderboard (leaderboard/index.html l.41-50) === */
+/* === Night: same slab as the leaderboard (leaderboard/index.html l.41-50) === */
 .player-v3 { --guez-lb-slab: #0e0e10; --guez-lb-line: #1a1a1e; }
 .player-v3 .player-keys-panel,
 .player-v3 .player-log-card,
@@ -2582,7 +2582,7 @@ const PLAYER_V3_CSS = `
 .player-v3 .player-hero-score-desktop, .player-v3 .player-hero-ranks-wrap { border-color: var(--guez-lb-line) !important; }
 .player-v3 .player-hero-grid--has-ranks { grid-template-columns: none !important; }
 
-/* 2026-10-07 : cut-offs lisibles, watchlist sur une ligne, tri du tableau */
+/* 2026-10-07: readable cut-offs, watchlist on one line, table sorting */
 .player-v3-side .player-v3-cuts { display: grid; gap: 0.7rem; padding: 0.8rem 0; border-bottom: 1px solid var(--guez-lb-line); }
 .player-v3-cut__head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; font-size: 0.82rem; }
 .player-v3-cut__label { color: #a1a1aa; }
@@ -2606,10 +2606,10 @@ const PLAYER_V3_CSS = `
 .player-v3 th[aria-sort="ascending"] .player-sort-ind, .player-v3 th[aria-sort="descending"] .player-sort-ind { color: var(--guez-accent); }
 .player-v3 th[aria-sort="ascending"] .player-sort-btn, .player-v3 th[aria-sort="descending"] .player-sort-btn { color: var(--guez-accent); }
 
-/* 2026-10-09 : desktop (2 colonnes, >= 1024px) : le haut des capitales de « Timed keys » est aligné sur le bord haut
-   (orange) de la carte de gauche. text-box rogne l'interligne au-dessus des capitales et sous la ligne de base ;
-   repli (navigateurs sans text-box) : interligne 1 + marge négative. Même traitement pour « Recent timed keys ».
-   Mobile (empilé) inchangé. */
+/* 2026-10-09: desktop (2 columns, >= 1024px): the top of the capitals of « Timed keys » is aligned with the top
+   (orange) edge of the left card. text-box trims the line spacing above the capitals and below the baseline;
+   fallback (browsers without text-box): line-height 1 + negative margin. Same treatment for « Recent timed keys ».
+   Mobile (stacked) unchanged. */
 @media (min-width: 1024px) {
   .player-v3 .player-v3-main .player-keys-columns > section > h2 { line-height: 1 !important; margin-top: -0.17em !important; }
   @supports (text-box: trim-both cap alphabetic) {
@@ -2619,7 +2619,7 @@ const PLAYER_V3_CSS = `
 
 `;
 
-/** player v3 : écarts aux cut-offs dans la fiche (rendu serveur). */
+/** player v3: deviations from cut-offs in the file (server rendering). */
 function renderPlayerV3CutoffList(score, cutoffs, rioTiers) {
   const rows = [
     { key: 'lb.cutoff.top01', fallback: 'Top 0.1% EU', value: getTop01CutoffScore(cutoffs) },
@@ -3225,12 +3225,12 @@ function renderRunsTable(runs, {
 }
 
 const PLAYER_LOADING_CSS = `${PLAYER_LOADING_BASE_CSS}${VARIANT_CSS}`;
-// 2026-10-24 : mage Piixpal (sprite wizard, MIT, local) dans l'en-tête de la carte de chargement /player.
+// 2026-10-24: Piixpal mage (sprite wizard, MIT, local) in the header of the /player loading card.
 const PLAYER_LOADING_MASCOT_CSS = `
   .player-loading-mascot { display: block; flex: 0 0 40px; width: 40px; height: 40px; align-self: center; }`;
 const PLAYER_LOADING_MASCOT_SCRIPT = '<script src="/assets/anim/piixpal/c/wizard.min.js?v=0.4.0" async></script>';
 
-// 2026-10-09 : démo = Xursh (Sylvanas). Garder en phase avec backend/scripts/update-player-demo-snapshot.js.
+// 2026-10-09: demo = Xursh (Sylvanas). Keep in step with backend/scripts/update-player-demo-snapshot.js.
 const PLAYER_WCL_DEMO = {
   name: 'Xursh',
   realmSlug: 'sylvanas'
@@ -3252,11 +3252,11 @@ function resolvePlayerHtmlLang(req) {
   return 'en';
 }
 
-// 2026-10-27 : rail de navigation gauche rendu dès le 1er chunk (comme /news et /), hors de
-// #player-page (masqué jusqu'à .is-ready) : visible pendant le chargement, sans fondu ni apparition
-// tardive. Le script inline applique avant le 1er rendu l'état replié (guez_rail_collapsed) et les
-// libellés FR (même détection de langue que i18n.js : localStorage, cookie, navigator), puis i18n.js
-// réapplique les mêmes textes à la fin. Les clés FR doivent rester alignées sur assets/i18n.js.
+// 2026-10-27: left navigation rail rendered from the 1st chunk (like /news and /), out of
+// #player-page (hidden until .is-ready): visible while loading, without fading or appearing
+// late. The inline script applies the collapsed state (guez_rail_collapsed) before the first rendering and the
+// labeled FR (same language detection as i18n.js: localStorage, cookie, navigator), then i18n.js
+// reapplies the same texts at the end. FR keys should remain aligned with assets/i18n.js.
 const PLAYER_EARLY_RAIL_FR = {
   'nav.leaderboard': 'Classements',
   'nav.links': 'Liens',
@@ -3264,12 +3264,12 @@ const PLAYER_EARLY_RAIL_FR = {
   'nav.signup': 'Inscription',
   'nav.logout': 'Déconnexion'
 };
-// Dans <head> : libellés du rail masqués tant que le script qui suit le rail n'a pas posé la langue
-// (aucun libellé EN affiché à un visiteur FR), puis visibles malgré i18n.css, qui masque [data-i18n]
-// jusqu'à .i18n-ready (DOMContentLoaded, donc fin du flux).
+// In <head>: rail labels hidden until the script following the rail has set the language
+// (no EN label displayed to a FR visitor), then visible despite i18n.css, which hides [data-i18n]
+// until .i18n-ready (DOMContentLoaded, therefore end of the flow).
 const PLAYER_EARLY_RAIL_CSS = 'html:not(.guez-rail-early):not(.i18n-ready) #guez-rail [data-i18n]{visibility:hidden}'
   + 'html.guez-rail-early:not(.i18n-ready) #guez-rail [data-i18n]{visibility:visible}';
-// Dans <head> : état replié posé avant que le rail soit parsé (pas de 200 px puis 56 px).
+// In <head>: folded state placed before the rail is parsed (steps of 200 px then 56 px).
 const PLAYER_EARLY_RAIL_HEAD_SCRIPT = "try { if (localStorage.getItem('guez_rail_collapsed') === '1') document.documentElement.classList.add('guez-rail-collapsed'); } catch (e) { /* ignore */ }";
 
 function renderPlayerEarlyRail(user, csrfInputHtml, cspNonce) {
@@ -3587,7 +3587,7 @@ function jsonForInlineScript(value) {
     .replace(/\u2029/g, '\\u2029');
 }
 
-// 2026-11-11 (lot player-bnet-fallback) : bandeau du secours Blizzard (même style que le bandeau WCL du site, texte 15 px).
+// 2026-11-11 (lot player-bnet-fallback): Blizzard rescue banner (same style as the site's WCL banner, 15 px text).
 function renderPlayerBnetNotice(lang) {
   const fr = lang === 'fr';
   return `<style>
@@ -4567,7 +4567,7 @@ function registerPlayerRoutes(app, {
 
   async function servePlayerPage(req, res, pageOpts = {}) {
     const demoMode = Boolean(pageOpts.demoMode);
-    // 2026-10-22 : fiche technique RESI / activité par défaut (/player et /demo) ; pageOpts.resiStyle = 'legacy' = ancienne ligne « RESI 20 ».
+    // 2026-10-22: RESI technical sheet / default activity (/player and /demo); pageOpts.resiStyle = 'legacy' = old « RESI 20 » line.
     const resiFiche = pageOpts.resiStyle !== 'legacy';
     let name;
     let realmSlug;
@@ -4631,10 +4631,10 @@ function registerPlayerRoutes(app, {
       extraTimedRuns = [];
       demoLogPanelInitialRows = demoSnapshot.logPanelInitialRows || {};
     } else {
-      // 11/11 (lot player-rio-timeout) : 1re visite attend Raider.io 12 s (au lieu de 7) ; lenteur/panne ≠ « not found ».
-      // 11/11 (lot player-bnet-fallback) : sans fiche Raider.io en cache, Blizzard part en parallèle après 4 s d'attente et ne sert
-      // que si Raider.io lève RIO_UNAVAILABLE (Raider.io qui répond garde la main). Copie Blizzard récente (< 10 min) : servie si
-      // Raider.io n'a pas répondu en 1,5 s ; Raider.io continue en arrière-plan et remplit son cache pour la visite suivante.
+      // 11/11 (batch player-rio-timeout): 1st visit waits for Raider.io 12 s (instead of 7); slowness/failure ≠ « not found ».
+      // 11/11 (lot player-bnet-fallback): without a cached Raider.io file, Blizzard leaves in parallel after 4 seconds of waiting and is of no use
+      // that if Raider.io raises RIO_UNAVAILABLE (Raider.io who responds keeps control). Recent Blizzard copy (< 10 min): used if
+      // Raider.io did not respond in 1.5 sec; Raider.io continues in the background and refills its cache for the next visit.
       const rioSettled = fetchCharacterProfile(name, realmSlug, { staleWhileRevalidate: true, timeoutMs: 12000, rioUnavailableError: true }) // 30/10 : SWR (lot player-swr)
         .then((p) => ({ p }), (err) => ({ err }));
       const bnetCopy = getCachedBnetProfile(name, realmSlug);
@@ -4711,9 +4711,9 @@ function registerPlayerRoutes(app, {
       specName = logPanelClassSpec.specName || specName;
       className = logPanelClassSpec.className || className;
 
-      // 2026-10-09 (option A, PLAYER_LOG_PANEL_REQUIREMENTS.md règle 1b) : une run timée vue sur
-      // WCL mais pas encore sur Raider.io remplace la ligne du donjon si elle est plus haute, ou
-      // même niveau et plus récente. Lecture du cache rankings uniquement (0 requête WCL).
+      // 2026-10-09 (option A, PLAYER_LOG_PANEL_REQUIREMENTS.md rule 1b): a timed run seen on
+      // WCL but not yet on Raider.io replaces the dungeon line if it is higher, or
+      // same level and more recent. Reading the rankings cache only (0 WCL requests).
       try {
         timedRuns = sortTimedRunsByRemaining(await applyWclPendingTimedRuns(
           { name: profile.name || name, realmSlug, className },
@@ -4722,18 +4722,18 @@ function registerPlayerRoutes(app, {
           specName
         ));
       } catch {
-        /* garder la sélection Raider.io */
+        /* keep selection Raider.io */
       }
 
-      // 2026-10-25 : à niveau timé égal, la run Rio au DPS WCL le plus élevé (cache rankings
-      // uniquement, 0 requête WCL). Toute la ligne vient de cette run (pas de mélange).
+      // 2026-10-25: at equal time level, the Rio run with the highest WCL DPS (cache rankings
+      // only, 0 WCL requests). The whole line comes from this run (no mixing).
       try {
         const { runs: bestDpsRuns, swapped } = await applyBestDpsTimedRunSelection(
           wclPlayer,
           timedRuns,
           [...bestTimedRuns, ...recentRuns],
           specName,
-          // 2026-10-29 : fight de la ligne absent du cache → 1 lecture rankings (mêmes garde-fous que le panneau logs).
+          // 2026-10-29: fight of the line missing from the cache → 1 reading rankings (same guardrails as the logs panel).
           { canFetchLive: async () => logPanelFull && !demoMode && !(await isLogPanelMetricsBlockedForUser(user)) }
         );
         if (swapped.length) {
@@ -4741,7 +4741,7 @@ function registerPlayerRoutes(app, {
           timedRuns = sortTimedRunsByRemaining(bestDpsRuns);
         }
       } catch {
-        /* garder la sélection précédente */
+        /* keep previous selection */
       }
     }
 
@@ -4752,7 +4752,7 @@ function registerPlayerRoutes(app, {
     const metricsPreviewView = demoMode || isPlayerLogPanelMetricsUser(user);
     const metricsWip = logPanelFull && !demoMode && !metricsPreviewView;
 
-    // Secours Blizzard : pas d'écriture du cache d'avatars (data/) depuis une fiche de secours.
+    // Blizzard emergency: no writing of the avatar cache (data/) from an emergency file.
     if (profileSource !== 'bnet') queuePlayerAvatarCache(name, realmSlug, profile, DATA_DIR);
 
     const raidProgress = summarizeRaidProgression(profile);
@@ -4805,7 +4805,7 @@ function registerPlayerRoutes(app, {
       : { total: 0, pending: 0, fetchNeeded: false };
 
     const csrf = csrfField(csrfToken);
-    // 2026-10-07 : objectifs de saison retirés de la fiche (doublon avec renderPlayerV3CutoffList).
+    // 2026-10-07: season objectives removed from the file (duplicate with renderPlayerV3CutoffList).
     const seasonGoalsHtml = '';
 
     let lfgSectionHtml = '';
@@ -5073,7 +5073,7 @@ function registerPlayerRoutes(app, {
     .player-hero-ilvl {
       display: flex;
       flex-wrap: wrap;
-      align-items: baseline; /* 2026-10-22 : 4P en texte simple, aligné sur la ligne de base de « 332 ilvl » */
+      align-items: baseline; /* 2026-10-22: 4P in plain text, aligned with the baseline of « 332 ilvl » */
       gap: 0.35rem 0.5rem;
       margin-top: 0.35rem;
     }
@@ -5088,7 +5088,7 @@ function registerPlayerRoutes(app, {
       font-size: 1.35rem;
       color: #fafafa;
     }
-    /* 2026-10-22 : 2P / 4P en texte simple (plus de cadre ni de fond), couleur inchangée. */
+    /* 2026-10-22: 2P / 4P in simple text (no more frame or background), color unchanged. */
     .player-gear-set {
       display: inline-flex;
       align-items: center;
@@ -6372,7 +6372,7 @@ function registerPlayerRoutes(app, {
         ${logPanelFull ? renderPlayerLogPanelConfig(realmSlug, displayName, logPanelRuns, logPanelExtraRuns, specName, className, cspNonce, csrfToken, logPanelInitialRows, { metricsPaused: wclMetricsPaused, staticDemo: demoMode, showWclTimer: Boolean(!demoMode && isGuezioPreviewUser(user)), playerSpecId: resolveSpecIdByNames(className, specName) }) : ''}
       </section>
 
-      ${profileSource === 'bnet' ? '' /* secours Blizzard : pas de runs récentes */ : `
+      ${profileSource === 'bnet' ? '' /* Blizzard relief: no recent runs */ : `
       <section class="min-w-0">
         <h2 class="text-lg font-semibold mb-3 shrink-0" data-i18n="player.recentKeys">Recent timed keys</h2>
         <div class="player-keys-panel player-recent-keys-panel flex-1 hidden md:block bg-zinc-900 border border-zinc-800 overflow-x-auto">
@@ -6412,7 +6412,7 @@ function registerPlayerRoutes(app, {
     });
   }
 
-  // 2026-10-22 : servi par server/admin-previews.js (route admin preview RESI / Push), jamais exposé tel quel.
+  // 2026-10-22: served by server/admin-previews.js (route admin preview RESI / Push), never exposed as is.
   app.locals.guezServePlayerPage = servePlayerPage;
   app.get('/demo', (req, res) => servePlayerPage(req, res, { demoMode: true }));
   app.get('/player/:realmSlug/:name', (req, res) => servePlayerPage(req, res));

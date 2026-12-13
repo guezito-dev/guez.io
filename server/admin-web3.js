@@ -1,6 +1,6 @@
 /**
- * Admin memo: idée $GUEZ / Robinhood Chain / rewards joueurs guez.io
- * Page lecture seule — pas d’actions on-chain ici.
+ * Admin memo: idea $GUEZ / Robinhood Chain / player rewards guez.io
+ * Read-only page — no on-chain actions here.
  */
 
 const WEB3_ADMIN_CSS = `

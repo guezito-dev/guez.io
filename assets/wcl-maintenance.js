@@ -1,6 +1,6 @@
-/* 2026-10-22 : bannière « Warcraft Logs en maintenance » (rendue côté serveur seulement si WCL est down).
-   × = masquée pour la session. Revérifie /api/wcl-status au chargement : si WCL est revenu
-   (page servie depuis le cache navigateur), la bannière disparaît. */
+/* 2026-10-22: « Warcraft Logs en maintenance » banner (rendered server-side only if WCL is down).
+   × = hidden for the session. Rechecks /api/wcl-status on load: if WCL is back
+   (page served from the browser cache), the banner disappears. */
 (function () {
   var KEY = 'guez_wcl_maint_hidden';
   var el = document.getElementById('guez-wcl-maint');

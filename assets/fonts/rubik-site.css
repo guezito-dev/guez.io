@@ -1,7 +1,7 @@
-/* guez.io : Rubik sur tous les onglets (prod 2026-10-24, validée via la preview admin rubik-all).
-   Liée sur toutes les pages par renderFooterScrollAssets() (server/nav.js).
-   Mêmes fichiers woff2 que fonts.css (axe wght 300..900), famille 'Rubik Site' isolée : la face Rubik 500..900 de fonts.css n'est pas touchée.
-   Corps 400, secondaire 500, ex-monospace 600 tabulaire, titres h1-h3 et noms 700, scores 800. Mono gardé : code/pre/kbd/samp, fiche RESI, log de chargement /player. */
+/* guez.io: Rubik on all tabs (prod 2026-10-24, validated via the admin preview rubik-all).
+   Linked on all pages by renderFooterScrollAssets() (server/nav.js).
+   Same woff2 files as fonts.css (wght axis 300..900), isolated 'Rubik Site' family: the Rubik 500..900 face of fonts.css is not touched.
+   Body 400, secondary 500, ex-monospace 600 tabular, h1-h3 headings and names 700, scores 800. Mono kept: code/pre/kbd/samp, RESI sheet, /player loading log. */
 @font-face {
   font-family: 'Rubik Site';
   font-style: normal;
@@ -27,7 +27,7 @@
   --wm-display: var(--gz-font);
 }
 
-/* 1. Famille : partout, sauf icônes (Font Awesome) et vrai monospace */
+/* 1. Family: everywhere, except icons (Font Awesome) and real minivan */
 html, body { font-family: var(--gz-font) !important; font-weight: 400; }
 body :where(*:not(i, .fa, .fas, .far, .fab, [class*="fa-"])) { font-family: var(--gz-font) !important; }
 body code, body pre, body kbd, body samp,
@@ -35,13 +35,13 @@ body .resi-fiche, body .resi-fiche *,
 body .player-loading-script-log, body .player-loading-script-log *,
 body .no-log-v-mono, body [class*="demo-v"] code { font-family: var(--gz-mono) !important; }
 
-/* 2. Chiffres : ex-monospace et tableaux en Rubik tabulaire */
+/* 2. Numbers: ex-monospace and tables in tabular Rubik */
 body .font-mono, body .tabular-nums, body td, body th, body time,
 body [class*="score"], body [class*="Score"], body [class*="stat"], body [class*="count"],
 body .guez-twitch-ticker { font-variant-numeric: tabular-nums; }
 body .font-mono:not(.font-normal):not(.font-medium):not(.font-bold):not(.font-extrabold):not(.font-black) { font-weight: 600; letter-spacing: 0; }
 
-/* 3. Hiérarchie : titres et noms 700, scores 800, secondaire 500 */
+/* 3. Hierarchy: titles and names 700, scores 800, secondary 500 */
 body h1, body h2, body h3 { font-weight: 700 !important; letter-spacing: -0.005em; }
 body .player-name-link, body [class*="player-name"], body [class*="char-name"], body .guez-twitch-ticker-vip { font-weight: 700; }
 body [class*="score-value"], body [class*="score-big"], body .rio-score, body #tablebody td.font-mono { font-weight: 800; }
@@ -49,13 +49,13 @@ body small,
 body :is(.text-xs, .text-zinc-400, .text-zinc-500, .text-gray-400, .text-gray-500):not(.font-semibold):not(.font-bold):not(.font-extrabold):not(.font-black):not(.font-mono) { font-weight: 500; }
 body :is(button, .btn, nav a, label, th) { letter-spacing: 0; }
 
-/* 4. /lfg : la barre de filtres (rôles, activité, niveau de résilience) tient sur une ligne en Rubik sur desktop.
-   Rubik est un peu plus large que la police système : -2px de marge interne par puce suffit (8 puces, ~32px gagnés).
-   Doit battre « body:has(.guez-rail) .avail-role-chip { padding: 0 12px !important } » du layout rail : même !important, spécificité plus haute. */
+/* 4. /lfg: the filter bar (roles, activity, resilience level) fits on one line in Rubik on desktop.
+   Rubik is a bit wider than the system font: -2px of inner padding per chip is enough (8 chips, ~32px gained).
+   Must beat « body:has(.guez-rail) .avail-role-chip { padding: 0 12px !important } » of the rail layout: same !important, higher specificity. */
 @media (min-width: 768px) {
   body:has(.guez-rail) .avail-browse-filters__bar :is(.avail-role-chip, .avail-browse-activity-chip),
   body .avail-browse-filters__bar :is(.avail-role-chip, .avail-browse-activity-chip) { padding-left: 10px !important; padding-right: 10px !important; }
-  /* si la largeur manque (fenêtre étroite), le bloc « Niveau de résilience + Tous » passe entier à la ligne au lieu de se casser */
+  /* if the width is missing (narrow window), the « Niveau de résilience + Tous » block goes whole to the line instead of breaking */
   body .avail-browse-filters__bar > .avail-browse-filters__row--resi { flex-shrink: 0; flex-wrap: nowrap; }
   body .avail-browse-filters__row--resi > .avail-browse-filters__label { white-space: nowrap; }
 }

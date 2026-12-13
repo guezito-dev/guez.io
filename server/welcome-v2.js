@@ -1,16 +1,16 @@
 /**
- * 2026-10-09 : welcome v2 « top 10 en direct » en plein écran sur le leaderboard (choix de l'utilisateur parmi /welcome/v1…v4).
- *
- * - Interrupteur : fichier `data/welcome-v2.on` (présent = la v2 remplace le contenu du popup de première visite).
- *   Absent (défaut) = popup actuel inchangé. Bascule sans redémarrage :
- *   deploy-welcome-v2.sh (crée le fichier) / revert-welcome-v2.sh (le supprime).
- * - Règles d'affichage (assets/welcome-modal.js + pré-rendu ci-dessous) : leaderboard / seulement, invités seulement,
- *   tant que localStorage `guez-welcome-seen` est absent (plus de filtre IP depuis le 2026-10-09 « no-ip »),
- *   marqué vu seulement à la fermeture ou sur « Créer un compte », `?welcome` force, aperçu admin /welcome.
- * - Aperçus sans activer : `/?welcome=v2` (comptes welcome_preview), `/welcome/v2-live` (public, noindex :
- *   leaderboard + overlay, la fermeture ne marque rien).
- * - `GET /api/welcome-v2?lang=fr|en` : fragment HTML de l'overlay (données publiques du leaderboard, cache 60 s).
- *   Aucun script inline : le fragment est inséré par assets/welcome-v2.js (CSP stricte).
+ * 2026-10-09: welcome v2 « top 10 en direct » in full screen on the leaderboard (user choice from /welcome/v1…v4).
+ * 
+ * - Switch: `data/welcome-v2.on` file (present = v2 replaces the content of the first visit popup).
+ *   Absent (default) = current popup unchanged. Toggle without reboot:
+ *   deploy-welcome-v2.sh (creates the file) / revert-welcome-v2.sh (deletes it).
+ * - Display rules (assets/welcome-modal.js + pre-rendered below): leaderboard / only, guests only,
+ *   as long as localStorage `guez-welcome-seen` is absent (no more IP filter since 2026-10-09 « no-ip »),
+ *   marked seen only when closing or on « Créer un compte », `?welcome` force, preview admin /welcome.
+ * - Previews without activating: `/?welcome=v2` (accounts welcome_preview), `/welcome/v2-live` (public, noindex:
+ *   leaderboard + overlay, closing does not mark anything).
+ * - `GET /api/welcome-v2?lang=fr|en`: HTML fragment of the overlay (public leaderboard data, 60 s cache).
+ *   No inline script: the fragment is inserted by assets/welcome-v2.js (strict CSP).
  */
 const fs = require('fs');
 const path = require('path');
@@ -120,9 +120,9 @@ function renderFragment(d, lang = 'fr') {
 </div>`;
 }
 
-/* 2026-10-09 (fast) : cache partagé du fragment (route /api/welcome-v2 + pré-rendu serveur dans la page /).
- * Frais 60 s ; au-delà et jusqu'à 10 min, on sert la copie en cache et on la rafraîchit en arrière-plan,
- * pour que le HTML du leaderboard ne soit jamais ralenti par collectData. */
+/* 2026-10-09 (fast): shared cache of the fragment (route /api/welcome-v2 + server pre-render in the / page).
+ * Fresh for 60 s; beyond that and up to 10 min, serve the cached copy and refresh it in the background,
+ * so that the leaderboard HTML is never slowed down by collectData. */
 const FRESH_MS = 60000;
 const STALE_MAX_MS = 10 * 60000;
 const fragmentCache = {};
@@ -159,13 +159,13 @@ function withTimeout(promise, ms) {
 }
 
 /**
- * 2026-10-09 (fast, no-ip) : pré-rendu de l'overlay v2 dans le HTML du leaderboard pour tout invité sur /
- * (décision prise par server/index.js, sans filtre IP). Les deux langues sont dans des <template> ; un script noncé,
- * placé juste après <body>, vérifie localStorage guez-welcome-seen (vu => retrait avant la première peinture, aucun
- * flash), choisit la langue comme assets/i18n.js (guez_lang localStorage, cookie, navigator.language) et ouvre
- * l'overlay sinon. Fermeture (X, « Voir le classement », Échap) ou « Créer un compte » avant le chargement de
- * welcome-v2.js : gérées ici (localStorage seulement, plus d'appel serveur). Aucun autre clic ne marque vu.
- * Renvoie '' si le fragment n'est pas prêt en `timeoutMs` (repli : chemin client habituel).
+ * 2026-10-09 (fast, no-ip): pre-rendering of the v2 overlay in the leaderboard HTML for any guest on /
+ * (decision made by server/index.js, without IP filter). Both languages are in <template>; a nonce script,
+ * placed just after <body>, checks localStorage guez-welcome-seen (seen => removal before first paint, none
+ * flash), chooses the language like assets/i18n.js (guez_lang localStorage, cookie, navigator.language) and opens
+ * the overlay otherwise. Close (X, « Voir le classement », Esc) or « Créer un compte » before loading
+ * welcome-v2.js: managed here (localStorage only, no more server calls). No other click marks seen.
+ * Returns '' if the fragment is not ready in `timeoutMs` (fallback: usual client path).
  */
 async function welcomeV2PrerenderBlock({ nonce, inlineScript, timeoutMs = 600 }) {
   let fr; let en;
@@ -197,7 +197,7 @@ ${inlineScript(nonce, js)}`;
 
 function registerWelcomeV2Routes(app, { ROOT, twitchLiveClientPayload, serveLeaderboard }) {
   fragmentDeps = { ROOT, twitchLiveClientPayload };
-  // Préchauffe le cache (sinon le premier visiteur après un redémarrage retombe sur le chemin client).
+  // Preheats the cache (otherwise the first visitor after a reboot falls back on the client path).
   setTimeout(() => { refreshFragments().catch((err) => console.error('[welcome-v2] warmup', err)); }, 1500).unref?.();
   app.get('/api/welcome-v2', async (req, res) => {
     const lang = req.query.lang === 'en' ? 'en' : 'fr';
@@ -210,7 +210,7 @@ function registerWelcomeV2Routes(app, { ROOT, twitchLiveClientPayload, serveLead
       res.status(503).type('text').send('');
     }
   });
-  // Aperçu public : leaderboard réel + overlay v2 ouvert (la fermeture ne marque pas la visite comme vue).
+  // Public preview: real leaderboard + open v2 overlay (closing does not mark the visit as view).
   app.get(['/welcome/v2-live', '/welcome/v2-live/'], (req, res, next) => {
     res.setHeader('X-Robots-Tag', 'noindex');
     res.locals.welcomeV2Live = true;
@@ -218,7 +218,7 @@ function registerWelcomeV2Routes(app, { ROOT, twitchLiveClientPayload, serveLead
   });
 }
 
-/** Ajouts au payload __GUEZ_WELCOME__ + assets v2 (chargés seulement si la v2 peut s'afficher). */
+/** Additions to payload __GUEZ_WELCOME__ + v2 assets (only loaded if v2 can be displayed). */
 function welcomeV2Head(payload, { dataDir, canPreview, live }) {
   if (isWelcomeV2On(dataDir)) payload.v2 = true;
   if (canPreview) payload.v2Allowed = true;

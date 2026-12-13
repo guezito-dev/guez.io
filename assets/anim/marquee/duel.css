@@ -1,4 +1,4 @@
-/* guez.io marquee « Duel » (créneau 12-18), lot marquee-rotation-20261028 */
+/* guez.io marquee « Duel » (slot 12-18), lot marquee-rotation-20261028 */
 .gz-o4 .gz-ch svg g { transform-box: view-box; }
 .gz-o4 .gz-o4__legb { transform-origin: 27px 50px; }
 .gz-o4 .gz-o4__legf { transform-origin: 34px 50px; }
@@ -10,7 +10,7 @@
 .gz-o4.is-atk .gz-o4__arm { animation: gzO4Atk .32s cubic-bezier(.5, 0, .3, 1); }
 .gz-o4.is-atk .gz-ch { animation: gzO4Lunge .32s ease-out; }
 .gz-o4.is-asleep .gz-ch { transform: translateY(2px) scaleY(.94); }
-/* squelette : sort de la barre (clip-path), encaisse, s'effondre */
+/* skeleton: comes out of the bar (clip-path), takes hits, collapses */
 .gz-o4__mob { position: absolute; left: 0; bottom: 2px; width: 18px; height: 24px; opacity: 0; visibility: hidden; }
 .gz-o4__mob svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .gz-o4__mob.is-flip > svg { scale: -1 1; }

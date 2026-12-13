@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * 2026-10-05 — Brand mark (3 barres façon Warcraft Logs ; barre haute orange légendaire WoW #FF8000 depuis 20261005leg, ex-or #F5C518) = thème PWA « classic ».
- * Génère, en rendu net (shape-rendering crispEdges, rendu direct à la taille cible) :
+ * 2026-10-05 — Brand mark (3 Warcraft Logs style bars; legendary orange high bar WoW #FF8000 since 20261005leg, ex-gold #F5C518) = « classic » PWA theme.
+ * Generates, in sharp rendering (shape-rendering crispEdges, rendered directly at the target size):
  *   icons/themes/classic/{icon.svg, pwa-192.png, pwa-512.png, apple-touch-icon.png,
  *     pwa-192-maskable.png, pwa-512-maskable.png, favicon-16.png, favicon-32.png, favicon-48.png, favicon.ico}
- *   + copies racine (icons/*, /icon.*, /favicon.*, /apple-touch-icon*.png) et icônes de notification.
- * Run: node scripts/generate-brand-gold-icons.js   (puis sync vers /var/www/guez.io)
- * Ne pas régénérer classic via generate-pwa-icon-themes.js (il le saute désormais).
+ *   + root copies (icons/*, /icon.*, /favicon.*, /apple-touch-icon*.png) and notification icons.
+ * Run: node scripts/generate-brand-gold-icons.js (then sync to /var/www/guez.io)
+ * Don't regenerate classic via generate-pwa-icon-themes.js (it skips it now).
  */
 const fs = require('fs');
 const path = require('path');
@@ -22,11 +22,11 @@ const BARS = `
   <rect x="4" y="13.5" width="17" height="5" fill="#F0F0F0"/>
   <rect x="4" y="21" width="11" height="5" fill="#6B6B6B"/>`;
 
-// 2026-10-05 m65 : glyphe à 65 % depuis le centre (bbox 15.6×13 u, demi-diagonale ≈ 31.7 % < 40 % zone sûre maskable).
+// 2026-10-05 m65: glyph at 65% from the center (bbox 15.6×13 u, half-diagonal ≈ 31.7% < 40% maskable safe zone).
 const GLYPH_SCALE = 0.65;
 function svgAt(size, { maskable = false, badge = false } = {}) {
-  // badge (notification monochrome, barre d'état Android) : glyphe plein format pour rester lisible.
-  // maskable : même glyphe que l'icône normale, déjà entièrement dans le cercle sûr de 80 %.
+  // badge (monochrome notification, Android status bar): full-size glyph to remain readable.
+  // maskable: same glyph as the normal icon, already entirely within the 80% safe circle.
   void maskable;
   const inner = badge
     ? BARS.replace(/fill="#[0-9A-F]{6}"/g, 'fill="#FFFFFF"')

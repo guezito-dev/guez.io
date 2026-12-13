@@ -2,10 +2,10 @@
  * Daily: refresh discovered FR streamer RIO scores for the live season.
  * The /admin Twitch “mis de côté” queue is NOT rebuilt here — only live
  * RIO-Twitch detections (discover-fr-streamers) append score < 1500 rows.
- *
+ * 
  * Usage:
  *   node refresh-fr-streamer-rio.js
- *
+ * 
  * Cron (once a day):
  *   15 5 * * * cd "$GUEZ_APP_ROOT/backend" && /usr/bin/node refresh-fr-streamer-rio.js >> "$GUEZ_LOG_DIR/fr-streamers-rio-refresh.log" 2>&1
  */

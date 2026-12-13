@@ -173,8 +173,8 @@ const PLAYER_LOADING_BASE_CSS = `
   .player-page-content { display: none; }
   .player-page-content.is-ready {
     display: block;
-    /* backwards (pas both) : une fois l animation finie, plus de contexte d empilement,
-       sinon le ticker Twitch (z 48) passe sous le rail fixe (z 45). 2026-10-07 */
+    /* backwards (not both): once the animation is finished, no more stacking context,
+       otherwise the Twitch ticker (z 48) goes under the fixed rail (z 45). 2026-10-07 */
     animation: player-page-in 0.35s ease-out backwards;
   }
   /* Opacity only. A transform here would make the fixed rail and Twitch ticker

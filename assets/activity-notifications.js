@@ -123,9 +123,9 @@
     return backdrop;
   }
 
-  // 2026-10-16 : mobile — la cloche est en bas du tiroir (rail) : le panneau s’ouvrait sous le bouton,
-  // donc hors écran. Panneau fixe pleine largeur (8px), sous le bouton s’il y a la place, sinon au-dessus,
-  // hauteur bornée au viewport visible (safe-area comprise) ; la liste défile.
+  // 2026-10-16: mobile — the bell is at the bottom of the drawer (rail): the panel opened under the button,
+  // therefore off screen. Full width fixed panel (8px), below the button if there is space, otherwise above,
+  // height limited to the visible viewport (safe-area included); the list scrolls.
   function positionMobilePanel(panel, btn) {
     if (!panel || !btn) return;
     const rect = btn.getBoundingClientRect();

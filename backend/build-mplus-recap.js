@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * 2026-10-20 — APERÇU uniquement : brouillon du récap hebdo Mythique+ FR (format article news).
- * Aucun appel réseau, aucun LLM : gabarit déterministe à partir de data/mplus-activity/aggregate.json
- * et des relevés history/*.json.gz. Sortie : data/mplus-activity/recap-preview.json (mode 600).
- * N'écrit JAMAIS dans data/wow-news.json, ne publie rien, ne notifie personne.
- * Affiché seulement à l'admin : /admin/previews/recap-mplus (server/admin-previews.js).
+ * 2026-10-20 — PREVIEW only: draft of the Mythique+ FR weekly recap (news article format).
+ * No network calls, no LLM: deterministic template from data/mplus-activity/aggregate.json
+ * and history/*.json.gz statements. Output: data/mplus-activity/recap-preview.json (mode 600).
+ * NEVER write to data/wow-news.json, publish nothing, notify anyone.
+ * Shown only to admin: /admin/previews/recap-mplus (server/admin-previews.js).
  */
 "use strict";
 const fs = require("fs");
@@ -17,7 +17,7 @@ const { playerPagePath } = require("../lib/player-profile");
 const DIR = path.join(__dirname, "..", "data", "mplus-activity");
 const HIST = path.join(DIR, "history");
 const OUT = path.join(DIR, "recap-preview.json");
-const MIN_SPEC_N = 15; // pas de « spé en hausse » sur moins de 15 joueurs
+const MIN_SPEC_N = 15; // no « spé en hausse » on less than 15 players
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const nf0 = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
@@ -33,7 +33,7 @@ const rows = (d) => (Array.isArray(d) ? d : d.players || []);
 const byAbbr = {};
 for (const [name, m] of Object.entries(SEASON_MN_2_DUNGEONS)) byAbbr[m.abbr] = { name, ...m };
 const dName = (a) => (byAbbr[a] ? byAbbr[a].name : a);
-// même icône que le reste du site (lib/dungeon-display, cdn.raiderio.net), même taille que /stats/activite-mplus
+// same icon as the rest of the site (lib/dungeon-display, cdn.raiderio.net), same size as /stats/activite-mplus
 const dCell = (a) => `<span class="news-recap-dg">${byAbbr[a] && byAbbr[a].icon ? `<img class="news-recap-dg__icon" src="${esc(byAbbr[a].icon)}" alt="" width="22" height="22" decoding="async">` : ""}<span>${esc(dName(a))}</span></span>`;
 const realmSlug = (r) => String(r || "").toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/'/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const playerLink = (pl) => `<a href="${esc(playerPagePath(pl.name, realmSlug(pl.realm)))}" style="color:${esc(pl.color || "#f4f4f5")};font-weight:600">${esc(pl.name)}</a>`;
@@ -56,7 +56,7 @@ function specShares(list) {
 function build() {
   const agg = readJson(path.join(DIR, "aggregate.json"));
   const wk = agg.weekly, season = agg.season;
-  // relevés : le plus récent et celui d'au moins 6 jours avant (comparaison des spés à 3000+)
+  // readings: the most recent and that of at least 6 days before (comparison of specs to 3000+)
   const days = fs.readdirSync(HIST).filter((f) => /^\d{4}-\d{2}-\d{2}\.json\.gz$/.test(f)).sort();
   const lastF = days[days.length - 1];
   const lastDay = lastF.slice(0, 10);

@@ -1,6 +1,6 @@
-/* 2026-10-24 : polices candidates « arrondies et grasses » pour la preview admin /admin/previews/fonts.
- * Auto-hébergées (Google Fonts, licence SIL OFL 1.1, voir OFL-*.txt). Sous-ensembles latin + latin-ext.
- * Non chargé par les pages de prod. */
+/* 2026-10-24: candidate fonts « arrondies et grasses » for the admin preview /admin/previews/fonts.
+ * Self-hosted (Google Fonts, SIL OFL 1.1 license, see OFL-*.txt). latin + latin-ext subsets.
+ * Not loaded by prod pages. */
 @font-face {
   font-family: 'M PLUS Rounded 1c';
   font-style: normal;

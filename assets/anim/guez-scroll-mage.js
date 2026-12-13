@@ -1,7 +1,7 @@
-/* guez.io : barre de progression de lecture avec le mage Piixpal (sprite wizard, MIT, local).
-   2026-10-24, PREVIEW ADMIN SEULEMENT (/admin/previews/scroll-anim?o=4), pas en prod.
-   Cible : <div id="gz-scroll-rail" class="gz-srail"> rendu côté serveur. Aucun script inline, aucune requête tierce.
-   prefers-reduced-motion : le sprite est figé par Piixpal ; la position suit le scroll sans transition. */
+/* guez.io: reading progress bar with the Piixpal mage (wizard sprite, MIT, local).
+   2026-10-24, ADMIN PREVIEW ONLY (/admin/previews/scroll-anim?o=4), not in prod.
+   Target: <div id="gz-scroll-rail" class="gz-srail"> rendered server-side. No inline script, no third-party request.
+   prefers-reduced-motion: the sprite is frozen by Piixpal; the position follows the scroll without transition. */
 (function () {
   'use strict';
   var rail = document.getElementById('gz-scroll-rail');

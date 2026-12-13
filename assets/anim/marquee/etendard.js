@@ -1,8 +1,8 @@
-/* guez.io marquee (lot marquee-rotation-20261028), chargé par /assets/anim/guez-scroll.js ?v identique. Créneau 18-24 (heure de Dubaï). */
-/* « Porte-étendard » : guerrier low-poly (facettes en aplats, sans dégradé) portant une bannière carrée qui affiche
-   en direct le pourcentage de lecture. Bulles aux paliers 25 / 50 / 75 % propres à l'onglet ; en bas de page, plante
-   l'étendard + bulle « … conquis » de l'onglet ; à l'arrêt : silencieux ; sommeil « Je garde la position… » ;
-   réveil « En avant ! » puis bulle « au réveil » de l'onglet. */
+/* guez.io marquee (batch marquee-rotation-20261028), loaded by /assets/anim/guez-scroll.js ?v identical. Slot 18-24 (Dubai time). */
+/* « Porte-étendard »: low-poly warrior (flat facets, no gradient) carrying a square banner that shows
+   the reading percentage live. Bubbles at the 25 / 50 / 75 % milestones, specific to the tab; at the bottom of the page, plants
+   the banner + the tab's « … conquis » bubble; when stopped: silent; sleep « Je garde la position… »;
+   waking « En avant ! » then the tab's « au réveil » bubble. */
 (function () {
   var api, pct, lastP = -1;
   var F = function (pts, c) { return '<polygon points="' + pts + '" fill="' + c + '"/>'; };
@@ -33,7 +33,7 @@
       progress: function (p) { var v = Math.round(p * 100); if (v !== lastP) { lastP = v; pct.textContent = v + '%'; } },
       milestone: function (m) { api.say(api.mark(m / 25 - 1), 2400, true); },
       end: function () { api.say(api.mark(3), 2600, true); if (!api.reduced) api.pulse('is-plant', 'gzO5Plant', 1500); },
-      // page courte (404, login, contact…) : pas de paliers, il prend la bulle « à l'arrêt » de l'onglet
+      // short page (404, login, contact, etc.): no levels, it takes the « à l'arrêt » bubble of the tab
       idle: function () { if (api.has('is-short')) api.say(api.line('i'), 2600); },
       sleep: function () { api.say('Je garde la position\u2026', 2000, true); },
       wake: function () { api.seq([['En avant !', 1400], [api.line('w'), 2200]]); }

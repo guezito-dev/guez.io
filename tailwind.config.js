@@ -9,7 +9,7 @@ module.exports = {
     './*.js',
   ],
   safelist: require('./tailwind.safelist.json'),
-  // 2026-10-07 : accent d'interface unique (orange légendaire WoW), piloté par --guez-accent-rgb (assets-src/tailwind.input.css).
+  // 2026-10-07: single UI accent (WoW legendary orange), driven by --guez-accent-rgb (assets-src/tailwind.input.css).
   theme: {
     extend: {
       colors: {

@@ -1,15 +1,15 @@
-/* guez.io : rail de lecture + guerrier du marquee en rotation (assets/anim/guez-scroll.js), toutes les pages.
-   2026-10-24, orc 2026-10-28, rotation 4 personnages 2026-10-28 (lot marquee-rotation-20261028) : ce fichier = base commune
-   du rail + bulle ; le style propre au personnage du créneau est dans assets/anim/marquee/<nom>.css (chargé par le JS).
-   Sous la sidebar (z45), le ticker Twitch (z48), le bouton de scroll (z210) et les modales. Aucun clic intercepté.
-   Coins carrés, pas de dégradé / halo / flou. */
+/* guez.io: reading rail + rotating marquee warrior (assets/anim/guez-scroll.js), all pages.
+   2026-10-24, orc 2026-10-28, 4-character rotation 2026-10-28 (lot marquee-rotation-20261028): this file = common base
+   of the rail + bubble; the style specific to the slot's character is in assets/anim/marquee/<nom>.css (loaded by the JS).
+   Below the sidebar (z45), the Twitch ticker (z48), the scroll button (z210) and the modals. No click intercepted.
+   Square corners, no gradient / halo / blur. */
 .gz-mrail {
   position: fixed; left: 0; right: 84px; bottom: env(safe-area-inset-bottom, 0px);
-  height: 40px; /* personnage 38 px max + barre 2 px : rien ne passe sous le ticker */ z-index: 38; pointer-events: none; opacity: 0; visibility: hidden; contain: layout style;
+  height: 40px; /* character 38 px max + 2 px bar: nothing goes under the ticker */ z-index: 38; pointer-events: none; opacity: 0; visibility: hidden; contain: layout style;
 }
 .gz-mrail * { pointer-events: none !important; border-radius: 0 !important; }
 .gz-mrail.is-ready { opacity: 1; visibility: visible; transition: opacity .25s ease; }
-/* masqué aussi derrière la fenêtre d'accueil invités (html.welcome-modal-open, page d'accueil) */
+/* also hidden behind the guest welcome window (html.welcome-modal-open, home page) */
 .gz-mrail.is-flat, html.guez-rail-open .gz-mrail, html.player-is-loading .gz-mrail, html.welcome-modal-open .gz-mrail { opacity: 0; visibility: hidden; }
 .gz-mrail__fill { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #ff8000; transform-origin: 0 50%; transform: scaleX(0); }
 .gz-mrail__walker { position: absolute; left: 0; bottom: 2px; will-change: transform; }
@@ -21,11 +21,11 @@
 .gz-ch__z { position: absolute; right: -7px; top: -6px; opacity: 0; font: 700 9px/1 Rubik, system-ui, sans-serif; color: #ff8000; }
 .gz-mrail.is-asleep .gz-ch__z { opacity: 1; animation: gzChZ 2.2s ease-in-out infinite; }
 .gz-mrail.is-top .gz-mrail__walker { opacity: .55; }
-/* page courte (pas de défilement) avec bulles prévues : personnage posé au début du rail, barre vide */
+/* short page (no scrolling) with bubbles provided: character placed at the start of the rail, empty bar */
 .gz-mrail.is-short .gz-mrail__fill { opacity: 0; }
 
-/* bulle d'info / de dialogue : carrée, sombre, bordure 1px, filet orange ; posée AU-DESSUS du rail (bottom > 40 px),
-   donc jamais sur la barre Twitch. Position X bornée au rail en JS. */
+/* info / speech bubble: square, dark, 1px border, orange rule; placed ABOVE the rail (bottom > 40 px),
+   so never on the Twitch bar. X position bounded to the rail in JS. */
 .gz-say {
   position: absolute; left: 0; bottom: 47px; max-width: 190px; width: max-content;
   padding: 5px 8px 6px; background: #0e0e10; border: 1px solid #1a1a1e; border-left: 2px solid #ff8000;

@@ -1,4 +1,4 @@
-/* guez.io marquee « Champion » (créneau 00-06), lot marquee-rotation-20261028 */
+/* guez.io marquee « Champion » (slot 00-06), lot marquee-rotation-20261028 */
 .gz-o1 .gz-ch img { object-fit: contain; object-position: 50% 100%; opacity: 0; }
 .gz-o1 .gz-ch .gz-o1__walk { opacity: 1; }
 .gz-o1.is-raise .gz-o1__walk, .gz-o1.is-slash .gz-o1__walk, .gz-o1.is-asleep .gz-o1__walk { opacity: 0; }

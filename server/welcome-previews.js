@@ -1,10 +1,10 @@
 /**
- * 2026-10-08 : propositions de page welcome (APERÇUS, non indexés, hors menu / sitemap).
- * Routes publiques (sans compte) : /welcome/previews, /welcome/v1, /welcome/v2, /welcome/v3, /welcome/v4.
- * La vraie welcome (modal de première visite + /welcome admin) n'est pas modifiée.
- * Données réelles du site : full-leaderboard-all-specs-merged.json, cutoffs EU Raider.io (cache lib/rio-score),
- * résumé Twitch FR, news Wowhead publiées. Captures réelles : /assets/welcome-previews/*.jpg.
- * Aucun script inline : la page n'ajoute aucun JS (seulement celui du shell du site).
+ * 2026-10-08: welcome page proposals (PREVIEWS, not indexed, excluding menu / sitemap).
+ * Public routes (without account): /welcome/previews, /welcome/v1, /welcome/v2, /welcome/v3, /welcome/v4.
+ * The real welcome (first visit modal + /welcome admin) is not modified.
+ * Real site data: full-leaderboard-all-specs-merged.json, EU Raider.io cutoffs (cache lib/rio-score),
+ * summary Twitch FR, Wowhead news published. Actual screenshots: /assets/welcome-previews/*.jpg.
+ * No inline script: the page does not add any JS (only that of the site shell).
  */
 const fs = require('fs');
 const path = require('path');
@@ -27,7 +27,7 @@ const { fetchRioScoreTiers, fetchSeasonCutoffs, getTop01CutoffScore, getTop1Cuto
 const { playerPagePath } = require('../lib/player-profile');
 const { classSpecLabel, resolveClassSpec } = require('../lib/class-spec-fr');
 
-const SHOTS_V = '20261009'; // 2026-10-09 : player.jpg recadrée depuis /demo (Xursh)
+const SHOTS_V = '20261009'; // 2026-10-09: player.jpg cropped from /demo (Xursh)
 const SHOT_H = { leaderboard: 752, player: 705, twitch: 705, lfg: 705, news: 752, watchlist: 493 };
 const CLASS_BY_SLUG = [
   ['death-knight', '#C41E3A', 'Chevalier de la mort'], ['demon-hunter', '#A330C9', 'Chasseur de démons'],
@@ -49,7 +49,7 @@ function classFor(entry) {
   const slug = BOARD_PREFIX[prefix] || prefix;
   const hit = CLASS_BY_SLUG.find((c) => c[0] === slug);
   if (hit) return { slug, color: hit[1], label: hit[2] };
-  const r = resolveClassSpec(entry); // ex. icône absente + board « all-specs-other » : classe déduite de la spé
+  const r = resolveClassSpec(entry); // ex. icon absent + « all-specs-other » board: class deduced from the spec
   const viaSpec = r ? CLASS_BY_SLUG.find((c) => c[0] === r.classSlug) : null;
   return viaSpec ? { slug: viaSpec[0], color: viaSpec[1], label: viaSpec[2] } : { slug: 'unknown', color: '#f4f4f5', label: '' };
 }
@@ -110,7 +110,7 @@ async function collectData({ ROOT, twitchLiveClientPayload }) {
   const players = rows.map((r) => ({
     name: r.name, realm: r.realm, score: Number(r.score) || 0, euRank: r.euRank, rank: r.rank,
     spec: SPEC_FR[r.spec_name] || r.spec_name || '', icon: r.spec_icon || '', cls: classFor(r),
-    // 2026-10-09 : « Classe Spé » (FR, ex. « Chaman Restauration ») et « Spec Class » (EN), lib/class-spec-fr.js
+    // 2026-10-09: « Classe Spé » (FR, e.g. « Chaman Restauration ») and « Spec Class » (EN), lib/class-spec-fr.js
     label: classSpecLabel(r, 'fr'), labelEn: classSpecLabel(r, 'en'),
     href: (() => { try { return playerPagePath(r.name, r.realm); } catch { return '/'; } })()
   }));
@@ -208,7 +208,7 @@ function playerName(p) {
   return `<a href="${e(p.href)}" style="color:${e(p.cls.color)}">${e(p.name)}</a>`;
 }
 
-/* ---------- v1 : éditoriale ---------- */
+/* ---------- v1: editorial ---------- */
 const V1_CSS = `
   .v1-head h1 { font-size: clamp(2.1rem, 5.2vw, 4rem); line-height: 1.04; font-weight: 800; letter-spacing: -0.03em; max-width: 21ch; margin: 0 0 1.25rem; }
   .v1-head p.v1-lead { font-size: 18px; line-height: 1.6; color: #a1a1aa; max-width: 60ch; margin: 0 0 1.75rem; }
@@ -276,7 +276,7 @@ function renderV1(d, user) {
   <p class="wp-signoff">${e(SIGNOFF)} Et aussi : <a href="/links">tous les liens utiles</a>.</p>`;
 }
 
-/* ---------- v2 : les données d'abord ---------- */
+/* ---------- v2: data first ---------- */
 const V2_CSS = `
   .v2 { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
   .v2-intro h1 { font-size: 30px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 1rem; }
@@ -350,7 +350,7 @@ function renderV2(d, user) {
   <p class="wp-signoff">${e(SIGNOFF)}</p>`;
 }
 
-/* ---------- v3 : visite guidée ---------- */
+/* ---------- v3: guided tour ---------- */
 const V3_CSS = `
   .v3-intro { max-width: 46rem; margin-bottom: 3.5rem; }
   .v3-intro h1 { font-size: clamp(1.9rem, 3.6vw, 2.6rem); line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 1rem; }
@@ -402,7 +402,7 @@ function renderV3(d, user) {
   <p class="wp-signoff">${e(SIGNOFF)} Et aussi : <a href="/links">tous les liens utiles</a>.</p>`;
 }
 
-/* ---------- v4 : tableau de bord ---------- */
+/* ---------- v4: dashboard ---------- */
 const V4_CSS = `
   .v4 { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
   .v4-status { display: flex; flex-wrap: wrap; gap: 0.3rem 1.5rem; align-items: baseline; padding: 0.7rem 0.9rem; border: 1px solid #1a1a1e; font-size: 13px; color: #a1a1aa; }

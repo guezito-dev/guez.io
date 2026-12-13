@@ -1,10 +1,10 @@
-/* guez.io marquee (lot marquee-rotation-20261028), chargé par /assets/anim/guez-scroll.js ?v identique. Créneau 12-18 (heure de Dubaï). */
-/* « Duel » : guerrier vectoriel + petit squelette original (os ivoire, orbites orange).
-   Quand le défilement s'arrête (~1,4 s), un squelette sort de la barre du côté où il y a de la place ; 3 coups, dégâts
-   orange flottants, le squelette s'effondre, bulle « +12 XP · N squelettes », puis (une fois la bulle XP fermée) bulle
-   « à l'arrêt » de l'onglet. Si l'on recommence à défiler, il retourne sous terre et la bulle d'après-combat est annulée.
-   Recharge 8 s, rien en mouvement réduit ni pendant le sommeil. Sans combat possible : bulle « à l'arrêt » de l'onglet.
-   En bas de page : bulle « en bas de page » ; au réveil : bulle « au réveil ». */
+/* guez.io marquee (batch marquee-rotation-20261028), loaded by /assets/anim/guez-scroll.js ?v identical. Slot 12-18 (Dubai time). */
+/* « Duel »: vector warrior + small original skeleton (ivory bones, orange eye sockets).
+   When scrolling stops (~1.4 s), a skeleton comes out of the bar on the side where there is room; 3 hits, floating
+   orange damage, the skeleton collapses, « +12 XP · N squelettes » bubble, then (once the XP bubble is closed) the tab's
+   « à l'arrêt » bubble. If scrolling starts again, it goes back underground and the post-fight bubble is cancelled.
+   8 s cooldown, nothing with reduced motion or during sleep. If no fight is possible: the tab's « à l'arrêt » bubble.
+   At the bottom of the page: « en bas de page » bubble; on waking: « au réveil » bubble. */
 (function () {
   var O = '#141416', B = '#d9d4c7', api, rail, mob, T = [], fighting = false, last = 0, kills = 0, turned = false, mobX = 0, postT = 0;
   var HERO = '<svg viewBox="0 0 60 76" aria-hidden="true">' +
@@ -37,7 +37,7 @@
   function at(ms, f) { T.push(setTimeout(f, ms)); }
   function clear() { T.forEach(clearTimeout); T = []; }
   function unpost() { clearTimeout(postT); postT = 0; }
-  // bulle de l'onglet après le combat : 250 ms après la fermeture de la bulle XP (1,7 s + fondu 0,16 s), jamais en même temps
+  // tab bubble after combat: 250ms after XP bubble closes (1.7s + fade 0.16s), never at the same time
   function post() {
     unpost();
     postT = setTimeout(function () { postT = 0; if (!fighting && !api.asleep() && !api.moving()) api.say(api.line('i'), 2600, true); }, 1700 + 160 + 250);
@@ -47,7 +47,7 @@
     d.style.transform = 'translateX(' + Math.round(mobX + 4) + 'px)';
     var gone = false;
     function off() { if (gone) return; gone = true; d.remove(); }
-    d.addEventListener('animationend', off); // repli si l'animation ne tourne pas
+    d.addEventListener('animationend', off); // fallback if the animation does not run
     setTimeout(off, 1000);
     rail.appendChild(d);
   }

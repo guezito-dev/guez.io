@@ -21,9 +21,9 @@ const {
   ADMIN_TOOLS_CSS
 } = require('./nav');
 const { issueCsrfToken, csrfField } = require('./security');
-// 2026-10-08 : /admin → Notifications push (préférences push de l'admin)
+// 2026-10-08: /admin → Push notifications (admin push preferences)
 const { registerAdminPushRoutes, renderAdminPushSection, ADMIN_PUSH_CSS } = require('./admin-push');
-// 2026-10-27 perf-monitor : section « Performance » (temps de chargement par onglet)
+// 2026-10-27 perf-monitor: « Performance » section (loading time per tab)
 const { renderPerfSection } = require('./admin-perf');
 const { releaseSuspectContactMessage, contactNotifyMode } = require('./contact-routes');
 const { readSessionId } = require('./session-cookie');
@@ -4134,8 +4134,8 @@ function renderWclApiUsageSection(quota, report) {
   `;
 }
 
-// 2026-11-01 discord-stats : compteurs bot (commandes) + webhooks (envois confirmés). Filtre GET ?periode=7j|30j|tout
-// (liste blanche, sans JS). Noms de serveurs lus via fetchDiscordBotGuilds (cache 2 min), sinon l'id ; guild null = MP.
+// 2026-11-01 discord-stats: bot counters (orders) + webhooks (confirmed shipments). GET filter ?period=7d|30d|all
+// (whitelist, without JS). Server names read via fetchDiscordBotGuilds (2 min cache), otherwise the id; guild null = MP.
 const DISCORD_STATS_PERIODS = {
   '7j': { label: '7 derniers jours', days: 7 },
   '30j': { label: '30 derniers jours', days: 30 },
@@ -4158,11 +4158,11 @@ async function renderDiscordStatsSection(period) {
   try {
     const g = await fetchDiscordBotGuilds();
     if (g && g.ok) for (const guild of g.guilds || []) guildNames.set(String(guild.id), String(guild.name || ''));
-  } catch { /* noms indisponibles : on affiche l'id */ }
+  } catch { /* names unavailable: show the id */ }
   const hookLabels = new Map();
   try {
     for (const w of listNewsDiscordWebhooks()) hookLabels.set(w.id, w.label || 'Sans nom');
-  } catch { /* labels indisponibles : on affiche l'id */ }
+  } catch { /* labels unavailable: show the id */ }
 
   const filters = Object.entries(DISCORD_STATS_PERIODS).map(([key, p]) => `<a class="admin-wh-btn" href="/admin/discord?periode=${key}#discord-stats"${key === period ? ' aria-current="page"' : ''}>${escapeHtml(key === 'tout' ? 'Tout' : key)}</a>`).join('');
 
@@ -5390,9 +5390,9 @@ function registerAdminRoutes(app, { DATA_DIR, requireAuth, checkRateLimit }) {
     handleMamytwinkWebhookTest(req, res, req.params.id);
   });
 
-  // 2026-11-01 discord-stats : récap news du jour retiré (plus utilisé). Anciennes URL -> 302 no-store vers
-  // /admin/discord, rien envoyé ; CSRF global inchangé (POST sans jeton -> 403 avant cette route).
-  // handleNewsWebhookRecap / sendDailyNewsRecapToDiscord conservés tels quels (suppression = accord séparé).
+  // 2026-11-01 discord-stats: today's news recap removed (no longer used). Old URLs -> 302 no-store vers
+  // /admin/discord, nothing sent; Global CSRF unchanged (POST without token -> 403 before this route).
+  // handleNewsWebhookRecap / sendDailyNewsRecapToDiscord kept as is (deletion = separate agreement).
   app.post(['/admin/discord/news-webhooks-recap', '/admin/discord/news-webhooks/:id/recap'], requireAuth, requireAdmin, (req, res) => {
     res.set('Cache-Control', 'no-store').redirect(302, '/admin/discord');
   });
@@ -5492,7 +5492,7 @@ function registerAdminRoutes(app, { DATA_DIR, requireAuth, checkRateLimit }) {
     }));
   });
 
-  // 2026-10-31 bt-guez-queue : file manuelle Blue TEAM pour Guez-Vol'jin.
+  // 2026-10-31 bt-guez-queue: manual Blue TEAM queue for Guez-Vol'jin.
   const BT_GUEZ_REFUSED = {
     sending: 'Envoi déjà en cours pour cette run (double clic ?). Recharge la page dans quelques secondes.',
     ignored: 'Cette run a été ignorée : elle ne peut plus être envoyée.',
@@ -5502,7 +5502,7 @@ function registerAdminRoutes(app, { DATA_DIR, requireAuth, checkRateLimit }) {
     sent: 'Cette run est déjà partie sur Blue TEAM : impossible de l’ignorer.',
     sent_unknown: 'Envoi non confirmé pour cette run : vérifie le salon Blue TEAM, puis « Renvoyer quand même » ou « Ignorer ».'
   };
-  // 2026-10-31 bt-guez-queue-fix : messages fixes (jamais e.message dans l'URL/flash : chemins, détails I/O).
+  // 2026-10-31 bt-guez-queue-fix: fixed messages (never e.message in URL/flash: paths, I/O details).
   const BT_GUEZ_ERRORS = {
     bad_id: 'Identifiant de run invalide.',
     no_webhook: 'Webhook Blue TEAM absent : rien envoyé.',

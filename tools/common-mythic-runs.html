@@ -97,8 +97,8 @@
   <datalist id="eu-realms"></datalist>
 
   <script>
-    // Liste complète des royaumes EU (slugs pour l'API Raider.io)
-    // Inclut la grande majorité des serveurs EU actifs (toutes zones linguistiques)
+    // Full list of EU realms (slugs for the Raider.io API)
+    // Includes the vast majority of active EU servers (all language zones)
     const ALL_EU_REALMS = [
       // France
       "hyjal", "archimonde", "ysondre", "dalaran", "elune", "cho-gall", "khaz-modan",
@@ -131,7 +131,7 @@
       // Russie
       "gordunni", "howling-fjord", "blackscar", "soulflayer", "razuvious", "stormscale",
       "ashenvale", "borean-tundra", "dragonblight", "eversong", "goldrinn", "grom",
-      // International / Anglais (beaucoup des plus actifs)
+      // International / English (many of the most active)
       "twisting-nether", "kazzak", "tarren-mill", "draenor", "silvermoon", "outland",
       "ragnaros", "stormscale", "aggramar", "alonsus", "anachronos", "arathor", "aszune",
       "auchindoun", "azjol-nerub", "balnazzar", "bladefist", "bloodfeather", "bloodhoof",
@@ -378,7 +378,7 @@
         const playerDataPromises = players.map(p => fetchRecentRuns(p));
         const playerData = await Promise.all(playerDataPromises);
 
-        // Intersection des keystone_run_id
+        // Intersection of keystone_run_id
         let commonRunIds = null;
         for (const pd of playerData) {
           const ids = Object.keys(pd.runs);

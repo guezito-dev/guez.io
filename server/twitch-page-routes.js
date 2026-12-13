@@ -195,7 +195,7 @@ const TWITCH_PAGE_CSS = `
 }
 .gt-vip-pop[hidden] { display: none; }
 .gt-idline .gt-vip { align-self: center; }
-/* WoW Forever : logo officiel après le nom / handle (stream Forever dans la catégorie WoW de Twitch) */
+/* WoW Forever: official logo after the name / handle (Forever stream in the WoW category of Twitch) */
 .gt-forever {
   flex: 0 0 auto;
   display: block;
@@ -256,8 +256,8 @@ const TWITCH_PAGE_CSS = `
 }
 .gt-g:hover { border-color: #8a8a8a; }
 .gt-empty { color: #8a8a8a; margin: 12px 0; }
-/* twitch-row-g 2026-10-08 : G plus grand dans les lignes (vue liste, mobile ET desktop, même composant .gt-row) :
-   glyphe 18px dans une boîte de 20px, sans cadre, zone tactile 30x30 conservée (hauteur de ligne inchangée). */
+/* twitch-row-g 2026-10-08: larger G in the rows (list view, mobile AND desktop, same .gt-row component):
+   18px glyph in a 20px box, no frame, 30x30 touch area kept (row height unchanged). */
 .gt-row .gt-g {
   box-sizing: border-box;
   width: 30px;
@@ -273,7 +273,7 @@ const TWITCH_PAGE_CSS = `
   transition: color 0.15s ease;
 }
 .gt-row .gt-g:hover, .gt-row .gt-g:focus, .gt-row .gt-g:focus-visible, .gt-row .gt-g:active { color: #ff8000; border: 0; background: transparent; outline: none; }
-/* twitch-mobile-g 2026-10-08 : sur mobile, G nu (sans cadre), gris puis orange au survol/focus */
+/* twitch-mobile-g 2026-10-08: on mobile, bare G (no frame), grey then orange on hover/focus */
 @media (max-width: 767px) {
   .gt-g {
     width: auto;
@@ -291,14 +291,14 @@ const TWITCH_PAGE_CSS = `
   }
   .gt-g:hover, .gt-g:focus, .gt-g:focus-visible, .gt-g:active { color: #ff8000; border: 0; background: transparent; outline: none; }
 }
-/* twitch-mobile 2026-10-08 : mise en page mobile façon guez.dev/twitch (liste compacte), identité guez.io. Desktop inchangé. */
+/* twitch-mobile 2026-10-08: mobile layout like guez.dev/twitch (compact list), guez.io identity. Desktop unchanged. */
 .gt-filters-toggle, .gt-row .gt-vs { display: none; }
 @media (max-width: 767px) {
   body .gt-shell { padding-left: 10px; padding-right: 10px; }
   .gt-app { overflow-x: clip; }
   .gt-head { gap: 8px; margin: 0 0 12px; }
   .gt-head h1 { order: 1; font-size: 17px; font-weight: 600; }
-  /* mobile : liste uniquement, sélecteur grille/liste masqué (le choix desktop reste enregistré) */
+  /* mobile: list only, grid/list selector hidden (desktop choice remains saved) */
   .gt-view { display: none; }
   .gt-app[data-view] .gt-grid { display: none; }
   .gt-app[data-view] .gt-list { display: block; }

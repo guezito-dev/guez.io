@@ -41,10 +41,10 @@
     return document.querySelector(FOOTER_SELECTOR);
   }
 
-  // news-scroll-20261031 : la cible etait calculee une seule fois au clic (haut du footer). Pendant le defilement doux,
-  // les images lazy de l'article se chargent et allongent la page (+3,5k px sur /news/383482) : on s'arretait a ~70 %.
-  // Ici la cible est relue a chaque frame (vrai bas = scrollHeight - innerHeight) et on relance tant qu'elle bouge,
-  // avec des bornes (relances, duree). Toute action de l'utilisateur (molette, toucher, clavier, clic) arrete le saut.
+  // news-scroll-20261031: the target was calculated only once upon clicking (top of the footer). During smooth scrolling,
+  // the article's lazy images load and lengthen the page (+3.5k px on /news/383482): we stopped at ~70 %.
+  // Here the target is reread on every frame (true bottom = scrollHeight - innerHeight) and we restart as long as it moves,
+  // with limits (relaunches, duration). Any user action (wheel, touch, keyboard, click) stops the jump.
   const JUMP_TOLERANCE = 2;
   const JUMP_SETTLE_MS = 450;
   const JUMP_STALL_MS = 260;
@@ -81,7 +81,7 @@
     jump.cancel = (event) => {
       if (event.type === 'keydown' && (event.ctrlKey || event.metaKey || event.altKey || event.key === 'Shift' || event.key === 'Tab')) return;
       stopJump();
-      // Fige le defilement doux en cours a la position actuelle : la main revient a l'utilisateur.
+      // Freezes the current smooth scroll at the current position: the hand returns to the user.
       window.scrollTo({ top: window.scrollY, behavior: 'auto' });
     };
     CANCEL_EVENTS.forEach((type) => window.addEventListener(type, jump.cancel, { capture: true, passive: true }));
@@ -95,7 +95,7 @@
       if (Math.abs(y - lastY) > 0.5) { lastY = y; lastMove = now; }
 
       if (Math.abs(next - target) > JUMP_TOLERANCE) {
-        // La page a grandi (ou retreci) pendant le trajet : on vise le nouveau bas.
+        // The page has grown (or shrunk) during the journey: we aim for the new low.
         target = next;
         stableSince = 0;
         if (retries++ >= JUMP_MAX_RETRIES) { stopJump(); return; }
@@ -106,7 +106,7 @@
       } else {
         stableSince = 0;
         if (now - lastMove >= JUMP_STALL_MS) {
-          // Defilement doux interrompu ou fini trop tot : on relance vers la cible courante.
+          // Smooth scroll interrupted or finished too early: we restart toward the current target.
           if (retries++ >= JUMP_MAX_RETRIES) { stopJump(); return; }
           lastMove = now;
           go();

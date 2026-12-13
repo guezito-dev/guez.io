@@ -386,7 +386,7 @@ const SITE_LOGO_CSS = `
       padding: 0.3rem 0.5rem;
     }
   }
-  /* 2026-10-05: static text wordmark « guez » (white) + « .io » (orange légendaire WoW #ff8000), ~13% smaller than the old animated word */
+  /* 2026-10-05: static text wordmark « guez » (white) + « .io » (legendary orange WoW #ff8000), ~13% smaller than the old animated word */
   .site-logo {
     position: relative;
     display: flex;
@@ -593,7 +593,7 @@ const ADMIN_TOOLS_CSS = `
 `;
 
 /**
- * Tools formerly in the site header · live under Admin (Audit, Web3, Welcome retirés le 2026-10-31).
+ * Tools formerly in the site header · live under Admin (Audit, Web3, Welcome removed on 2026-10-31).
  * @param {object} adminUser
  * @param {'overview'|'news'|'previews'|'discord'|'users'|'watchlists'|'streamers'|'access'|'fr-exceptions'|'favoris'|'preview'|'messages'|string} [active]
  */
@@ -610,7 +610,7 @@ function renderAdminToolsNav(adminUser, active = 'overview') {
     { id: 'access', href: '/admin/access', label: 'Accès', cls: 'auth-link--access' },
     { id: 'fr-exceptions', href: '/admin/fr-exceptions', label: 'FR exceptions', cls: 'auth-link--access' },
     { id: 'favoris', href: '/admin/favoris', label: 'Favoris', cls: 'auth-link--favoris' },
-    // 2026-10-31 tabs-cleanup : onglets Web3 (/admin/web3) et Audit (/audit) retirés ; URL -> 302 / (server/index.js).
+    // 2026-10-31 tabs-cleanup: Web3 (/admin/web3) and Audit (/audit) tabs removed; URL -> 302 / (server/index.js).
     { id: 'messages', href: '/admin/messages', label: 'Messages', cls: 'auth-link--messages' }
   ];
   if (isGuezioUser(adminUser)) {
@@ -622,7 +622,7 @@ function renderAdminToolsNav(adminUser, active = 'overview') {
       cls: 'auth-link--preview'
     });
   }
-  // 2026-10-31 tabs-cleanup : onglet Welcome (/welcome) retiré ; URL -> 302 /. Le popup invités de / et ?welcome restent.
+  // 2026-10-31 tabs-cleanup: Welcome (/welcome) tab removed; URL -> 302 /. The / and ?welcome guests popup remain.
   const parts = items.map((item) => {
     const isActive = item.id === active;
     const i18nAttr = item.i18n ? ` data-i18n="${item.i18n}"` : '';
@@ -769,8 +769,8 @@ function isGuestNewsBannerActive(nowMs = Date.now()) {
   return nowMs >= GUEST_NEWS_BANNER_START_MS && nowMs < GUEST_NEWS_BANNER_END_MS;
 }
 
-// 2026-10-22 : bannière « Warcraft Logs en maintenance » (/player, /watchlist, /lfg).
-// Rendue seulement quand la sonde lib/wcl-status.js voit WCL en maintenance / 5xx.
+// 2026-10-22: « Warcraft Logs en maintenance » banner (/player, /watchlist, /lfg).
+// Rendered only when the lib/wcl-status.js probe sees WCL in maintenance / 5xx.
 const WCL_MAINTENANCE_ASSET = '/assets/wcl-maintenance.js?v=20261022wcl';
 function renderWclMaintenanceBanner() {
   let down = false;
@@ -897,7 +897,7 @@ const GUEZ_RAIL_CSS = `
   .guez-rail-top {
     display: flex;
     align-items: center;
-    justify-content: flex-end; /* 2026-10-05 : icône de marque retirée du rail (reste en favicon/PWA) */
+    justify-content: flex-end; /* 2026-10-05: brand icon removed from rail (remains in favicon/PWA) */
     gap: 8px;
     height: 52px;
     padding: 0 10px;
@@ -944,7 +944,7 @@ const GUEZ_RAIL_CSS = `
   .guez-rail-burger,
   .guez-rail-backdrop { display: none; }
   .guez-rail-burger-x { display: none; }
-  .guez-rail-close { display: none; } /* 2026-10-08 : croix du tiroir mobile (créée par guez-rail.js), voir media mobile */
+  .guez-rail-close { display: none; } /* 2026-10-08: mobile drawer cross (created by guez-rail.js), see mobile media */
   .guez-rail-tools { display: flex; flex-direction: column; gap: 2px; }
   .guez-rail-alerts {
     display: flex;
@@ -960,7 +960,7 @@ const GUEZ_RAIL_CSS = `
   .guez-rail-avatar {
     width: 22px;
     height: 22px;
-    max-width: none; /* 2026-10-26 : l'<img> du main ne doit pas être réduite par img{max-width:100%} (ovale 20×22) */
+    max-width: none; /* 2026-10-26: the <img> of the main must not be reduced by img{max-width:100%} (oval 20×22) */
     border-radius: 999px;
     object-fit: cover;
     display: inline-flex;
@@ -1143,7 +1143,7 @@ const GUEZ_RAIL_CSS = `
     .guez-rail-chevron,
     .guez-twitch-ticker-track { transition: none; }
   }
-  /* 2026-10-08 : pas d'animation du padding/rail au chargement (glissement visible). guez-rail.js ajoute .guez-rail-ready. */
+  /* 2026-10-08: no padding/rail animation when loading (visible sliding). guez-rail.js adds .guez-rail-ready. */
   html:not(.guez-rail-ready) .guez-rail,
   html:not(.guez-rail-ready) body:has(.guez-rail),
   html:not(.guez-rail-ready) .guez-rail-chevron { transition: none !important; }
@@ -1380,7 +1380,7 @@ const GUEZ_RAIL_CSS = `
     text-transform: uppercase;
   }
   body:has(.guez-rail) #guez-header-cutoffs .guez-cutoff-dot { color: #3f3f46 !important; }
-  /* 2026-10-07 : cut-offs plus lisibles — score plus gras et plus lumineux (teinte RIO conservée), libellé plus clair */
+  /* 2026-10-07: more readable cut-offs — bolder and brighter score (RIO shade retained), clearer wording */
   body:has(.guez-rail) #guez-header-cutoffs .guez-cutoff-score,
   body:has(.guez-rail) #guez-header-cutoffs #eu-cutoffs-bar .font-mono {
     font-weight: 800 !important;
@@ -1394,7 +1394,7 @@ const GUEZ_RAIL_CSS = `
   }
   body:has(.guez-rail) #guez-header-cutoffs .guez-cutoff-dot { color: #52525b !important; }
   @media (max-width: 767px) {
-    /* 2026-10-07 : refresh PWA à gauche de l’horloge (ligne 1 du header mobile), carré Nuit, orange au survol / focus */
+    /* 2026-10-07: refresh PWA to the left of the clock (line 1 of the mobile header), Night square, orange on hover / focus */
     body:has(.guez-rail) .site-header-auth #pwa-refresh-btn { width: 32px; height: 32px; flex: 0 0 32px; margin: 0; padding: 0; border: 0 !important; border-radius: 0; background: none !important; color: #a1a1aa; box-shadow: none; align-self: center; }
     body:has(.guez-rail) .site-header-auth #pwa-refresh-btn:is(:hover, :focus-visible) { color: var(--guez-accent, #ff8000); background: none !important; outline: none; }
     body:has(.guez-rail) .site-header-auth #pwa-refresh-btn.pwa-refresh-btn--loading { color: var(--guez-accent, #ff8000); background: none !important; }
@@ -1496,7 +1496,7 @@ const GUEZ_RAIL_CSS = `
   body:has(.guez-rail) .guez-lb-toolbar #search-results .search-result-item:last-child { border-bottom: 0 !important; }
   body:has(.guez-rail) .guez-lb-toolbar #search-results .search-result-item:hover { background: rgb(var(--guez-accent-rgb) / 0.08) !important; }
 
-  /* 2026-10-07 (passe 2) : survol / focus-visible orange supplémentaires */
+  /* 2026-10-07 (pass 2): hover / focus-visible additional orange */
   body:has(.guez-rail) :is(.news-view__btn, .useful-links-view__btn, .twitch-live-view-btn, .gt-view__btn):not(.is-active):is(:hover, :focus-visible) {
     color: var(--guez-accent) !important; border-color: var(--guez-accent) !important;
   }
@@ -1520,7 +1520,7 @@ const GUEZ_RAIL_CSS = `
   body:has(.guez-rail) .twitch-live-list-name:hover .twitch-live-streamer-name,
   body:has(.guez-rail) .twitch-live-list-profile:is(:hover, :focus-visible) { color: var(--guez-accent) !important; }
   body:has(.guez-rail) :is(.gt-row, .gt-card):is(:hover, :focus-within) { border-color: var(--guez-accent) !important; box-shadow: 0 0 0 1px rgb(var(--guez-accent-rgb) / 0.35); }
-  /* /twitch : le nom garde sa couleur de classe au survol (comme /lfg) ; soulignement seulement */
+  /* /twitch: the name keeps its class color on hover (like /lfg); underline only */
   body:has(.guez-rail) .twitch-live-marquee-item:hover :is(.twitch-live-marquee-name, .twitch-live-streamer-name) {
     color: var(--guez-accent) !important; text-shadow: 0 0 14px rgb(var(--guez-accent-rgb) / 0.45) !important;
   }
@@ -1554,8 +1554,8 @@ const GUEZ_RAIL_CSS = `
   body:has(.guez-rail) :is(.profile-tab-panel, .profile-card, .security-card) button.border-zinc-700:not(:disabled):is(:hover, :focus-visible) {
     border-color: var(--guez-accent) !important; color: var(--guez-accent) !important;
   }
-  /* cut-offs du header cliquables (Raider.io) */
-  /* 2026-10-07 : cut-offs du header en deux tuiles côte à côte (0,1 % à gauche) : label gris uppercase en haut, score en gras dessous */
+  /* clickable header cut-offs (Raider.io) */
+  /* 2026-10-07: header cut-offs in two tiles side by side (0.1% on the left): uppercase gray label at the top, score in bold below */
   body:has(.guez-rail) #guez-header-cutoffs #eu-cutoffs-bar,
   body:has(.guez-rail) #guez-header-cutoffs .guez-season-cutoffs { display: flex !important; flex-direction: row !important; align-items: stretch !important; justify-content: flex-end !important; flex-wrap: nowrap !important; gap: 6px !important; background: none !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; max-width: 100%; }
   body:has(.guez-rail) #guez-header-cutoffs .guez-cutoff-dot,
@@ -1573,9 +1573,9 @@ const GUEZ_RAIL_CSS = `
   #guez-header-cutoffs a.guez-cutoff-link:is(:hover, :focus-visible) { border-bottom-color: var(--guez-accent); }
   body:has(.guez-rail) #guez-header-cutoffs a.guez-cutoff-link:is(:hover, :focus-visible) :is(.guez-cutoff-label, .text-zinc-500) { color: var(--guez-accent) !important; }
   body:has(.guez-rail) #guez-header-cutoffs #eu-cutoffs-bar a.guez-cutoff-link:is(:hover, :focus-visible) .text-zinc-500 { color: var(--guez-accent) !important; }
-  /* 2026-10-07 : accent orange — contour de ligne du leaderboard au survol */
+  /* 2026-10-07: orange accent — leaderboard row outline on hover */
   body:has(.guez-rail) .table-row:not(.rank-up-row):hover { background: rgb(var(--guez-accent-rgb) / 0.06) !important; }
-  /* contour 1px : sur les cellules (box-shadow/outline sur <tr> non rendu en border-collapse) */
+  /* 1px outline: on cells (box-shadow/outline on <tr> not rendered in border-collapse) */
   body:has(.guez-rail) .table-row:not(.rank-up-row):hover > td,
   body:has(.guez-rail) .table-row:focus-within > td { box-shadow: inset 0 1px 0 var(--guez-accent), inset 0 -1px 0 var(--guez-accent); }
   body:has(.guez-rail) .table-row:not(.rank-up-row):hover > td:first-child,
@@ -1783,7 +1783,7 @@ const GUEZ_RAIL_CSS = `
   body:has(.guez-rail) .avail-role-chip:hover,
   body:has(.guez-rail) .avail-browse-activity-chip:hover,
   body:has(.guez-rail) #board-selector.board-selector--roles .board-btn-all-spec:hover { color: var(--guez-accent) !important; border-color: var(--guez-accent) !important; background: #0b0b0b !important; }
-  /* 2026-10-14 : chips collées (margin-left -1px) : au survol, passer au-dessus du voisin de droite pour que le contour orange soit visible sur les 4 côtés. */
+  /* 2026-10-14: pasted chips (margin-left -1px): when hovering, hover over the neighbor on the right so that the orange outline is visible on all 4 sides. */
   body:has(.guez-rail) .board-role-chip:hover,
   body:has(.guez-rail) .avail-role-chip:hover,
   body:has(.guez-rail) .avail-browse-activity-chip:hover,
@@ -1911,7 +1911,7 @@ const GUEZ_RAIL_CSS = `
     }
     body:has(.guez-rail) .site-header { position: relative; }
     body:has(.guez-rail) .site-header-brand { padding-left: 44px; }
-    /* 2026-10-05 : header mobile — ligne 1 : burger + wordmark + horloge (centrés sur 44px) ; ligne 2 : cutoffs alignés à droite. */
+    /* 2026-10-05: mobile header — line 1: burger + wordmark + clock (centered on 44px); row 2: cutoffs aligned to the right. */
     body:has(.guez-rail) .site-header { align-items: flex-start !important; row-gap: 0; }
     body:has(.guez-rail) .site-header-brand { flex-direction: row; align-items: center; min-height: 44px; }
     body:has(.guez-rail) .site-header-logo { height: 44px !important; display: flex; align-items: center; }
@@ -1919,11 +1919,11 @@ const GUEZ_RAIL_CSS = `
     body:has(.guez-rail) .site-header-auth { width: auto; flex: 1 1 0; min-width: 0; align-self: flex-start; }
     body:has(.guez-rail) #auth-area { gap: 0; }
     body:has(.guez-rail) .guez-paris-clock { display: flex; align-items: center; justify-content: flex-end; height: 44px; font-size: 16px; line-height: 1; }
-    /* cutoffs : une ligne, peuvent déborder vers la gauche sous le wordmark (zone vide) */
+    /* cutoffs: one line, can overflow to the left under the wordmark (empty area) */
     body:has(.guez-rail) .guez-header-cutoffs { margin: 2px 0 0; white-space: nowrap; }
     body:has(.guez-rail) #guez-header-cutoffs #eu-cutoffs-bar,
     body:has(.guez-rail) #guez-header-cutoffs .guez-season-cutoffs { flex-wrap: nowrap; }
-    /* 2026-10-05 : menu déplié — logo Gold + X du rail sur la même ligne que burger/wordmark (centre à 46px) */
+    /* 2026-10-05: unfolded menu — Gold logo + X of the rail on the same line as burger/wordmark (center at 46px) */
     .guez-rail-top { height: 68px; padding-top: 24px; }
     .guez-rail {
       display: flex;
@@ -1935,10 +1935,10 @@ const GUEZ_RAIL_CSS = `
       padding-top: env(safe-area-inset-top, 0px);
     }
     html.guez-rail-open .guez-rail { transform: translateX(0); }
-    /* 2026-10-08 : la croix n'est plus le burger passé en position: fixed (il est dans le header ; sur le classement le
-       header est dans .main-container en overflow auto : cause probable de la croix absente sur iPhone). C'est un vrai bouton
-       #guez-rail-close DANS le tiroir, même place (52 × 44, à droite de la bande du haut) : il glisse avec le tiroir
-       (burger, swipe, Échap, fond). Le burger reste « trois barres » dans le header, sous le tiroir et le fond. */
+    /* 2026-10-08: the cross is no longer the burger moved to position: fixed (it is in the header; on the leaderboard the
+       header is in .main-container with overflow auto: likely cause of the missing cross on iPhone). It is a real button
+       #guez-rail-close INSIDE the drawer, same place (52 × 44, right of the top strip): it slides with the drawer
+       (burger, swipe, Escape, backdrop). The burger stays « trois barres » in the header, under the drawer and the backdrop. */
     .guez-rail-close {
       display: grid;
       place-items: center;
@@ -1975,15 +1975,15 @@ const GUEZ_RAIL_CSS = `
       pointer-events: auto;
     }
     html.guez-rail-open { overflow: hidden; }
-    /* 2026-10-08 : swipe du tiroir (assets/guez-rail.js). Pendant le geste, tiroir, fond et croix suivent le doigt
-       (transform / opacité posés en JS) : transitions coupées. overscroll-behavior-x : la navigation arrière par
-       overscroll de Chrome Android ne capte pas le geste (sans effet sur le geste système iOS). */
+    /* 2026-10-08: drawer swipe (assets/guez-rail.js). During the gesture, drawer, backdrop and cross follow the finger
+       (transform / opacity set in JS): transitions off. overscroll-behavior-x: Chrome Android back navigation by
+       overscroll does not catch the gesture (no effect on the iOS system gesture). */
     html, body { overscroll-behavior-x: none; }
     html.guez-rail-dragging .guez-rail,
     html.guez-rail-dragging .guez-rail-backdrop { transition: none !important; }
     html.guez-rail-dragging body { -webkit-user-select: none; user-select: none; }
-    /* 2026-10-08 : prefers-reduced-motion sur mobile. La règle globale (transition: none) est plus haut et était écrasée
-       par .guez-rail { transition: transform .2s ease } ci-dessus : le tiroir (et sa croix) et le fond s'affichent d'un coup. */
+    /* 2026-10-08: prefers-reduced-motion on mobile. The global rule (transition: none) is higher up and was overridden
+       by .guez-rail { transition: transform .2s ease } above: the drawer (and its cross) and the backdrop appear at once. */
     @media (prefers-reduced-motion: reduce) {
       .guez-rail,
       .guez-rail-backdrop { transition: none; }
@@ -2181,7 +2181,7 @@ function renderSiteHeader(user, currentPage, opts = {}) {
   const headerOpts = { ...opts };
   if (opts.csrfInput && !headerOpts.csrfInput) headerOpts.csrfInput = opts.csrfInput;
 
-  // 2026-10-07 : tagline sous le wordmark retirée (leaderboard FR/DE)
+  // 2026-10-07: tagline under the wordmark removed (leaderboard FR/DE)
   const leaderboardSubtitle = '';
 
   // Rectangular season control between logo (left) and header nav (right).
@@ -2205,7 +2205,7 @@ function renderSiteHeader(user, currentPage, opts = {}) {
 
   const guestNewsBanner = user ? '' : renderGuestNewsFeatureBanner(currentPage);
   const previewBanner = renderPreviewSandboxBanner();
-  // 2026-10-27 : opts.omitRail = rail déjà rendu plus tôt dans la page (/player : dès le 1er chunk, avant l'écran de chargement).
+  // 2026-10-27: opts.omitRail = rail already rendered earlier in the page (/player: from the 1st chunk, before the loading screen).
   const rail = opts.omitRail ? '' : renderGuezioNavRail(user, currentPage, opts.csrfInput || '');
   const ticker = renderGuezioTwitchTicker();
 
@@ -2501,17 +2501,17 @@ function renderSiteFooterWrapped(user = null, shellClass = SITE_CONTENT_SHELL) {
   return `<div class="site-footer-shell ${shellClass}">\n${renderSiteFooter(user)}\n</div>`;
 }
 
-// 2026-10-24 : Rubik sur tous les onglets (prod). Une seule source pour la version : nav (via renderFooterScrollAssets)
-// et le <head> streamé de /player (écran de chargement) l'utilisent. Voir assets/fonts/rubik-site.css.
+// 2026-10-24: Rubik on all tabs (prod). Single source for version: nav (via renderFooterScrollAssets)
+// and the streamed <head> of /player (loading screen) use it. See assets/fonts/rubik-site.css.
 function renderRubikSiteAssets() {
   return `<link rel="preload" href="/assets/fonts/rubik-latin-var.woff2?v=20261024r" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/fonts/rubik-site.css?v=20261024p">
-  <!-- Rail de lecture + guerrier en rotation (toutes les pages, 2026-10-24, rotation 4 personnages 2026-10-28) : assets/anim/guez-scroll.{css,js} + assets/anim/marquee/ -->
+  <!-- Reading rail + rotating warrior (all pages, 2026-10-24, 4-character rotation 2026-10-28): assets/anim/guez-scroll.{css,js} + assets/anim/marquee/ -->
   <link rel="stylesheet" href="/assets/anim/guez-scroll.css?v=20261028d">
   <script src="/assets/anim/guez-scroll.js?v=20261028d" defer></script>`;
 }
 
-// { rubik: false } : appels deja precedes du lien Rubik dans le <head> (body de /player, /rio) -> pas de doublon.
+// { rubik: false }: calls already preceded by the Rubik link in the <head> (/player, /rio body) -> no duplicate.
 function renderFooterScrollAssets({ rubik = true } = {}) {
   return `${rubik ? renderRubikSiteAssets() : ''}
   <link rel="stylesheet" href="/assets/footer-scroll.css?v=20261007accent">

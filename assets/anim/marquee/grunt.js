@@ -1,9 +1,9 @@
-/* guez.io marquee (lot marquee-rotation-20261028), chargé par /assets/anim/guez-scroll.js ?v identique. Créneau 06-12 (heure de Dubaï). */
-/* « Grunt » : orc cartoon en SVG (contours sombres, aplats), jambes et hache animées en CSS.
-   Bulles : « au défilement » de l'onglet au 1er défilement, puis transverses (demi-tour, trop vite) ; à l'arrêt, bulle de
-   l'onglet en alternance avec ses répliques ; en bas : bulle de l'onglet puis « Lok'tar ogar ! » + coup de hache ;
-   sommeil « Zzz… pas déranger. » ; réveil « Hein ? Quoi ? Travail ? » puis bulle « au réveil » de l'onglet.
-   Anti-spam 4,5 s géré par guez-scroll.js. */
+/* guez.io marquee (batch marquee-rotation-20261028), loaded by /assets/anim/guez-scroll.js ?v identical. Slot 06-12 (Dubai time). */
+/* « Grunt »: cartoon orc in SVG (dark outlines, flat colors), legs and axe animated in CSS.
+   Bubbles: the tab's « au défilement » on the 1st scroll, then cross-tab ones (turn around, too fast); when stopped, the tab's bubble
+   alternating with its lines; at the bottom: the tab's bubble then « Lok'tar ogar ! » + axe blow;
+   sleep « Zzz… pas déranger. »; waking « Hein ? Quoi ? Travail ? » then the tab's « au réveil » bubble.
+   4.5 s anti-spam handled by guez-scroll.js. */
 (function () {
   var O = '#141416', api, k = 0, saidS = false, i = Math.floor(Math.random() * 6);
   var IDLE = ['Zug zug.', 'Moi lire. Moi content.', 'Lok\u2019tar !', 'Travail terminé ? Non. Encore.', 'Prêt à servir.', 'Hache aiguisée.'];

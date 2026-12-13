@@ -158,7 +158,7 @@ const USEFUL_LINKS_CSS = `
 @media (min-width: 1024px) {
   .useful-links-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-/* 2026-10-07 : liste compacte (une ligne par lien, cible ≥ 36px) */
+/* 2026-10-07: compact list (one line per link, target ≥ 36px) */
 .useful-links-grid.is-list {
   grid-template-columns: minmax(0, 1fr);
   gap: 0.25rem;

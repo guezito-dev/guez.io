@@ -2,13 +2,13 @@
   const STORAGE_KEY = 'guez-welcome-seen';
 
   function isPreviewMode() {
-    // 2026-10-09 : /welcome/v2-live (aperçu public) ne marque jamais la visite comme vue.
+    // 2026-10-09: /welcome/v2-live (public preview) never marks the visit as seen.
     return Boolean(window.__GUEZ_WELCOME__?.forcePreview || window.__GUEZ_WELCOME__?.v2Live);
   }
 
-  /* 2026-10-09 : contenu v2 (top 10 en direct, assets/welcome-v2.js) si l'interrupteur serveur est actif
-   * (data/welcome-v2.on), sur /welcome/v2-live, ou avec ?welcome=v2 pour un compte welcome_preview.
-   * Les règles d'affichage ci-dessous ne changent pas. */
+  /* 2026-10-09: v2 content (live top 10, assets/welcome-v2.js) if the server switch is on
+   * (data/welcome-v2.on), on /welcome/v2-live, or with ?welcome=v2 for a welcome_preview account.
+   * The display rules below do not change. */
   function wantsWelcomeV2() {
     const w = window.__GUEZ_WELCOME__ || {};
     if (w.v2 || w.v2Live) return true;
@@ -120,8 +120,8 @@
     return root;
   }
 
-  /* 2026-10-09 (no-ip) : « vu » = localStorage guez-welcome-seen seulement (plus d'IP, plus d'appel à /api/welcome-dismiss,
-   * route gardée en no-op pour les anciens scripts en cache). */
+  /* 2026-10-09 (no-ip): « vu » = localStorage guez-welcome-seen only (no more IP, no more call to /api/welcome-dismiss,
+   * route kept as a no-op for old cached scripts). */
   async function dismissWelcome() {
     if (isPreviewMode()) return;
     try { localStorage.setItem(STORAGE_KEY, '1'); } catch { /* ignore */ }
@@ -193,9 +193,9 @@
   }
 
   async function initWelcomeModal() {
-    /* 2026-10-09 (fast, no-ip) : sur /, le serveur pré-rend l'overlay v2 (tout invité, interrupteur actif) et un script
-     * noncé l'ouvre avant la première peinture après avoir vérifié localStorage. Ici on branche juste la fermeture,
-     * sans refaire /api/welcome-state. Overlay retiré (déjà vu) ou caché (fermé tôt) : rien à faire. */
+    /* 2026-10-09 (fast, no-ip): on /, the server pre-renders the v2 overlay (any guest, switch on) and a
+     * nonce script opens it before the first paint after checking localStorage. Here we only wire the closing,
+     * without calling /api/welcome-state again. Overlay removed (already seen) or hidden (closed early): nothing to do. */
     const pre = document.getElementById('welcome-v2');
     if (pre && pre.getAttribute('data-wv2-prerendered') === '1') {
       if (!pre.hidden && window.guezWelcomeV2 && typeof window.guezWelcomeV2.adopt === 'function') {
@@ -208,7 +208,7 @@
     if (isLoggedIn() && !forced) return;
     if (!forced && localStorage.getItem(STORAGE_KEY)) return;
 
-    // Repli client : fragment v2 téléchargé en parallèle de /api/welcome-state (plus en série).
+    // Client fallback: v2 fragment downloaded in parallel from /api/welcome-state (no longer serially).
     if (wantsWelcomeV2() && window.guezWelcomeV2 && typeof window.guezWelcomeV2.prefetch === 'function') {
       void window.guezWelcomeV2.prefetch();
     }

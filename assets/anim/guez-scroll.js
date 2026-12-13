@@ -1,23 +1,23 @@
-/* guez.io : barre de lecture + guerrier du marquee, 4 personnages en rotation (lot marquee-rotation-20261028).
-   Remplace l'orc B unique (lot marquee-orc-b-20261028, dont les images /assets/anim/orc/ restent en place).
-   Rotation sur l'heure de Dubaï (UTC+4, sans heure d'été), calculée ici, côté client, sans appel serveur :
-     4 créneaux de 6 h décalés d'un cran chaque jour (lot marquee-daily-20261028), cycle de 4 jours où chacun passe une fois
-     dans chaque créneau. Le 28/10/2026 : 00-06 Champion · 06-12 Grunt · 12-18 Duel · 18-24 Porte-étendard ; le 29/10 : Grunt,
-     Duel, Porte-étendard, Champion ; etc. Le créneau est lu au chargement de la page.
-   Seuls le JS et le CSS du personnage actif sont chargés (assets/anim/marquee/<nom>.{js,css}, + 4 webp pour Champion),
-   et seulement quand la page défile (pages courtes : rien n'est chargé ni monté, comme avant).
-   Bulles carrées par onglet (textes ci-dessous, validés le 28/10) ; aucune bulle sur /admin, /audit, /stats.
-   La mascotte de chargement de /player (piixpal/c/wizard.min.js) n'est pas concernée.
-   Chargé (defer) par renderRubikSiteAssets() (server/nav.js) + 404.html. Aucun script inline, aucune requête tierce
-   (CSP : script-src/style-src 'self' couvrent les fichiers marquee/ ajoutés dynamiquement, même origine).
-   - Rail fixe au-dessus du ticker Twitch (hauteur réellement affichée mesurée en JS) ; la bulle est DANS le rail, au-dessus
-     du personnage : elle ne passe jamais sur la barre Twitch. Bornée en X au rail.
-   - pointer-events: none partout, aria-hidden ; position: fixed et fondu après chargement : aucun layout shift.
-   - prefers-reduced-motion : aucune animation ni marche (CSS), pas d'effets de combat ; la position suit le scroll et les
-     bulles s'affichent sans transition.
-   - Classes d'animation retirées sur animationend (repli par minuterie si l'animation ne tourne pas).
-   Aperçu / tests : <html data-gz-marquee="champion|grunt|duel|etendard"> force le personnage,
-   <html data-gz-tab="<onglet>"> force l'onglet (404.html pose data-gz-tab="404"). */
+/* guez.io: reading bar + marquee warrior, 4 characters in rotation (lot marquee-rotation-20261028).
+   Replaces the single orc B (lot marquee-orc-b-20261028, whose /assets/anim/orc/ images stay in place).
+   Rotation on Dubai time (UTC+4, no daylight saving), computed here, client-side, with no server call:
+     4 slots of 6 h shifted by one step each day (lot marquee-daily-20261028), 4-day cycle where each one appears once
+     in each slot. On 28/10/2026: 00-06 Champion · 06-12 Grunt · 12-18 Duel · 18-24 Porte-étendard; on 29/10: Grunt,
+     Duel, Porte-étendard, Champion; etc. The slot is read when the page loads.
+   Only the JS and CSS of the active character are loaded (assets/anim/marquee/<nom>.{js,css}, + 4 webp for Champion),
+   and only when the page scrolls (short pages: nothing is loaded or mounted, as before).
+   Square bubbles per tab (texts below, validated on 28/10); no bubble on /admin, /audit, /stats.
+   The /player loading mascot (piixpal/c/wizard.min.js) is not affected.
+   Loaded (defer) by renderRubikSiteAssets() (server/nav.js) + 404.html. No inline script, no third-party request
+   (CSP: script-src/style-src 'self' cover the dynamically added marquee/ files, same origin).
+   - Rail fixed above the Twitch ticker (actually displayed height measured in JS); the bubble is INSIDE the rail, above
+     the character: it never goes over the Twitch bar. Bounded in X to the rail.
+   - pointer-events: none everywhere, aria-hidden; position: fixed and fade after loading: no layout shift.
+   - prefers-reduced-motion: no animation or walking (CSS), no combat effects; the position follows the scroll and the
+     bubbles appear without transition.
+   - Animation classes removed on animationend (timer fallback if the animation does not run).
+   Preview / tests: <html data-gz-marquee="champion|grunt|duel|etendard"> forces the character,
+   <html data-gz-tab="<onglet>"> forces the tab (404.html sets data-gz-tab="404"). */
 (function () {
   'use strict';
   if (window.__guezScroll) return;
@@ -33,16 +33,16 @@
   var MIN_SCROLL = 48, SLEEP_MS = 25000, IDLE_MS = 1400, SAY_GAP = 4500;
   var TICKER_SEL = '.guez-twitch-ticker';
 
-  // ---- rotation (heure de Dubaï = UTC+4 toute l'année) ----
+  // ---- rotation (Dubai time = UTC+4 all year round) ----
   var CHARS = ['champion', 'grunt', 'duel', 'etendard'];
-  // jour de Dubaï d (jours depuis 1970) ; + 2 car d % 4 = 2 le 28/10/2026 : ce jour-là garde l'ordre ci-dessus
+  // Dubai Day d (days since 1970); + 2 because d % 4 = 2 on 10/28/2026: this day keeps the order above
   function slotChar(now) { var t = now.getTime() + 4 * 3600e3, h = Math.floor(t / 3600e3) % 24, d = Math.floor(t / 864e5);
     return CHARS[(Math.floor(h / 6) + d + 2) % 4]; }
   var forced = H.getAttribute('data-gz-marquee');
   var CH = CHARS.indexOf(forced) >= 0 ? forced : slotChar(new Date());
 
-  // ---- bulles par onglet : s = au défilement, i = à l'arrêt, e = en bas de page, w = au réveil,
-  //      m = paliers Porte-étendard 25 / 50 / 75 % / fin (bannière plantée) ----
+  // ---- bubbles per tab: s = when scrolling, i = when stopped, e = at the bottom of the page, w = when waking up,
+  // m = standard bearer levels 25 / 50 / 75% / end (planted banner) ----
   var GEN_M = ['Un quart de la page.', 'Mi-parcours. L\u2019étendard avance !', 'Trois quarts. Dernière charge.', 'Page conquise !'];
   var TABS = {
     classement: { s: ['Qui est en tête cette semaine ?'], i: ['Ta clé, elle est où au juste ?', 'Le top 1 ne dort jamais.'], e: ['Bas du tableau atteint. Courage !'], w: ['Le classement a bougé ?'],
@@ -90,12 +90,12 @@
     return Object.prototype.hasOwnProperty.call(TABS, k) ? k : '';
   }
   var TAB = tabOf(), MUTE = TAB === 'admin', TX = Object.prototype.hasOwnProperty.call(TABS, TAB) ? TABS[TAB] : GEN, rot = {};
-  // pages courtes (login, contact, 404…) : le tableau prévoit des bulles « à l'arrêt » / « au réveil » ; le personnage
-  // y est donc monté immobile au début du rail (pas de défilement) seulement si l'onglet a des bulles « à l'arrêt ».
+  // short pages (login, contact, 404, etc.): the table provides « à l'arrêt » / « au réveil » bubbles; the character
+  // y is therefore mounted stationary at the start of the rail (no scrolling) only if the tab has bubbles « à l'arrêt ».
   var SHORT_OK = !MUTE && TX.i.length > 0;
   function line(k) { var a = TX[k] || []; if (!a.length) return ''; var n = rot[k] || 0; rot[k] = n + 1; return a[n % a.length]; }
 
-  var O = null; // personnage chargé (window.__gzMarqueeChar)
+  var O = null; // loaded character (window.__gzMarqueeChar)
   var rail = null, fill = null, walker = null, flip = null, hop = null, ticker = null, say = null, tail = null;
   var sleepT = 0, moveT = 0, idleT = 0, sayT = 0, wasEnd = false, wx = 0, lastMs = 0, lastSay = 0, seqT = [];
   var loading = false, queued = false, lastY = 0, ro = null, tickerOff = -1, marks = {};
@@ -107,14 +107,14 @@
 
   var api = {
     reduced: RM, base: BASE, v: V, tab: TAB, mute: MUTE, line: line,
-    mark: function (i) { return TX.m[i] || ''; }, // palier Porte-étendard (0..2 = 25/50/75 %, 3 = fin)
+    mark: function (i) { return TX.m[i] || ''; }, // Standard Bearer level (0..2 = 25/50/75%, 3 = fine)
     el: function (tag, cls, txt) { var e = D.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; },
-    svg: function (markup) { // SVG statique écrit dans nos fichiers (aucune donnée externe)
+    svg: function (markup) { // Static SVG written to our files (no external data)
       var t = D.createElement('template'); t.innerHTML = markup.trim(); return t.content.firstChild;
     },
     img: function (src, cb) { var im = new Image(); im.decoding = 'async'; im.alt = ''; im.onload = function () { cb(im); }; im.onerror = function () { cb(null); }; im.src = src; },
     state: function (cls, on) { if (rail) rail.classList.toggle(cls, !!on); },
-    // classe d'animation sur le rail : relancée, retirée à la fin de l'animation `anim` (animationend), sinon après `ms`
+    // animation class on the rail: restarted, removed at the end of the animation `anim` (animationend), otherwise after `ms`
     pulse: function (cls, anim, ms, el) {
       var t = el || rail; if (!t) return;
       t.classList.remove(cls); void t.offsetWidth; t.classList.add(cls);
@@ -133,13 +133,13 @@
     asleep: function () { return api.has('is-asleep'); },
     moving: function () { return api.has('is-moving'); },
     back: function () { return api.has('is-back'); },
-    // bulle : `force` passe outre l'anti-spam (4,5 s) ; rien sur les pages admin ni texte vide
+    // bubble: `force` overrides the anti-spam (4.5 s); nothing on admin pages or empty text
     say: function (txt, ms, force) {
       if (!rail || MUTE || !txt) return false;
       var now = Date.now();
       if (!force && now - lastSay < SAY_GAP) return false;
       lastSay = now;
-      // espace insécable avant ! ? : ; (typo française : la ponctuation ne part pas seule à la ligne)
+      // non-breaking space before! ? : ; (French typo: punctuation does not leave alone at the line)
       say.firstChild.textContent = txt.replace(/ ([!?:;])/g, '\u00a0$1');
       rail.classList.add('has-say');
       placeSay();
@@ -147,7 +147,7 @@
       sayT = setTimeout(api.hush, ms || 2600);
       return true;
     },
-    // bulles enchaînées : [[texte, ms], …], chacune forcée après la précédente
+    // chained bubbles: [[text, ms], …], each forced after the previous one
     seq: function (list) {
       seqT.forEach(clearTimeout); seqT = [];
       var t = 0;
@@ -165,7 +165,7 @@
     tail.style.transform = 'translateX(' + Math.round(cx) + 'px)';
   }
 
-  // Hauteur du ticker Twitch réellement visible en bas de l'écran (0 si absent / hidden / display:none / fermé).
+  // Height of the Twitch ticker actually visible at the bottom of the screen (0 if absent / hidden / display:none / closed).
   function syncTicker() {
     if (!rail) return;
     var off = 0;
@@ -221,7 +221,7 @@
     walker.style.height = O.h + 'px';
     flip = api.el('div', 'gz-mrail__flip');
     hop = api.el('div', 'gz-mrail__hop');
-    // fin du saut : retire is-hop, sinon :not(.is-hop) ne matche plus et le pas ne revient jamais (relecture Bob, orc B)
+    // end of jump: remove is-hop, otherwise :not(.is-hop) no longer matches and the step never returns (replay Bob, orc B)
     hop.addEventListener('animationend', function (e) { if (e.animationName === 'gzChHop') hop.classList.remove('is-hop'); });
     var z = api.el('span', 'gz-ch__z', 'z');
     hop.appendChild(art); hop.appendChild(z); flip.appendChild(hop); walker.appendChild(flip);
@@ -233,7 +233,7 @@
     syncTicker();
     lastY = scrollY();
     update();
-    // deux frames : la position initiale est peinte avant le fondu
+    // two frames: the initial position is painted before the fade
     window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { rail.classList.add('is-ready'); emit('ready'); }); });
     sleepT = setTimeout(goSleep, SLEEP_MS);
   }
@@ -265,7 +265,7 @@
   }
   function queue() { if (queued) return; queued = true; window.requestAnimationFrame(update); }
 
-  // charge marquee/<CH>.css puis marquee/<CH>.js (même origine, ?v du lot), puis construit le personnage
+  // load marquee/<CH>.css then marquee/<CH>.js (same origin, ?v of the batch), then builds the character
   function loadChar(cb) {
     var css = D.createElement('link'), left = 2, bad = '';
     function one(err) { if (err) bad = bad || err; if (--left) return; cb(bad); }
@@ -285,7 +285,7 @@
   function maybeStart() {
     if (rail || loading || (maxScroll() < MIN_SCROLL && !SHORT_OK)) return;
     loading = true;
-    // la page défile : body n'a plus besoin d'être observé (le rail suit ensuite scroll + resize)
+    // the page scrolls: body no longer needs to be observed (the rail then follows scroll + resize)
     if (ro) { ro.disconnect(); ro = null; }
     loadChar(function (bad) {
       if (bad) { giveUp(bad); return; }
@@ -293,8 +293,8 @@
       O.build(api, function (el) { if (el) { build(el); if (maxScroll() < MIN_SCROLL) shortPage(); } else giveUp('images'); });
     });
   }
-  // page courte : pas de scroll, donc une bulle « à l'arrêt » peu après l'apparition, puis sommeil à 25 s ;
-  // un tap ou une touche (écoute passive, rien n'est bloqué) réveille le personnage.
+  // short page: no scrolling, therefore a « à l'arrêt » bubble shortly after appearance, then sleep at 25 s;
+  // a tap or a key (passive listening, nothing is blocked) wakes the character.
   function shortPage() {
     setTimeout(function () { if (rail && maxScroll() < MIN_SCROLL) emit('idle'); }, 900);
     function act() {
@@ -311,7 +311,7 @@
     if (!D.body) return;
     window.addEventListener('scroll', onScrollOrResize, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
-    // contenu chargé après coup (classement, listes) : la page peut devenir défilable plus tard
+    // content loaded afterwards (ranking, lists): the page can become scrollable later
     if (window.ResizeObserver) { ro = new ResizeObserver(onScrollOrResize); ro.observe(D.body); }
     maybeStart();
   }

@@ -1,13 +1,13 @@
 'use strict';
 /**
- * 2026-10-20 — Onglet admin « Chantiers » : liste des aperçus en attente d'accord avant la prod.
- *   GET /admin/previews              liste lue dans data/admin-previews.json (mode 600, jamais servi)
- *   GET /admin/previews/recap-mplus  brouillon du récap hebdo M+ (data/mplus-activity/recap-preview.json)
- *   GET /admin/previews/resi-push    style RESI / Push « fiche technique » sur les vraies cartes /lfg (2026-10-22)
- *   GET /admin/previews/resi-push/player/:realm/:name  même style sur la fiche /player (servePlayerPage)
- *   (style en prod par défaut depuis le 22/10/2026 ; ces routes gardent les cas limites pour contrôle)
- * Admin seulement (isAdminUser par id). Non connecté : requireAuth (login). Connecté non admin : 404.
- * noindex + no-store partout. Rien n'est publié, rien n'est écrit dans le store news.
+ * 2026-10-20 — « Chantiers » admin tab: list of previews awaiting approval before production.
+ *   GET /admin/previews list read in data/admin-previews.json (mode 600, never used)
+ *   GET /admin/previews/recap-mplus draft of the M+ weekly recap (data/mplus-activity/recap-preview.json)
+ *   GET /admin/previews/resi-push RESI style / Push « fiche technique » on real cards /lfg (2026-10-22)
+ *   GET /admin/previews/resi-push/player/:realm/:name same style on the /player form (servePlayerPage)
+ *   (style in production by default since 10/22/2026; these routes keep the borderline cases for control)
+ * Admin only (isAdminUser by id). Not logged in: requireAuth (login). Connected non-admin: 404.
+ * noindex + no-store everywhere. Nothing is published, nothing is written in the news store.
  */
 const fs = require('fs');
 const path = require('path');
@@ -142,13 +142,13 @@ function registerAdminPreviewsRoutes(app, { db, requireAuth, adminPageShell }) {
       user, csrf: csrfField(csrfToken), csrfToken, cspNonce: res.locals.cspNonce,
       article, pinned: false, origin: 'https://guez.io', robots: 'noindex,nofollow', extraCss: RECAP_CSS
     });
-    // brouillon : pas de bouton épingler (l'id n'existe pas dans le store), source = Raider.io et non Wowhead
+    // draft: no pin button (the id does not exist in the store), source = Raider.io and not Wowhead
     page = page.replace(/<form class="news-pin-form"[\s\S]*?<\/form>/g, '')
       .replace(/<a href="\/news" class="news-back news-back--bottom"/, `<p class="news-source-note news-source-note--row news-recap-source">Données Raider.io relevées le ${esc(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'long', timeStyle: 'short' }).format(new Date(article.sources && article.sources.collectedAt || article.generatedAt)))}, classement guez.io.</p>\n        <a href="/news" class="news-back news-back--bottom"`);
     res.send(page);
   });
 
-  // 2026-10-22 — Preview « Style RESI / Push — Fiche technique » (v5 tuile 7). /lfg et /player prod inchangés.
+  // 2026-10-22 — Preview « Style RESI / Push — Fiche technique » (v5 tile 7). /lfg and /player prod unchanged.
   app.get('/admin/previews/resi-push', requireAuth, adminOnly, async (req, res) => {
     try {
       const avail = require('./availability-routes');
@@ -165,7 +165,7 @@ function registerAdminPreviewsRoutes(app, { db, requireAuth, adminPageShell }) {
       ]);
       const byKey = new Map(enriched.map((p) => [verifiedPlayerKey(p.name, p.realm_slug), p]));
       const display = avail.sortAvailabilityPlayersByRioScore(withSlots.map((p) => byKey.get(verifiedPlayerKey(p.name, p.realm_slug)) || p));
-      // Cas limites : copies de vraies cartes avec un champ modifié (même rendu que les vraies).
+      // Borderline cases: copies of real cards with a modified field (same rendering as the real ones).
       const base = display.length ? display : [];
       const pick = (i) => base[i % Math.max(base.length, 1)];
       const edge = !base.length ? [] : [
@@ -217,11 +217,11 @@ function registerAdminPreviewsRoutes(app, { db, requireAuth, adminPageShell }) {
     serve(req, res, { resiFiche: true });
   });
 
-  // 2026-10-24 : preview polices auto-hébergées (Inter/Syne via /assets/fonts), voir server/fonts-preview.js
+  // 2026-10-24: preview self-hosted fonts (Inter/Syne via /assets/fonts), see server/fonts-preview.js
   require('./fonts-preview').registerFontsPreviewRoutes(app, { requireAuth, adminOnly });
-  // 2026-10-24 : preview admin « animations Piixpal » (assets /assets/anim/), voir server/anim-preview.js
+  // 2026-10-24: « animations Piixpal » admin preview (assets /assets/anim/), see server/anim-preview.js
   require('./anim-preview').registerAnimPreviewRoutes(app, { requireAuth, adminOnly });
-  // 2026-10-24 : preview admin « animation de scroll » Piixpal (pas en prod), voir server/scroll-anim-preview.js
+  // 2026-10-24: Piixpal « animation de scroll » admin preview (not in prod), see server/scroll-anim-preview.js
   require('./scroll-anim-preview').registerScrollAnimPreviewRoutes(app, { requireAuth, adminOnly });
 }
 

@@ -1,9 +1,9 @@
 'use strict';
 /**
- * 2026-10-27 perf-monitor : section /admin « Performance » (#overview-perf).
- * Lecture seule de lib/perf-monitor.dashboard() : tuiles KPI, tableau par onglet (24 h / 7 j),
- * 2 petits graphes SVG (p95 par heure sur 7 j, dernières 24 h en orange). Aucun JS.
- * Style guez.io scopé .admin-perf : fond #0e0e10, bordures #1a1a1e, orange #ff8000, Rubik, angles droits.
+ * 2026-10-27 perf-monitor: section /admin « Performance » (#overview-perf).
+ * Read-only lib/perf-monitor.dashboard(): KPI tiles, table by tab (24/7),
+ * 2 small SVG graphs (p95 per hour over 7 days, last 24 hours in orange). No JS.
+ * Guez.io style scoped .admin-perf: background #0e0e10, borders #1a1a1e, orange #ff8000, Rubik, right angles.
  */
 const perf = require('../lib/perf-monitor');
 
@@ -71,7 +71,7 @@ function kpi(label, value, hint, hot) {
   </div>`;
 }
 
-/** 168 barres (1/heure sur 7 j) ; les 24 dernières en orange. Échelle bornée au p95 des valeurs (un pic n'écrase pas le reste). */
+/** 168 bars (1/hour over 7 days); the last 24 in orange. Scale limited to p95 of values (one peak does not overwrite the rest). */
 function chart(title, points, now, absMs) {
   const W = 336;
   const H = 72;

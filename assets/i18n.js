@@ -590,7 +590,7 @@
       'board.mage-arcane.info': 'Mage Arcane ranking • {players}',
       'board.mage-arcane.search': 'Search Mage',
       'board.warrior-arms.title': 'Warrior Arms (DPS)',
-      // 2026-11-02 battlenet-ui : titres de classement manquants (EN+FR)
+      // 2026-11-02 battlenet-ui: ranking titles missing (EN+FR)
       'board.warrior-prot.title': 'Warrior Protection (Tank)',
       'board.priest-holy.title': 'Priest Holy (Heal)',
       'board.druid-resto.title': 'Druid Restoration (Heal)',
@@ -833,7 +833,7 @@
       'bnet.banner.linked': 'Battle.net account linked successfully.',
       'bnet.banner.verified': 'Character verified on the leaderboard.',
       'bnet.banner.unlinked': 'Battle.net account unlinked.',
-      // 2026-11-02 battlenet-ui : page Battle.net (multi-sélection, résultats, modale)
+      // 2026-11-02 battlenet-ui: Battle.net page (multi-selection, results, modal)
       'bnet.banner.removed': 'Character removed.',
       'bnet.banner.main': 'Main character updated.',
       'bnet.page.account': 'Battle.net account',
@@ -2014,7 +2014,7 @@
       'board.mage-arcane.info': 'Classement Mage Arcane • {players}',
       'board.mage-arcane.search': 'Chercher Mage',
       'board.warrior-arms.title': 'Guerrier Armes (DPS)',
-      // 2026-11-02 battlenet-ui : titres de classement manquants (EN+FR)
+      // 2026-11-02 battlenet-ui: ranking titles missing (EN+FR)
       'board.warrior-prot.title': 'Guerrier Protection (Tank)',
       'board.priest-holy.title': 'Prêtre Sacré (Soin)',
       'board.druid-resto.title': 'Druide Restauration (Soin)',
@@ -2257,7 +2257,7 @@
       'bnet.banner.linked': 'Compte Battle.net lié avec succès.',
       'bnet.banner.verified': 'Personnage vérifié sur le classement.',
       'bnet.banner.unlinked': 'Compte Battle.net délié.',
-      // 2026-11-02 battlenet-ui : page Battle.net (multi-sélection, résultats, modale)
+      // 2026-11-02 battlenet-ui: Battle.net page (multi-selection, results, modal)
       'bnet.banner.removed': 'Personnage retiré.',
       'bnet.banner.main': 'Personnage principal mis à jour.',
       'bnet.page.account': 'Compte Battle.net',

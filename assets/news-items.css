@@ -1,9 +1,9 @@
-/* news-items.css — 2026-10-28 (news-items-design). Blocs d'objets des articles /news/:id.
-   Thème : #0e0e10, bordures 1px #1a1a1e, accent #ff8000, angles droits, aucun dégradé / flou / pilule.
-   Classes posées à l'affichage par lib/wow-news-blocks.js : news-table--items, news-list--items,
-   news-heading--items, news-heading--dup, news-td--item, news-list__lead ; news-img--broken par assets/news-wowhead.js. */
+/* news-items.css — 2026-10-28 (news-items-design). Item blocks of /news/:id articles.
+   Theme: #0e0e10, 1px borders #1a1a1e, accent #ff8000, square corners, no gradient / blur / pill.
+   Classes set at display time by lib/wow-news-blocks.js: news-table--items, news-list--items,
+   news-heading--items, news-heading--dup, news-td--item, news-list__lead; news-img--broken by assets/news-wowhead.js. */
 
-/* ---------- corrections génériques ---------- */
+/* ---------- generic fixes ---------- */
 .news-article-body .news-heading--dup {
   position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important;
   clip: rect(0 0 0 0) !important; white-space: nowrap !important; margin: 0 !important; padding: 0 !important; border: 0 !important;
@@ -15,7 +15,7 @@
 .news-article-body .news-list--items > li:empty,
 .news-article-body .news-tab__body:empty { display: none; }
 
-/* ---------- onglets → panneaux accordéon ---------- */
+/* ---------- tabs → accordion panels ---------- */
 .news-article-body .news-tabs {
   gap: 0; margin: 1.25rem 0 1.75rem; flex: 1 1 100%; width: 100%; max-width: 100%; align-self: stretch; text-align: left;
 }
@@ -44,7 +44,7 @@
 .news-article-body .news-tab__body > :first-child:not(.news-table-wrap):not(.news-heading--dup) { margin-top: 0.75rem; }
 .news-article-body .news-tab__body > .news-table-wrap { margin: 0; border: 0; }
 
-/* ---------- puce d'objet dans un bloc d'objets ---------- */
+/* ---------- item bullet inside an item block ---------- */
 .news-article-body :is(.news-table--items, .news-list--items) .news-wh-item {
   gap: 0.6rem; margin: 0; padding: 0; align-items: center; flex-wrap: nowrap;
   font-weight: 600; white-space: normal !important; vertical-align: middle;
@@ -62,23 +62,23 @@
 .news-article-body :is(.news-table--items, .news-list--items) :is(.news-wh-item--q7, .news-wh-item--q8) .news-wh-item__icon { border-color: #00ccff !important; }
 .news-article-body .news-list--items > li > strong { font-weight: inherit; }
 
-/* titre rattaché à son bloc */
+/* title attached to its block */
 .news-article-body .news-heading--items { margin-bottom: 0.6rem !important; }
 .news-article-body .news-heading--items + .news-list--items { margin-top: 0 !important; }
 
-/* cadre commun des tables d'objets */
+/* common frame of item tables */
 .news-article-body .news-table-wrap:has(> .news-table--items) {
   border-radius: 0; background: #0e0e10; border-color: #1a1a1e; box-shadow: none;
 }
 .news-article-body .news-table--items th :is(strong, b, span) { font-weight: inherit; color: inherit; font-size: inherit; letter-spacing: inherit; }
 
-/* mobile : listes d'article ordinaires (non news-list--items) dont les puces nowrap dépassaient 390 px (383426, 383451) */
+/* mobile: ordinary article lists (not news-list--items) whose nowrap bullets exceeded 390 px (383426, 383451) */
 @media (max-width: 640px) {
   .news-article-body li { overflow-wrap: anywhere; }
   .news-article-body li .news-wh-item { max-width: 100%; }
   .news-article-body li .news-wh-item__name { white-space: normal !important; min-width: 0; }
 }
-/* ===== Variante C — « Inventaire » (liste dense 2 colonnes, filet de qualité à gauche, métadonnées en étiquettes carrées) ===== */
+/* ===== Variant C — « Inventaire » (dense 2-column list, quality rule on the left, metadata in square labels) ===== */
 .news-article-body .news-table--items { display: block; min-width: 0; font-size: 0.85rem; }
 .news-article-body .news-table--items thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .news-article-body .news-table--items tbody { display: grid; grid-template-columns: 1fr; }
@@ -117,11 +117,11 @@
 .news-article-body ul.news-list--items > li > .news-wh-item,
 .news-article-body ul.news-list--items > li > strong > .news-wh-item { display: flex !important; margin-bottom: 0.15rem; font-size: 0.85rem; }
 .news-article-body ul.news-list--items > li > strong { display: block; }
-/* liste mixte : lien de tête d'une ligne sans puce (classe news-list__lead) aligné sur le nom des puces, même taille */
+/* mixed list: head link of a line without bullet (class news-list__lead) aligned with the name of the bullets, same size */
 .news-article-body ul.news-list--items > li > a.news-list__lead {
   display: block; margin-bottom: 0.15rem; padding-left: calc(24px + 0.6rem); font-size: 0.85rem; font-weight: 600; line-height: 1.3;
 }
-/* libellé de colonne devant chaque valeur annexe (« Renom requis » Rang 3) ; au-dessus d'une puce d'objet hors 1re colonne */
+/* column label in front of each additional value (« Renom requis » Rank 3); above an object bullet outside 1st column */
 .news-article-body .news-table--items td[data-label]:not(.news-td--item):not(:first-child)::before {
   content: attr(data-label); margin-right: 0.35rem; color: #71717a; font-size: 13px; font-weight: 400;
 }
@@ -130,10 +130,10 @@
   content: attr(data-label); display: block; margin-bottom: 0.2rem; color: #71717a; font-size: 13px; font-weight: 400;
 }
 
-/* ===== 2026-11-03 news-cost-align : tables d'objets à 3 colonnes annexes ou plus, toutes en étiquettes
-   (ex. Objet | Type | Ancien coût | Nouveau coût, /news/383693). Une ligne par objet ; colonnes partagées
-   par toutes les lignes (subgrid) : Type, Ancien coût et Nouveau coût sont toujours au même endroit.
-   Exclues : tables avec une puce d'objet hors 1re colonne (383426), qui gardent la variante C. ===== */
+/* ===== 2026-11-03 news-cost-align: item tables with 3 or more extra columns, all as labels
+   (e.g. Objet | Type | Ancien coût | Nouveau coût, /news/383693). One row per item; columns shared
+   by all rows (subgrid): Type, Ancien coût and Nouveau coût are always in the same place.
+   Excluded: tables with an item bullet outside the 1st column (383426), which keep variant C. ===== */
 .news-article-body .news-table--items:has(td:nth-child(4)):not(:has(td.news-td--item:not(:first-child))) tbody {
   grid-template-columns: minmax(0, 1fr) repeat(5, auto); column-gap: 0;
 }

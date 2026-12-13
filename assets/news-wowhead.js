@@ -9,7 +9,7 @@
 (function () {
   var DATA_ENV_FALLBACKS = [1, 2, 10, 15, 0];
 
-  // #139 — formules numériques tooltip (parseur borné, pas d'eval)
+  // #139 — tooltip numerical formulas (bounded parser, no eval)
   function stripHtmlComments(s) {
     return String(s || '').replace(/<!--[\s\S]*?-->/g, '');
   }
@@ -272,7 +272,7 @@
       var isLocalized =
         /[?&]locale=\d+/.test(u) && !/[?&]locale=0(?:&|$)/.test(u);
 
-      // #139 — un seul point d'application (hover + cartes inline via le même xhr)
+      // #139 — a single point of application (hover + inline cards via the same xhr)
       function deliverTooltip(data) {
         if (!isEmptyTooltip(data) && data && typeof data.tooltip === 'string') {
           var rewritten = rewriteTooltipFormulas(data.tooltip, { asHtml: true });
@@ -413,8 +413,8 @@
   }
   bootTooltips();
 
-  // 2026-10-28 : image d'article cassée (404 CDN) → on masque sa figure/carte au lieu d'un cadre vide.
-  // Capture (les événements error ne remontent pas) ; les icônes de puces gardent leur place.
+  // 2026-10-28: broken article image (404 CDN) → we hide its figure/card instead of an empty frame.
+  // Capture (error events do not report); the bullet icons keep their place.
   function isArticleImg(img) {
     return !!(img && img.tagName === 'IMG' && img.closest && img.closest('.news-article-body')
       && !img.closest('.news-wh-item, .news-spell, .news-entity, .wowhead-tooltip'));
@@ -423,7 +423,7 @@
     var box = img.closest('figure, .news-decor-tip__shot, .news-figure') || img;
     box.classList.add('news-img--broken');
   }
-  // une nouvelle tentative (2 s) avant de masquer : une panne passagère du CDN ne cache plus la figure jusqu'au rechargement
+  // a new attempt (2 s) before hiding: a temporary failure of the CDN no longer hides the figure until reloading
   function onImgError(img) {
     if (!isArticleImg(img)) return;
     if (!img.dataset.newsRetry && img.getAttribute('src')) {
@@ -434,20 +434,20 @@
     }
     hideBroken(img);
   }
-  // 2026-11-03 news-currency-icons : icône de monnaie qui ne charge pas → le nom redevient visible
+  // 2026-11-03 news-currency-icons: currency icon not loading → name becomes visible again
   function onCurrencyIconError(img) {
     if (!img || img.tagName !== 'IMG' || !img.classList || !img.classList.contains('news-entity__icon--currency')) return;
     var a = img.closest('.news-entity--currency-icon');
     if (a) a.classList.add('is-icon-broken');
   }
   document.addEventListener('error', function (ev) { onImgError(ev.target); onCurrencyIconError(ev.target); }, true);
-  // script defer : les erreurs survenues avant son exécution
+  // defer script: errors occurring before its execution
   Array.prototype.forEach.call(document.querySelectorAll('.news-article-body img'), function (img) {
     if (img.complete && img.getAttribute('src') && img.naturalWidth === 0) { onImgError(img); onCurrencyIconError(img); }
   });
 
-  // 2026-10-28 : bannière dont le serveur ne connaît pas la taille → cadre plafonné à la largeur native
-  // de l'image au chargement (jamais agrandie, donc jamais floue) ; déjà plafonnée côté serveur → rien.
+  // 2026-10-28: banner whose size the server does not know → frame capped at native width
+  // from the image to loading (never enlarged, therefore never blurred); already capped on the server side → nothing.
   function fitCover(img) {
     var fig = img.closest('.news-article-cover');
     if (!fig || fig.classList.contains('news-article-cover--fit') || !(img.naturalWidth > 0)) return;

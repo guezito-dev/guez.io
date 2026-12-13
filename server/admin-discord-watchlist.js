@@ -216,7 +216,7 @@ const DISCORD_WATCHLIST_ADMIN_CSS = `
   .btq-modal__text { font-size: 0.82rem; color: #a1a1aa; margin: 0 0 1rem; line-height: 1.5; }
   .btq-modal__text strong { color: #f4f4f5; }
   .btq-modal__actions { display: flex; justify-content: flex-end; gap: 0.5rem; flex-wrap: wrap; }
-  /* 2026-10-31 bt-guez-queue-fix : sent_unknown, renvoi forcé, état cron, couleur d'embed en classe */
+  /* 2026-10-31 bt-guez-queue-fix: sent_unknown, forced return, cron state, class embed color */
   .btq-embed--emerald { border-left-color: #10b981; }
   .btq-run--unknown { border-left: 3px solid #fbbf24; }
   .btq-btn--danger { background: transparent; border-color: #ef4444; color: #fca5a5; }
@@ -227,9 +227,9 @@ const DISCORD_WATCHLIST_ADMIN_CSS = `
 `;
 
 /**
- * Formulaires « Envoyer » / « Ignorer » / « Renvoyer quand même » : modales maison (pas de window.confirm).
- * bt-guez-queue-fix : modale distincte pour le renvoi forcé, focus piégé dans la modale,
- * boutons réactivés au retour arrière (bfcache, pageshow persisted).
+ * « Envoyer » / « Ignorer » / « Renvoyer quand même » forms: home modals (no window.confirm).
+ * bt-guez-queue-fix: separate modal for forced return, focus trapped in the modal,
+ * buttons reactivated on backspace (bfcache, pageshow persisted).
  */
 const BT_GUEZ_QUEUE_SCRIPT = `(function () {
   var modals = {
@@ -258,7 +258,7 @@ const BT_GUEZ_QUEUE_SCRIPT = `(function () {
     m.hidden = false;
     var ok = part(m, 'ok');
     ok.disabled = false;
-    // renvoi forcé (peut-être déjà posté) : focus sur Annuler, Entrée réflexe ne reposte pas
+    // forced return (perhaps already posted): focus on Cancel, Reflex entry does not repost
     var first = m === modals.force ? part(m, 'cancel') : ok;
     (first || ok).focus();
   }
@@ -510,7 +510,7 @@ function formatDubai(iso) {
   }
 }
 
-/** Markdown Discord minimal -> HTML (texte échappé d'abord ; liens http(s) seulement). */
+/** Minimal Discord Markdown -> HTML (escaped text first; http(s) links only). */
 function discordMarkdownToHtml(text) {
   let html = escapeHtml(String(text || ''));
   html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
@@ -518,7 +518,7 @@ function discordMarkdownToHtml(text) {
   return html;
 }
 
-/** Morts affichables d'une entrée de file : données stockées uniquement (aucun appel WCL au rendu). */
+/** Displayable deads of a queue entry: stored data only (no WCL call to render). */
 function btGuezDeathsInfo(entry, includeDeaths) {
   const run = entry.item?.run || {};
   const count = storedDeathsFor(entry, run);
@@ -539,7 +539,7 @@ function btGuezEmbedPreview(entry, includeDeaths) {
       group.run.wcl_fight_deaths = deaths.count;
     }
     const embed = buildDiscordEmbed(group).embeds[0] || {};
-    // bt-guez-queue-fix : couleur en classe (pas de style inline) ; autre couleur = bordure par défaut
+    // bt-guez-queue-fix: color in class (no inline style); other color = default border
     const colorClass = embed.color === 0x10b981 ? ' btq-embed--emerald' : '';
     const thumb = /^https:\/\//.test(embed.thumbnail?.url || '') ? embed.thumbnail.url : '';
     let note = '';

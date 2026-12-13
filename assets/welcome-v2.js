@@ -1,7 +1,7 @@
-/* 2026-10-09 : welcome v2 (top 10 en direct) en plein écran. Appelé par assets/welcome-modal.js, qui garde
- * toutes les règles d'affichage (invités, tant que localStorage guez-welcome-seen est absent, marqué vu à la fermeture).
- * Le contenu vient de GET /api/welcome-v2 (HTML rendu serveur, sans script). Si ça échoue, show() renvoie false
- * et welcome-modal.js affiche l'ancien popup. */
+/* 2026-10-09: welcome v2 (live top 10) in full screen. Called by assets/welcome-modal.js, which keeps
+ * all display rules (guests, as long as localStorage guez-welcome-seen is absent, marked seen on close).
+ * The content comes from GET /api/welcome-v2 (server-rendered HTML, no script). If that fails, show() returns false
+ * and welcome-modal.js shows the old popup. */
 (function () {
   const cache = {};
 
@@ -12,7 +12,7 @@
     } catch (_) { return 'fr'; }
   }
 
-  // Cache de la promesse : prefetch() (en parallèle de /api/welcome-state) et show() partagent la même requête.
+  // Promise cache: prefetch() (alongside /api/welcome-state) and show() share the same request.
   function load(lang) {
     if (cache[lang]) return cache[lang];
     cache[lang] = (async () => {
@@ -48,7 +48,7 @@
         if (onDismiss) void onDismiss();
         return;
       }
-      // Comme l'ancien popup : aller s'inscrire compte comme « vu ».
+      // Like the old popup: going to sign up counts as « vu ».
       if (target.closest('[data-wv2-signup]') && onDismiss) void onDismiss();
     });
     document.addEventListener('keydown', (ev) => {
@@ -57,12 +57,12 @@
         if (onDismiss) void onDismiss();
       }
     });
-    // i18n.js émet guez:langchange à chaque apply() : ne recharger que si la langue change vraiment.
+    // i18n.js emits guez:langchange on each apply(): only reload if the language really changes.
     window.addEventListener('guez:langchange', async () => {
       if (!root || root.hidden) return;
       const lang = currentLang();
       if (root.getAttribute('data-wv2-lang') === lang) return;
-      try { root.innerHTML = await load(lang); root.setAttribute('data-wv2-lang', lang); } catch (_) { /* garde la langue affichée */ }
+      try { root.innerHTML = await load(lang); root.setAttribute('data-wv2-lang', lang); } catch (_) { /* keep the displayed language */ }
     });
     root.setAttribute('data-wv2-bound', '1');
   }
@@ -72,8 +72,8 @@
     if (dialog) { try { dialog.focus({ preventScroll: true }); } catch (_) { /* ignore */ } }
   }
 
-  /* 2026-10-09 (fast) : overlay pré-rendu par le serveur dans la page / (déjà visible avant ce script).
-   * On branche seulement fermeture / Échap / « Créer un compte » ; le script noncé de la page s'efface (data-wv2-bound). */
+  /* 2026-10-09 (fast): overlay pre-rendered by the server in the / page (already visible before this script).
+   * We only wire close / Escape / « Créer un compte »; the page nonce script removes itself (data-wv2-bound). */
   function adopt(opts) {
     const pre = document.getElementById('welcome-v2');
     if (!pre) return false;
@@ -84,7 +84,7 @@
     return true;
   }
 
-  /* Repli client (autres pages, ?welcome=v2) : télécharge le fragment en parallèle de /api/welcome-state. */
+  /* Client fallback (other pages, ?welcome=v2): downloads the fragment in parallel from /api/welcome-state. */
   function prefetch() {
     return load(currentLang()).catch(() => null);
   }

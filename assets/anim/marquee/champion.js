@@ -1,8 +1,8 @@
-/* guez.io marquee (lot marquee-rotation-20261028), chargé par /assets/anim/guez-scroll.js ?v identique. Créneau 00-06 (heure de Dubaï). */
-/* « Champion » : orc guerrier rendu 3D (4 poses webp originales 56x76, ~2,3 Ko chacune, affichées 28x38).
-   Marche au défilement, sans bulle ; à l'arrêt, 1 arrêt sur 2 et au plus toutes les 8 s : frappe d'épée (lever puis taille
-   + arc orange) + bulle « à l'arrêt » de l'onglet ; en bas de page : frappe + bulle « en bas de page » ; au réveil : bulle
-   « au réveil ». Dort à 25 s. Mouvement réduit : pas de frappe, bulles seules. */
+/* guez.io marquee (batch marquee-rotation-20261028), loaded by /assets/anim/guez-scroll.js ?v identical. Slot 00-06 (Dubai time). */
+/* « Champion »: 3D-rendered warrior orc (4 original webp poses 56x76, ~2.3 KB each, displayed at 28x38).
+   Walks while scrolling, no bubble; when stopped, 1 stop in 2 and at most every 8 s: sword strike (raise then slash
+   + orange arc) + the tab's « à l'arrêt » bubble; at the bottom of the page: strike + « en bas de page » bubble; on waking: « au réveil »
+   bubble. Sleeps at 25 s. Reduced motion: no strike, bubbles only. */
 (function () {
   var N = ['walk', 'raise', 'slash', 'sleep'];
   var api, busy = false, last = 0, n = 0, T = 0;
@@ -13,7 +13,7 @@
     clearTimeout(T);
     T = setTimeout(function () {
       api.state('is-raise', 0);
-      api.pulse('is-slash', 'gzO1Lunge', 600); // retirée à la fin de gzO1Lunge (repli 600 ms)
+      api.pulse('is-slash', 'gzO1Lunge', 600); // removed at the end of gzO1Lunge (600 ms fallback)
       busy = false;
     }, 230);
   }

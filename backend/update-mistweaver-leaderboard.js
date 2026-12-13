@@ -6,7 +6,7 @@ const { getRioAccessKey } = require('../lib/load-api-secrets');
 const API_KEY = getRioAccessKey();
 const { SEASON } = require("../config/seasons");
 
-// Liste officielle des serveurs FR (Retail EU)
+// Official list of FR servers (Retail EU)
 const FRENCH_REALMS = new Set([
   "hyjal","archimonde","ysondre","dalaran","elune","cho-gall","khaz-modan","rashgarroth",
   "sargeras","naxxramas","nerzhul","varimathras","suramar","sinstralis","marecage-de-zangar",
@@ -14,11 +14,11 @@ const FRENCH_REALMS = new Set([
   "drekthar","eitrigg","illidan","krasus","temple-noir","throkferoth","uldaman","voljin"
 ]);
 
-// Joueurs français connus sur serveurs anglais / non-FR (ex: Yursh-Sylvanas)
+// Known French players on English/non-FR servers (e.g. Yursh-Sylvanas)
 const MANUAL_FRENCH_PLAYERS = new Set([
   "yursh-sylvanas",
   "razhäg-draenor"
-  // Ajoute d'autres ici au format "nom-realmslug" en minuscules, ex: "autre-joueur-archimonde"
+  // Add others here in "nom-realmslug" format in lowercase, e.g. "autre-joueur-archimonde"
 ]);
 
 function normalizeRealm(realm) {
@@ -46,7 +46,7 @@ async function updateLeaderboard() {
 
   const uniqueHealers = new Map();
 
-  // Scanner un grand nombre de pages pour attraper les tops (4200+ score = très haut, ils apparaissent tôt)
+  // Scan a large number of pages to catch the top ones (4200+ score = very high, they appear early)
   // Increased thanks to registered higher-limit key
   const MAX_PAGES = 800;
 
@@ -54,13 +54,13 @@ async function updateLeaderboard() {
     const url = `https://raider.io/api/v1/mythic-plus/runs?region=eu&season=${SEASON}&page=${page}&access_key=${API_KEY}`;
     const data = await fetchJson(url);
     if (!data?.rankings) {
-      if (page > 5) break; // stop si plus de données
+      if (page > 5) break; // stop if no more data
       continue;
     }
 
     for (const ranked of data.rankings) {
       const run = ranked.run;
-      // Filtre Mistweaver : role healer + class Monk (la spec heal Monk = Mistweaver)
+      // Mistweaver filter: role healer + class Monk (the Monk heal spec = Mistweaver)
       const mistweaver = run.roster?.find(m =>
         m.role === "healer" &&
         m.character?.class?.name === "Monk"
@@ -74,11 +74,11 @@ async function updateLeaderboard() {
       const isFrench = FRENCH_REALMS.has(realmSlug) || MANUAL_FRENCH_PLAYERS.has(playerKey);
       if (!isFrench) continue;
 
-      // Clé unique robuste (char.id est stable)
+      // Robust unique key (char.id is stable)
       const uniqueKey = char.id ? `id-${char.id}` : `${char.name.toLowerCase()}-${normalizeRealm(char.realm.name)}`;
       if (uniqueHealers.has(uniqueKey)) continue;
 
-      // Enrichir avec le vrai score global + rangs via /characters/profile
+      // Enrich with the real overall score + ranks via /characters/profile
       const profileUrl = `https://raider.io/api/v1/characters/profile?region=eu&realm=${realmSlug}&name=${encodeURIComponent(char.name)}&fields=mythic_plus_scores_by_season:current,mythic_plus_ranks&access_key=${API_KEY}`;
       const profile = await fetchJson(profileUrl);
 
@@ -87,11 +87,11 @@ async function updateLeaderboard() {
 
       if (profile?.mythic_plus_scores_by_season?.[0]) {
         const s = profile.mythic_plus_scores_by_season[0];
-        // Pour un healer on prend le healer score si dispo, sinon all
+        // For a healer we take the healer score if available, otherwise all
         score = (s.scores && (s.scores.healer || s.scores.all)) || s.score || 0;
       }
 
-      // Rang EU healer (class_healer de préférence pour le classement spé)
+      // EU healer rank (class_healer preferably for special ranking)
       if (profile?.mythic_plus_ranks?.class_healer?.region) {
         euRank = profile.mythic_plus_ranks.class_healer.region;
       } else if (profile?.mythic_plus_ranks?.healer?.region) {
@@ -109,17 +109,17 @@ async function updateLeaderboard() {
       });
     }
 
-    // Petit délai pour éviter de surcharger l'API
+    // Small delay to avoid overloading the API
     await new Promise(r => setTimeout(r, 120));
   }
 
-  // === FORCE INCLUDE des joueurs FR sur serveurs non-FR (Yursh etc.) ===
-  // On les ajoute seulement s'ils ne sont pas déjà présents via les runs (via id ou nom-realm)
+  // === FORCE INCLUDES FR players on non-FR servers (Yursh etc.) ===
+  // We only add them if they are not already present via the runs (via id or realm-name)
   for (const manualKey of MANUAL_FRENCH_PLAYERS) {
     const [nameLower, realmSlug] = manualKey.split('-');
     if (!nameLower || !realmSlug) continue;
 
-    // Vérifie si déjà présent (par nom+royaume normalisé)
+    // Check if already present (by name+normalized realm)
     const alreadyPresent = Array.from(uniqueHealers.values()).some(p =>
       p.name.toLowerCase() === nameLower && normalizeRealm(p.realm) === realmSlug
     );
@@ -147,7 +147,7 @@ async function updateLeaderboard() {
     }
 
     const displayRealm = profile.realm || realmSlug;
-    // Utilise une clé "manual-" pour ne pas écraser un id existant
+    // Use a "manual-" key to not overwrite an existing id
     const manualUniqueKey = `manual-${manualKey}`;
     uniqueHealers.set(manualUniqueKey, {
       rank: 0,
@@ -165,7 +165,7 @@ async function updateLeaderboard() {
 
   console.log(`🔍 Total Monk Mistweaver FR (ou FR exception) uniques trouvés : ${uniqueHealers.size}`);
 
-  // Tri + dédoublonnage final par nom + royaume (sécurité)
+  // Sort + final deduplication by name + realm (security)
   const seenFinal = new Set();
   const sortedUnique = Array.from(uniqueHealers.values())
     .sort((a, b) => b.score - a.score)

@@ -111,11 +111,11 @@ const {
   hasInstantWatchlistRefresh,
   hasWatchlistGroups
 } = require('./watchlist-limits');
-// 2026-10-09 (no-ip) : plus de filtre IP pour le popup de première visite (localStorage guez-welcome-seen seulement).
-// lib/welcome-first-visit.js et data/welcome-seen.json ne sont plus utilisés (fichier conservé, aucune suppression).
+// 2026-10-09 (no-ip): no more IP filter for the first visit popup (localStorage guez-welcome-seen only).
+// lib/welcome-first-visit.js and data/welcome-seen.json are no longer used (file kept, no deletion).
 const { isGuezioPreviewUser } = require('../lib/profile-beta');
 const { clientSiteAccessPayload, userCanAccess, featureGate } = require('../lib/site-access');
-const { welcomeV2Head, welcomeV2PrerenderBlock, isWelcomeV2On } = require('./welcome-v2'); // 2026-10-09 : welcome v2 (OFF par défaut) ; pré-rendu « fast » sur /
+const { welcomeV2Head, welcomeV2PrerenderBlock, isWelcomeV2On } = require('./welcome-v2'); // 2026-10-09: welcome v2 (OFF by default); pre-rendered « fast » on /
 const {
   fetchRioScoreTiers,
   isValidRioTiers,
@@ -882,7 +882,7 @@ function renderTrackedMobile(tracked, csrfInput = '', { groupId = null } = {}) {
   }).join('');
 }
 
-// Static site (leaderboards, json…) · après les routes dynamiques critiques
+// Static site (leaderboards, json…) · after critical dynamic routes
 app.get('/login', (req, res) => {
   const registered = req.query.registered === '1';
   const reset = req.query.reset === '1';
@@ -1773,22 +1773,22 @@ app.get('/api/user-visits-summary', requireAuth, requireAdmin, (req, res) => {
 });
 
 registerProfileRoutes(app, { DATA_DIR, requireAuth, checkRateLimit, errorPage, pageShell });
-// 2026-10-31 tabs-cleanup : onglets admin Audit, Web3 et Welcome retirés (plus utilisés). Les anciennes URL
-// répondent 302 (no-store, rien en cache navigateur) vers / AVANT les routes d'origine (audit-routes, admin, /welcome),
-// dont le code est conservé tel quel (aucune suppression sans accord). La redirection ne compte pas comme une visite
-// (skipPageVisit). Les API /api/audit/*, /api/welcome-*, /welcome/v2-live et ?welcome ne changent pas.
+// 2026-10-31 tabs-cleanup: admin tabs Audit, Web3 and Welcome removed (no longer used). Old URLs
+// respond 302 (no-store, nothing in browser cache) to / BEFORE the original routes (audit-routes, admin, /welcome),
+// whose code is kept as is (no deletion without agreement). Redirect does not count as a visit
+// (skipPageVisit). The /api/audit/*, /api/welcome-*, /welcome/v2-live APIs and ?welcome do not change.
 app.get(['/audit', '/admin/web3', '/welcome'], (req, res) => {
   res.locals.skipPageVisit = true;
   res.set('Cache-Control', 'no-store').redirect(302, '/');
 });
 registerAdminRoutes(app, { DATA_DIR, requireAuth, checkRateLimit });
-// 2026-10-24 preview admin polices auto-hébergées (/admin/previews/fonts) : rendu du leaderboard réutilisé.
+// 2026-10-24 preview admin self-hosted fonts (/admin/previews/fonts): rendering of the reused leaderboard.
 app.locals.guezRenderLeaderboardPage = renderLeaderboardPage;
-// 2026-10-20 onglet admin « Chantiers » (/admin/previews + brouillon récap M+), see AGENTS.md
+// 2026-10-20 admin tab « Chantiers » (/admin/previews + draft summary M+), see AGENTS.md
 require('./admin-previews').registerAdminPreviewsRoutes(app, { db, requireAuth, adminPageShell: require('./admin').adminPageShell });
 registerAuditRoutes(app, { DATA_DIR, requireAuth });
 registerSiteEventsRoutes(app);
-// 2026-10-27 perf-monitor : mesures de chargement (beacon /api/perf + sonde 5 min) et push admin « Latence anormale ».
+// 2026-10-27 perf-monitor: loading measurements (beacon /api/perf + 5 min probe) and admin push « Latence anormale ».
 const perfMonitor = require('../lib/perf-monitor');
 {
   const pushLib = require('../lib/push-notifications');
@@ -1840,7 +1840,7 @@ registerLegalRoutes(app, { db, getSessionUser: sessionUserForClient });
 registerChangelogRoutes(app, { db, getSessionUser: sessionUserForClient });
 // 2026-10-19 noindex article previews (/news/preview/:id), see AGENTS.md
 require('./news-preview-routes').registerNewsPreviewRoutes(app, { db, getSessionUser: sessionUserForClient });
-// 2026-10-20 aperçu non public « Activité FR en Mythique+ » (/stats/activite-mplus), see AGENTS.md
+// 2026-10-20 non-public preview « Activité FR en Mythique+ » (/stats/activite-mplus), see AGENTS.md
 require('./mplus-activity-preview').registerMplusActivityPreviewRoutes(app, { db, getSessionUser: sessionUserForClient });
 registerNewsRoutes(app, { db, getSessionUser: sessionUserForClient });
 registerRioRoutes(app, { db, requireAuth });
@@ -1886,7 +1886,7 @@ function clientIp(req) {
 function renderWelcomeModalAssets(csrfToken, cspNonce = '', user = null, opts = {}) {
   const payload = { csrfToken };
   if (opts.forcePreview && userCanAccess(user, 'welcome_preview')) payload.forcePreview = true;
-  // 2026-10-09 : welcome v2 (server/welcome-v2.js) : interrupteur data/welcome-v2.on, aperçus ?welcome=v2 (admins) et /welcome/v2-live.
+  // 2026-10-09: welcome v2 (server/welcome-v2.js): switch data/welcome-v2.on, previews ?welcome=v2 (admins) and /welcome/v2-live.
   const welcomeV2Assets = welcomeV2Head(payload, { dataDir: DATA_DIR, canPreview: userCanAccess(user, 'welcome_preview'), live: Boolean(opts.v2Live) });
   return `${welcomeV2Assets}
   <link rel="stylesheet" href="/vendor/slot-text/style.css">
@@ -1898,7 +1898,7 @@ function renderWelcomeModalAssets(csrfToken, cspNonce = '', user = null, opts = 
   <script src="/assets/welcome-modal.js?v=20261009noip" defer></script>`;
 }
 
-// 2026-10-24 tri du classement : ?tri=gain24h rendu côté serveur (pas de flash). Le CSS lit #content-0[data-lb-sort].
+// 2026-10-24 ranking sort: ?tri=gain24h rendered server side (no flash). The CSS reads #content-0[data-lb-sort].
 function applyLeaderboardSortSsr(html, req) {
   if (!req || !req.query || req.query.tri !== 'gain24h') return html;
   return html
@@ -1909,7 +1909,7 @@ function applyLeaderboardSortSsr(html, req) {
     .replace('data-lb-sort-set="gain24h" aria-pressed="false"', 'data-lb-sort-set="gain24h" aria-pressed="true"');
 }
 
-// Le gabarit est immuable entre deux écritures : éviter sa lecture/décodage à chaque requête.
+// The template is immutable between two writes: avoid its reading/decoding on each request.
 let leaderboardTemplateCache = null;
 function readLeaderboardTemplate() {
   const file = path.join(ROOT, 'leaderboard/index.html');
@@ -1977,10 +1977,10 @@ async function renderLeaderboardPage(req, res, regionId = 'fr') {
   const bnetPromoStyles = showBnetPromo ? renderBnetFeaturePromoStyles() : '';
 
   const welcomeAssets = renderWelcomeModalAssets(csrfToken, cspNonce, user, { v2Live: Boolean(res.locals && res.locals.welcomeV2Live) });
-  // 2026-10-09 (welcome v2 fast + no-ip) : overlay pré-rendu dans le HTML pour s'afficher avant le leaderboard.
-  // Injecté pour TOUT invité (aucune session) sur / quand l'interrupteur est actif, sans ?welcome / ?modal (ceux-là
-  // gardent le chemin client). Plus de filtre IP : le script noncé en début de <body> retire l'overlay avant la
-  // première peinture si localStorage guez-welcome-seen est déjà posé (aucun flash).
+  // 2026-10-09 (welcome v2 fast + no-ip): pre-rendered overlay in HTML to display before the leaderboard.
+  // Injected for ANY guest (no session) on/when the switch is active, without ?welcome/?modal (those
+  // keep the client path). No more IP filter: the script stated at the start of <body> removes the overlay before
+  // first paint if localStorage guez-welcome-seen is already installed (no flash).
   let welcomeV2Prerender = '';
   if (!sessionUser && (req.path === '/' || req.path === '/index.html') && !(res.locals && res.locals.welcomeV2Live)
     && req.query.welcome === undefined && req.query.modal === undefined
@@ -2012,7 +2012,7 @@ async function renderLeaderboardPage(req, res, regionId = 'fr') {
       .replace(/<meta name="apple-mobile-web-app-title"[^>]*>/g, '');
   }
   html = html.replace('</head>', `${faviconHtml}\n</head>`);
-  // 2026-10-08 : toolbar + cut-offs header rendus côté serveur (fix flash de l'ancienne UI).
+  // 2026-10-08: toolbar + header cut-offs rendered server side (flash fix of the old UI).
   if (canRenderRoles(boardsPayload)) {
     let cutoffsInnerHtml = null;
     if (seasonPayload.isActive && !fromArchivePath && !fromPreviewPath) {
@@ -2267,7 +2267,7 @@ app.get('/api/rio-score-tiers', async (_req, res) => {
   }
 });
 
-// 2026-10-22 : état Warcraft Logs (sonde cachée, 1 appel WCL / 5 min max, lib/wcl-status.js).
+// 2026-10-22: Warcraft Logs status (hidden probe, 1 WCL call / 5 min max, lib/wcl-status.js).
 const { startWclStatusMonitor, getWclStatus } = require('../lib/wcl-status');
 startWclStatusMonitor();
 app.get('/api/wcl-status', (_req, res) => {
@@ -2299,11 +2299,11 @@ app.get('/api/welcome-state', (req, res) => {
   }
   // Logged-in accounts never get the first-visit welcome popup.
   if (sessionUser) return res.json({ show: false });
-  // 2026-10-09 (no-ip) : plus de filtre IP ; « déjà vu » = localStorage guez-welcome-seen côté navigateur seulement.
+  // 2026-10-09 (no-ip): no more IP filter; « déjà vu » = localStorage guez-welcome-seen on the browser side only.
   res.json({ show: true });
 });
 
-// 2026-10-09 (no-ip) : no-op conservé pour les anciens scripts en cache (n'enregistre plus rien, plus d'IP).
+// 2026-10-09 (no-ip): no-op kept for old cached scripts (no longer records anything, no more IP).
 app.post('/api/welcome-dismiss', (req, res) => {
   res.status(204).end();
 });
@@ -2313,11 +2313,11 @@ function redirectWithQuery(req, res, targetPath) {
   res.redirect(301, targetPath + qs);
 }
 
-// 2026-10-08 : aperçus de welcome (publics, noindex, hors menu) : /welcome/previews, /welcome/v1…v4 (server/welcome-previews.js)
+// 2026-10-08: welcome previews (public, noindex, off-menu): /welcome/previews, /welcome/v1…v4 (server/welcome-previews.js)
 require('./welcome-previews').registerWelcomePreviewRoutes(app, { db, getSessionUser: sessionUserForClient, twitchLiveClientPayload, ROOT });
-// 2026-10-09 : welcome v2 : GET /api/welcome-v2 (fragment) + /welcome/v2-live (aperçu public noindex). Interrupteur : data/welcome-v2.on
+// 2026-10-09: welcome v2: GET /api/welcome-v2 (fragment) + /welcome/v2-live (public preview noindex). Switch: data/welcome-v2.on
 require('./welcome-v2').registerWelcomeV2Routes(app, { ROOT, twitchLiveClientPayload, serveLeaderboard });
-// 2026-10-09 : /welcome (aperçu admin) affiche la v2 (leaderboard + overlay v2 ouvert, fermeture sans marquer vu) quand data/welcome-v2.on est présent ; sinon l ancien aperçu.
+// 2026-10-09: /welcome (admin preview) displays v2 (leaderboard + overlay v2 open, close without marking seen) when data/welcome-v2.on is present; Otherwise
 app.get(['/welcome', '/welcome/'], featureGate('welcome_preview'), (req, res, next) => {
   if (isWelcomeV2On(DATA_DIR)) {
     res.setHeader('X-Robots-Tag', 'noindex');
@@ -2326,7 +2326,7 @@ app.get(['/welcome', '/welcome/'], featureGate('welcome_preview'), (req, res, ne
   }
   return serveWelcome(req, res);
 });
-// Même visibilité publique que les fichiers JSON existants ; page limitée à 1000 joueurs.
+// Same public visibility as existing JSON files; page limited to 1000 players.
 app.get('/api/leaderboard-rankings', (req, res) => {
   const { getRankingsPageBody } = require('../lib/leaderboard-lookup');
   res.set('Cache-Control', 'public, max-age=30');
@@ -2397,7 +2397,7 @@ app.get(['/api/pwa-manifest', '/manifest.webmanifest', '/manifest.json'], (req, 
   res.json(buildPwaManifest(themeId));
 });
 
-// Static files en dernier (ne pas écraser /login, /watchlist, etc.)
+// Static files last (don't overwrite /login, /watchlist, etc.)
 // 2026-09-30: the static fallback serves the whole source tree (ROOT). Never let it
 // hand out secrets, source, docs, VCS or backups, even if a proxy rule changes.
 const INTERNAL_STATIC_RE = /^\/(?:backend|server|config|data|lib|scripts|node_modules)(?:\/|$)|\/\.(?!well-known(?:\/|$))|\.(?:md|markdown|orig|old|swp|tmp|env|ini|log|sql|sqlite3?|db|pem|key|sh)$|\.bak[^/]*$|~$|^\/package(?:-lock)?\.json$/i;
@@ -2409,13 +2409,13 @@ app.use((req, res, next) => {
 });
 app.use(express.static(ROOT));
 
-// 2026-10-24 : vraie page 404 (404.html, Bitbug Piixpal) pour les routes HTML inconnues proxifiées par nginx
-// (/lfg/xxx, /admin/xxx...). /api/* et les requêtes sans Accept text/html gardent le 404 Express par défaut.
+// 2026-10-24: real 404 page (404.html, Bitbug Piixpal) for unknown HTML routes proxied by nginx
+// (/lfg/xxx, /admin/xxx...). /api/* and requests without Accept text/html keep the 404 Express by default.
 const NOT_FOUND_PAGE = path.join(ROOT, '404.html');
 app.use((req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return next();
   if (req.path === '/api' || req.path.startsWith('/api/')) return next();
-  // Seulement les navigations (Accept contient explicitement text/html) : un fetch() en Accept */* garde le 404 Express par défaut.
+  // Only navigations (Accept explicitly contains text/html): a fetch() in Accept */* keeps the 404 Express by default.
   if (!/\btext\/html\b/i.test(String(req.headers.accept || ''))) return next();
   res.status(404);
   res.setHeader('Cache-Control', 'no-store');

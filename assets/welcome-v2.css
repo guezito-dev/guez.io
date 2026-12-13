@@ -1,4 +1,4 @@
-/* 2026-10-09 : welcome v2 (top 10 en direct) en plein écran sur le leaderboard. Nuit, coins carrés, sans dégradé ni halo. */
+/* 2026-10-09: welcome v2 (top 10 live) in full screen on the leaderboard. Night, square corners, without gradient or halo. */
 .wv2-root[hidden] { display: none !important; }
 .wv2-root {
   position: fixed; inset: 0; z-index: 340;

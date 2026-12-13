@@ -982,8 +982,8 @@ function registerProfileRoutes(app, { DATA_DIR, requireAuth, checkRateLimit, err
             req.file.path = finalPath;
           }
           // 2026-10-25 security-fixes: multer creates uploads with the process umask (0644/0664); avatars are served by Node only.
-          // 2b : un avatar déjà présent (créé par l'ancien uid) est réécrit en place par multer ; chmod impossible -> l'ACL suffit
-          try { fs.chmodSync(req.file.path, 0o660); } catch { /* fichier d'un autre uid */ }
+          // 2b: an avatar already present (created by the old uid) is rewritten in place by multer; chmod impossible -> ACL is enough
+          try { fs.chmodSync(req.file.path, 0o660); } catch { /* file from another uid */ }
 
           const user = db.getUserById(req.user.id);
           if (user?.profile_image && user.profile_image !== req.file.filename) {

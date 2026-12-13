@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>guez.io French Mythic+ tools for competitive players</title>
+  <meta name="description" content="French Mythic+ leaderboards on EU realms, private watchlist, player profiles, and top 0.1% EU gap tracking. Free account.">
+  <link rel="icon" href="/icons/themes/classic/icon.svg?v=20261005m65" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="guez.io">
+  <!-- LANDING_LANG_BEGIN -->
+  <script>window.__GUEZ_LANDING_LANG__ = null;</script>
+  <!-- LANDING_LANG_END -->
+  <link rel="stylesheet" href="/assets/landing-kit.css?v=20261024fonts">
+  <link rel="stylesheet" href="/vendor/slot-text/style.css">
+  <style>
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .hero-lead {
+      margin: 0 auto 14px;
+      max-width: 660px;
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: #d4d4d8;
+    }
+    .hero-lead strong { color: #f4f4f5; font-weight: 600; }
+    .hero-sub {
+      margin: 0 auto 18px;
+      max-width: 620px;
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: #a1a1aa;
+    }
+    .hero-sub strong { color: #e4e4e7; font-weight: 600; }
+    .hero-preview-note {
+      margin: 0 auto 10px;
+      max-width: 540px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #52525b;
+      letter-spacing: 0.02em;
+    }
+    .landing-features {
+      padding: 64px 24px 40px;
+      font-family: var(--font-body);
+    }
+    .features-section-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    .features-heading {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .features-heading h2 {
+      margin: 0 0 12px;
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 4vw, 2.35rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #fafafa;
+    }
+    .features-heading p {
+      margin: 0 auto;
+      max-width: 520px;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #a1a1aa;
+    }
+    .features-grid {
+      display: grid;
+      gap: 16px;
+    }
+    @media (min-width: 640px) {
+      .features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .features-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    }
+    .feature-card {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(24, 24, 27, 0.45);
+      padding: 24px;
+      transition:
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+    }
+    .feature-card.reveal-stagger {
+      transform: translateY(28px) scale(0.97);
+    }
+    .feature-card.reveal-stagger.is-visible {
+      transform: translateY(0) scale(1);
+    }
+    .feature-card.reveal-stagger.is-visible:hover {
+      border-color: rgb(var(--guez-accent-rgb) / 0.35);
+      transform: translateY(-2px) scale(1);
+      box-shadow: 0 16px 40px -24px rgba(0, 0, 0, 0.65);
+    }
+    .feature-card h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 600;
+      color: #fafafa;
+      letter-spacing: -0.01em;
+    }
+    .feature-card p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.65;
+      color: #a1a1aa;
+    }
+    .feature-card code {
+      font-size: 0.92em;
+      color: rgba(52, 211, 153, 0.85);
+    }
+    .features-roadmap {
+      margin: 36px 0 0;
+      padding-top: 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: center;
+    }
+    .roadmap-line {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #71717a;
+    }
+    .roadmap-prefix {
+      color: #52525b;
+      font-weight: 500;
+    }
+    .roadmap-slot-text {
+      display: inline-flex;
+      align-items: center;
+      min-height: 1.35em;
+      font-weight: 500;
+      color: #a1a1aa;
+      letter-spacing: 0.01em;
+    }
+    .roadmap-slot-text .slot-text { font-weight: 500; }
+    .hero-centered {
+      padding-bottom: 12px;
+    }
+    .mock-stage {
+      position: relative;
+      max-width: 1000px;
+      margin: -8px auto 0;
+      padding: 0 24px 56px;
+    }
+    .v1c-mock .mockup-frame {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 0;
+      transform: rotateX(2deg);
+      background: #0e0e12;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        0 40px 80px -24px rgba(0, 0, 0, 0.85);
+    }
+    .v1c-mock .mock-chrome {
+      background: linear-gradient(180deg, #1c1c22, #121218);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .v1c-mock .mock-url {
+      background: #0a0a0e;
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #a1a1aa;
+    }
+    .v1c-mock .mock-screen {
+      aspect-ratio: 16/9;
+      min-height: 400px;
+      background: #0c0c12;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+    }
+    .v1c-mock.mock-layout-mobile .mock-screen {
+      aspect-ratio: 9 / 15;
+      min-height: 360px;
+    }
+    .v1c-mock .mockup-wrap:hover .mockup-frame { transform: rotateX(0deg) scale(1.01); }
+    .landing-footer {
+      margin-top: 24px;
+      padding: 40px 24px 56px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: var(--font-body);
+    }
+    .landing-footer-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      text-align: center;
+    }
+    .landing-footer-logo {
+      display: inline-block;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: #fafafa;
+      text-decoration: none;
+      transition: opacity 0.15s ease;
+    }
+    .landing-footer-logo:hover { opacity: 0.88; }
+    .landing-footer-tagline {
+      margin: 8px 0 0;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #71717a;
+      max-width: 420px;
+    }
+    .landing-footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 20px;
+      font-size: 13px;
+    }
+    .landing-footer-nav a {
+      color: #a1a1aa;
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .landing-footer-nav a:hover { color: var(--guez-accent); }
+    .landing-footer-nav a.footer-cta { color: #6ee7b7; }
+    .landing-footer-nav a.footer-cta:hover { color: var(--guez-accent); }
+    .landing-footer-meta {
+      margin: 0;
+      font-size: 11px;
+      color: #52525b;
+      letter-spacing: 0.02em;
+    }
+
+  </style>
+  <link rel="stylesheet" href="/assets/tailwind.css?v=20261007accent">
+</head>
+<body>
+  <div class="bg-video-layer" aria-hidden="true">
+    <video muted loop autoplay playsinline data-bg src="https://videos.pexels.com/video-files/5473976/5473976-uhd_2560_1440_25fps.mp4"></video>
+  </div>
+  <canvas id="particle-canvas"></canvas>
+
+  <div class="content-layer">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
+      <div class="site-header flex flex-col md:flex-row items-start justify-between gap-4 md:gap-0 mb-2">
+        <div class="site-header-logo h-[3.75rem] flex items-start shrink-0">
+          <a href="/" class="site-logo-link hover:opacity-90 leading-none">
+            <span class="site-logo site-wordmark"><span class="site-wordmark-name">guez</span><span class="site-wordmark-tld">.io</span></span>
+          </a>
+        </div>
+        <div class="site-header-auth shrink-0 ml-auto">
+          <!-- LANDING_AUTH_BEGIN -->
+          <div id="auth-area" class="text-right auth-pending">
+            <div class="text-sm flex flex-wrap items-center gap-1 justify-end">
+              <a href="/leaderboard" class="auth-link">Leaderboard</a>
+              <span class="mx-1 text-zinc-600">|</span>
+              <a href="/login" class="auth-link">Log in</a>
+              <span class="mx-1 text-zinc-600">|</span>
+              <a href="/register" class="auth-link auth-link--signup">Sign up</a>
+            </div>
+          </div>
+          <!-- LANDING_AUTH_END -->
+        </div>
+      </div>
+    </div>
+
+    <section class="hero-centered reveal" style="padding-top:28px">
+      <h1 class="display" style="font-size:clamp(2.8rem,6vw,4.8rem);line-height:1.02;margin:16px 0 20px">
+        FR scene, <span style="color:#71717a">live.</span>
+      </h1>
+      <p class="hero-lead">
+        <strong>guez.io</strong> tracks the French Mythic+ scene: hourly <strong>top 100</strong> leaderboards across <strong>13 specs</strong> on EU French realms, with regional &amp; EU rank, a <strong>live Twitch panel</strong> (marquee or list) for board players on stream, EU cutoff scores, a Progress tab since 8am, <strong>player lookup</strong> (full rank even outside the top 100), and <strong>/player</strong> profiles with <strong style="color:#fcd34d">top 0.1% EU</strong> gap tracking.
+      </p>
+      <p class="hero-sub">
+        Create a free account for a private <strong>watchlist</strong> and star <strong>favorites</strong> on any board.
+      </p>
+      <p class="hero-preview-note">Preview below cycles through the real UI: leaderboard → Progress → watchlist → player page.</p>
+    </section>
+
+    <div class="mock-stage hero-centered-mock v1c-mock reveal" data-product-mockup style="transition-delay:.1s"></div>
+
+    <section id="features" class="landing-features">
+      <div class="features-section-inner">
+        <div class="features-heading reveal">
+          <h2>Everything in one place</h2>
+          <p>Public leaderboards for the community. Private tools when you sign up.</p>
+        </div>
+        <div class="features-grid" data-reveal-stagger="130">
+          <article class="feature-card reveal reveal-stagger">
+            <h3>FR leaderboards</h3>
+            <p>Up to top 100 players across 13 specs on French servers. Five boards are full; others list every regional player we discover via Raider.io run rosters. Regional &amp; EU rank, Rio score colors, live Twitch marquee/list, daily score gains, rank-up badges and mobile card layout.</p>
+          </article>
+          <article class="feature-card reveal reveal-stagger">
+            <h3>Player lookup</h3>
+            <p>Search any tracked FR player, even outside the top 100, and see their full guez.io rank, gap to #100, and distance to the top 1% and 0.1% EU cutoffs.</p>
+          </article>
+          <article class="feature-card reveal reveal-stagger">
+            <h3>Progress tab</h3>
+            <p>Top Rank Gains and Top Point Gains since the 8am reset. Spot who's climbing fast with the same rising cards as the live board.</p>
+          </article>
+          <article class="feature-card reveal reveal-stagger">
+            <h3>Favorites</h3>
+            <p>Star up to 20 players per account. Filter the board to favorites only. Per-board favorite buttons on player pages.</p>
+          </article>
+          <article class="feature-card reveal reveal-stagger">
+            <h3>Since your last visit</h3>
+            <p>Summary of favorite score and rank changes since your previous session. Dismissible until the next rank up.</p>
+          </article>
+          <article class="feature-card reveal reveal-stagger">
+            <h3>Private watchlist</h3>
+            <p>Track any EU character's timed keys (last 20 days). Filter by character. Refreshed every 15 minutes.</p>
+          </article>
+          <article class="feature-card reveal reveal-stagger">
+            <h3>Player profiles</h3>
+            <p>Dedicated <code>/player</code> pages with M+ score, guez.io board ranks, recent keys and top 0.1% EU gap tracking.</p>
+          </article>
+        </div>
+        <div class="features-roadmap reveal" id="landing-roadmap-banner">
+          <p class="roadmap-line">
+            <span class="roadmap-prefix">Soon ·</span>
+            <span id="landing-roadmap-label" class="roadmap-slot-text" aria-hidden="true"></span>
+            <span class="sr-only">New features are coming soon</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer id="site-footer" class="landing-footer">
+      <div class="landing-footer-inner">
+        <div>
+          <a href="/" class="landing-footer-logo">guez.io</a>
+          <p class="landing-footer-tagline">French Mythic+ leaderboards, watchlist and player tools built for the FR competitive scene.</p>
+        </div>
+        <nav class="landing-footer-nav" aria-label="Site">
+          <a href="/">Leaderboard</a>
+          <a href="/watchlist">Watchlist</a>
+          <a href="/register" class="footer-cta auth-signup-cta"><span class="auth-signup-label" aria-hidden="true"></span><span class="sr-only">Sign up</span></a>
+          <a href="/login">Log in</a>
+          <a href="/contact">Contact</a>
+        </nav>
+        <p class="landing-footer-meta">Boards refresh hourly · Watchlist every 15 min · Data via Raider.io</p>
+      </div>
+    </footer>
+  </div>
+  <script src="/assets/footer-scroll.js?v=20261031scroll" defer></script>
+  <script src="/assets/landing-kit.js?v=20261003welcome"></script>
+  <script type="module" src="/assets/auth-signup-motion.js"></script>
+  <script type="module">
+    import { slotText } from '/vendor/slot-text/index.js';
+
+    const ROADMAP_MESSAGES = [
+      'new features are coming',
+      'more tools in the works',
+      'site-wide FR/EN language switch',
+      'Season 1 Midnight data archive',
+      'Season 2 prep — August 2026',
+    ];
+
+    const roadmapBanner = document.getElementById('landing-roadmap-banner');
+    const roadmapSpan = document.getElementById('landing-roadmap-label');
+    let roadmapLabel = null;
+    let roadmapTimer = null;
+    let roadmapStep = 0;
+
+    function stopRoadmapCycle() {
+      if (roadmapTimer) clearInterval(roadmapTimer);
+      roadmapTimer = null;
+    }
+
+    function startRoadmapCycle() {
+      if (!roadmapLabel) return;
+      stopRoadmapCycle();
+      roadmapTimer = setInterval(() => {
+        roadmapStep += 1;
+        const next = ROADMAP_MESSAGES[roadmapStep % ROADMAP_MESSAGES.length];
+        roadmapLabel.set(next, {
+          direction: roadmapStep % 2 === 0 ? 'down' : 'up',
+        });
+      }, 6000);
+    }
+
+    if (roadmapBanner && roadmapSpan) {
+      roadmapLabel = slotText(roadmapSpan, ROADMAP_MESSAGES[0]);
+      const roadmapIo = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          startRoadmapCycle();
+          roadmapIo.unobserve(roadmapBanner);
+        });
+      }, { threshold: 0.35, rootMargin: '0px 0px -10% 0px' });
+      roadmapIo.observe(roadmapBanner);
+    }
+  </script>
+</body>
+</html>

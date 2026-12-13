@@ -1,0 +1,5 @@
+{
+  "subject": "https://guez.io",
+  "publicKey": "your_vapid_public_key_base64url",
+  "privateKey": "your_vapid_private_key_base64url"
+}

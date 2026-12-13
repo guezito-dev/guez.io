@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monk Mistweaver FR • Raider.io</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='50%25' y='50%25' font-family='system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,Roboto,Arial,sans-serif' font-size='20' font-weight='700' text-anchor='middle' dominant-baseline='middle' fill='%23fff'%3EG%3C/text%3E%3C/svg%3E">
+  <style>
+    body { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .wow-gradient { background: linear-gradient(90deg, #00d1b2, #00ff9d); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  </style>
+  <link rel="stylesheet" href="/assets/tailwind.css?v=20261007accent">
+</head>
+<body class="bg-slate-950 text-slate-200">
+  <div class="max-w-5xl mx-auto px-6 py-12">
+    <div class="flex items-center gap-4 mb-2">
+      <img src="https://wow.zamimg.com/images/wow/icons/large/class_monk.jpg" class="w-10 h-10 rounded" alt="Monk">
+      <div>
+        <h1 class="text-5xl font-bold tracking-tighter">Monk Mistweaver <span class="wow-gradient">FR</span></h1>
+        <p class="text-emerald-400 text-sm mt-1">Top French Mistweaver players (including FR players on English realms)</p>
+      </div>
+    </div>
+
+    <p class="text-slate-400 text-sm mb-8">Data updated hourly via Raider.io API • Midnight Season 1</p>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+      <table class="w-full">
+        <thead>
+          <tr class="border-b border-slate-800 bg-slate-950/60">
+            <th class="text-left pl-8 py-4 font-medium text-slate-400 w-16">#</th>
+            <th class="text-left py-4 font-medium text-slate-400">Player</th>
+            <th class="text-left py-4 font-medium text-slate-400">Realm</th>
+            <th class="text-center py-4 font-medium text-slate-400">Score</th>
+            <th class="text-center py-4 font-medium text-slate-400">Rang EU</th>
+            <th class="text-center py-4 pr-8 font-medium text-slate-400">Profile</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboard" class="text-lg divide-y divide-slate-800"></tbody>
+      </table>
+    </div>
+
+    <div class="mt-4 text-xs text-slate-500 text-center">
+      Players marked <span class="px-1.5 py-0.5 bg-emerald-950 text-emerald-400 rounded text-[10px]">FR (EN realm)</span> play on an English realm but are French.
+    </div>
+  </div>
+
+  <script>
+    async function loadLeaderboard() {
+      const tbody = document.getElementById('leaderboard');
+      tbody.innerHTML = `<tr><td colspan="6" class="py-12 text-center text-slate-400">Loading Mistweaver FR leaderboard…</td></tr>`;
+
+      try {
+        const res = await fetch('mistweaver-leaderboard.json?t=' + Date.now());
+        const data = await res.json();
+
+        if (!data || data.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="py-12 text-center text-slate-400">No FR Mistweaver players yet.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = data.map(p => `
+          <tr class="hover:bg-slate-800/60 transition-colors">
+            <td class="pl-8 py-4 font-semibold text-emerald-400">${p.rank}</td>
+            <td class="py-4 font-medium">
+              ${p.name}
+              ${p.note ? `<span class="ml-2 text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 align-middle">${p.note}</span>` : ''}
+            </td>
+            <td class="py-4 text-slate-400">${p.realm}</td>
+            <td class="py-4 text-center font-semibold text-emerald-300 tabular-nums">${p.score}</td>
+            <td class="py-4 text-center text-slate-400">#${p.euRank || '?'}</td>
+            <td class="py-4 pr-8 text-center">
+              <a href="${p.profile_url}" target="_blank" rel="noopener"
+                 class="inline-block px-4 py-1.5 text-xs rounded-lg border border-slate-700 hover:border-accent hover:text-accent transition">
+                Raider.io →
+              </a>
+            </td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-12 text-center text-red-400">Failed to load. Check mistweaver-leaderboard.json</td></tr>`;
+        console.error(e);
+      }
+    }
+
+    window.onload = loadLeaderboard;
+  </script>
+</body>
+</html>

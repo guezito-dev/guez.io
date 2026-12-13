@@ -1,0 +1,62 @@
+/* 2026-10-24 : preview admin /admin/previews/scroll-anim (animation de scroll Piixpal). Pas en prod.
+   Maquette de la mise en page guez.io : rail 200 px (z45), ticker Twitch 36 px (z48), bouton scroll (z210). */
+:root { --piix-z: 39; --sp-rail-w: 200px; --sp-ticker-h: 36px; }
+*, *::before, *::after { box-sizing: border-box; border-radius: 0; }
+html, body { margin: 0; background: #0a0a0a; color: #e4e4e7; }
+body.sp { font-family: 'Rubik Site', 'Rubik', 'Inter', system-ui, sans-serif; font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+piix-pal { display: none; }
+
+/* maquette : sidebar, ticker, bouton de scroll */
+.sp-side { position: fixed; top: 0; bottom: 0; left: 0; width: var(--sp-rail-w); background: #0e0e10; border-right: 1px solid #1a1a1e; z-index: 45; padding: 20px 16px calc(var(--sp-ticker-h) + 16px); }
+.sp-side__logo { font-size: 26px; font-weight: 700; letter-spacing: -.05em; color: #fff; margin: 0 0 20px; }
+.sp-side__logo span { color: #ff8000; }
+.sp-side__i { display: block; height: 30px; margin: 0 0 6px; background: #141417; }
+.sp-side__i.is-on { border-left: 2px solid #ff8000; }
+.sp-ticker { position: fixed; left: 0; right: 0; bottom: 0; height: var(--sp-ticker-h); background: #0e0e10; border-top: 1px solid #1a1a1e; z-index: 48; display: flex; align-items: center; gap: 24px; padding: 0 16px; color: #71717a; font-size: 12px; white-space: nowrap; overflow: hidden; }
+.sp-ticker b { color: #a855f7; font-weight: 500; }
+.sp-jump { position: fixed; right: 1.25rem; bottom: calc(var(--sp-ticker-h) + 1.25rem); width: 3.25rem; height: 3.25rem; z-index: 210; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.14); background: rgba(8,8,8,.62); color: #fafafa; font-size: 20px; }
+
+.sp-main { margin-left: var(--sp-rail-w); padding: 28px 24px calc(var(--sp-ticker-h) + 96px); max-width: calc(80rem + var(--sp-rail-w)); }
+.sp-tag { display: inline-block; margin: 0 0 8px; padding: 2px 8px; border: 1px solid #ff8000; color: #ff8000; font-size: 12px; }
+.sp-h1 { margin: 0 0 6px; font-size: 26px; font-weight: 700; color: #fff; letter-spacing: -.02em; }
+.sp-intro { margin: 0 0 16px; color: #a1a1aa; max-width: 52rem; }
+.sp-intro code { color: #e4e4e7; }
+.sp-opts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.sp-opt { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #27272a; background: #0e0e10; color: #d4d4d8; text-decoration: none; }
+.sp-opt:hover, .sp-opt:focus-visible { border-color: #ff8000; color: #fff; outline: none; }
+.sp-opt.is-on { border-color: #ff8000; background: #ff8000; color: #0a0a0a; font-weight: 600; }
+.sp-opt__k { font-weight: 700; }
+.sp-desc { margin: 0 0 24px; padding: 14px 16px; background: #0e0e10; border: 1px solid #1a1a1e; border-left: 2px solid #ff8000; max-width: 52rem; }
+.sp-desc p { margin: 0 0 6px; }
+.sp-desc p:last-child { margin: 0; color: #a1a1aa; }
+.sp-reco { color: #ff8000; font-weight: 600; }
+.sp-back { color: #a1a1aa; }
+
+/* faux classement pour avoir une longue page */
+.sp-table { width: 100%; border-collapse: collapse; background: #0e0e10; border: 1px solid #1a1a1e; }
+.sp-table th, .sp-table td { padding: 9px 12px; border-bottom: 1px solid #17171a; text-align: left; white-space: nowrap; }
+.sp-table th { color: #71717a; font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.sp-table td:first-child { color: #71717a; width: 56px; }
+.sp-table .sp-score { color: #ff8000; font-weight: 600; text-align: right; }
+.sp-table .sp-cls { color: #a1a1aa; }
+.sp-end { margin: 32px 0 0; color: #71717a; text-align: center; }
+
+/* LE RAIL D'ANIMATION : juste au-dessus du ticker, à droite de la sidebar, s'arrête avant le bouton de scroll */
+.gz-srail { position: fixed; left: var(--sp-rail-w); right: 84px; bottom: calc(var(--sp-ticker-h) + env(safe-area-inset-bottom, 0px)); height: 30px; pointer-events: none; z-index: 38; }
+.gz-srail > div { border-radius: 0 !important; }
+/* option 4 : barre maison + mage */
+.gz-srail__fill { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #ff8000; transform-origin: 0 50%; transform: scaleX(0); }
+.gz-srail__walker { position: absolute; left: 0; bottom: 2px; width: 28px; height: 28px; will-change: transform; }
+.gz-srail__mage { display: block; width: 28px; height: 28px; }
+.gz-srail.is-back .gz-srail__mage { transform: scaleX(-1); }
+.gz-srail.is-top .gz-srail__walker { opacity: .55; }
+
+@media (max-width: 767px) {
+  :root { --sp-rail-w: 0px; }
+  .sp-side { display: none; }
+  .sp-main { padding: 20px 12px calc(var(--sp-ticker-h) + 96px); }
+  .sp-table .sp-hide-m { display: none; }
+  /* mobile : rail pleine largeur au-dessus du ticker, s'arrête avant le bouton de scroll */
+  .gz-srail { left: 0; right: 76px; }
+}
+@media (prefers-reduced-motion: reduce) { .gz-srail__walker { will-change: auto; } }

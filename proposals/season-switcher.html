@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Propositions sélecteur de saison · test.guez.io</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    :root { color-scheme: dark; }
+    body { background: #0a0a0a; color: #e4e4e7; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    .page { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+    .page-head { margin-bottom: 1.75rem; padding-bottom: 1rem; border-bottom: 1px solid #27272a; }
+    .page-head h1 { font-size: 1.35rem; font-weight: 700; color: #fafafa; margin: 0 0 0.35rem; }
+    .page-head p { margin: 0; font-size: 0.875rem; color: #a1a1aa; line-height: 1.45; }
+    .page-head a { color: #34d399; text-decoration: none; }
+    .page-head a:hover { text-decoration: underline; }
+    .grid-demos {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    @media (min-width: 768px) {
+      .grid-demos { grid-template-columns: 1fr 1fr; }
+    }
+    @media (min-width: 1100px) {
+      .grid-demos { grid-template-columns: 1fr 1fr 1fr; }
+    }
+    .demo-card {
+      border: 1px solid #27272a;
+      background: #111113;
+      padding: 1rem 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      min-height: 9.5rem;
+    }
+    .demo-card__meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .demo-card__id {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #71717a;
+    }
+    .demo-card__name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #d4d4d8;
+    }
+    .demo-card__stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 4.5rem;
+      padding: 0.75rem;
+      background: #0a0a0a;
+      border: 1px dashed #27272a;
+    }
+    .demo-card__note {
+      font-size: 0.7rem;
+      color: #71717a;
+      line-height: 1.35;
+      margin: 0;
+    }
+    .pick-btn {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.35rem 0.55rem;
+      border: 1px solid #3f3f46;
+      background: #18181b;
+      color: #a1a1aa;
+      cursor: pointer;
+    }
+    .pick-btn:hover { border-color: #10b981; color: #6ee7b7; }
+    .pick-btn.is-picked {
+      border-color: #059669;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    /* Shared expansion label (grey icon like profile) */
+    .exp {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.4rem;
+    }
+    .exp__icon {
+      width: 1.05rem;
+      height: 1.05rem;
+      object-fit: contain;
+      display: block;
+      flex-shrink: 0;
+      opacity: 0.55;
+    }
+    .exp__name {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #71717a;
+    }
+    .ss-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .ss-wrap--left { align-items: flex-start; }
+    .ss-wrap--stretch { align-items: stretch; width: 100%; max-width: 14rem; }
+
+    /* Buttons base */
+    .ss a, .ss button, .ss span.ss-btn {
+      font: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      box-sizing: border-box;
+      user-select: none;
+    }
+    .ss .is-off { cursor: default; pointer-events: none; opacity: 0.55; }
+    .ss .soon {
+      font-size: 0.52rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #71717a;
+      margin-left: 0.25rem;
+    }
+
+    /* ===== 20 variants (no circles) ===== */
+
+    /* 01 Baseline split rect (current site direction) */
+    .v01 .track { display: inline-flex; border: 1px solid #3f3f46; background: #18181b; }
+    .v01 .btn { min-width: 2.75rem; padding: 0.4rem 0.85rem; border-right: 1px solid #3f3f46; color: #a1a1aa; background: #18181b; font-size: 0.75rem; font-weight: 600; }
+    .v01 .btn:last-child { border-right: 0; }
+    .v01 .btn.is-on { color: #10b981; background: rgba(16,185,129,0.1); }
+    .v01 .btn:hover:not(.is-on):not(.is-off) { color: #e4e4e7; background: #27272a; }
+
+    /* 02 Underline tabs */
+    .v02 .track { display: inline-flex; gap: 0.15rem; border-bottom: 1px solid #27272a; }
+    .v02 .btn { padding: 0.35rem 0.75rem; color: #71717a; font-size: 0.78rem; font-weight: 600; border-bottom: 2px solid transparent; margin-bottom: -1px; background: transparent; }
+    .v02 .btn.is-on { color: #10b981; border-bottom-color: #10b981; }
+    .v02 .btn:hover:not(.is-on):not(.is-off) { color: #d4d4d8; }
+
+    /* 03 Separate boxes */
+    .v03 .track { display: inline-flex; gap: 0.4rem; }
+    .v03 .btn { min-width: 3rem; padding: 0.4rem 0.7rem; border: 1px solid #3f3f46; color: #a1a1aa; background: #0a0a0a; font-size: 0.75rem; font-weight: 600; }
+    .v03 .btn.is-on { border-color: #10b981; color: #10b981; background: rgba(16,185,129,0.08); }
+    .v03 .btn:hover:not(.is-on):not(.is-off) { border-color: #52525b; color: #e4e4e7; }
+
+    /* 04 Solid emerald fill active */
+    .v04 .track { display: inline-flex; border: 1px solid #3f3f46; }
+    .v04 .btn { min-width: 2.9rem; padding: 0.42rem 0.9rem; color: #a1a1aa; background: #18181b; font-size: 0.75rem; font-weight: 700; border-right: 1px solid #3f3f46; }
+    .v04 .btn:last-child { border-right: 0; }
+    .v04 .btn.is-on { color: #022c22; background: #10b981; }
+    .v04 .btn:hover:not(.is-on):not(.is-off) { background: #27272a; color: #f4f4f5; }
+
+    /* 05 Outline only */
+    .v05 .track { display: inline-flex; gap: 0.35rem; }
+    .v05 .btn { min-width: 2.9rem; padding: 0.38rem 0.75rem; border: 1px solid #3f3f46; color: #71717a; background: transparent; font-size: 0.75rem; font-weight: 600; }
+    .v05 .btn.is-on { border-color: #34d399; color: #34d399; }
+    .v05 .btn:hover:not(.is-on):not(.is-off) { border-color: #71717a; color: #d4d4d8; }
+
+    /* 06 Tall number + label */
+    .v06 .track { display: inline-flex; gap: 0.35rem; }
+    .v06 .btn { display: flex; flex-direction: column; align-items: center; min-width: 3.4rem; padding: 0.35rem 0.55rem 0.4rem; border: 1px solid #3f3f46; background: #18181b; color: #71717a; }
+    .v06 .btn .n { font-size: 1rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+    .v06 .btn .l { font-size: 0.55rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.85; }
+    .v06 .btn.is-on { border-color: #10b981; color: #6ee7b7; background: rgba(16,185,129,0.08); }
+
+    /* 07 Left accent bar */
+    .v07 .track { display: inline-flex; flex-direction: column; gap: 0.25rem; min-width: 7.5rem; }
+    .v07 .btn { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.65rem; border: 1px solid #27272a; background: #18181b; color: #a1a1aa; font-size: 0.78rem; font-weight: 600; text-align: left; }
+    .v07 .btn::before { content: ''; width: 3px; height: 1em; background: #3f3f46; flex-shrink: 0; }
+    .v07 .btn.is-on { color: #6ee7b7; border-color: #065f46; background: rgba(16,185,129,0.08); }
+    .v07 .btn.is-on::before { background: #10b981; }
+
+    /* 08 Top accent */
+    .v08 .track { display: inline-flex; }
+    .v08 .btn { min-width: 3rem; padding: 0.5rem 0.85rem 0.4rem; border: 1px solid #3f3f46; border-top: 2px solid #3f3f46; color: #a1a1aa; background: #0a0a0a; font-size: 0.75rem; font-weight: 600; margin-left: -1px; }
+    .v08 .btn:first-child { margin-left: 0; }
+    .v08 .btn.is-on { border-top-color: #10b981; color: #10b981; background: #18181b; z-index: 1; }
+
+    /* 09 Ghost minimal text */
+    .v09 .track { display: inline-flex; align-items: center; gap: 0.55rem; }
+    .v09 .btn { padding: 0.2rem 0.1rem; color: #52525b; font-size: 0.8rem; font-weight: 600; background: transparent; border: 0; }
+    .v09 .sep { color: #3f3f46; font-size: 0.75rem; }
+    .v09 .btn.is-on { color: #f4f4f5; }
+    .v09 .btn:hover:not(.is-on):not(.is-off) { color: #a1a1aa; }
+
+    /* 10 Dense compact */
+    .v10 .track { display: inline-flex; border: 1px solid #3f3f46; }
+    .v10 .btn { min-width: 2.1rem; padding: 0.22rem 0.5rem; color: #71717a; background: #09090b; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; border-right: 1px solid #3f3f46; }
+    .v10 .btn:last-child { border-right: 0; }
+    .v10 .btn.is-on { color: #34d399; background: #14532d; }
+
+    /* 11 Full width labels */
+    .v11 .track { display: flex; width: 100%; border: 1px solid #3f3f46; }
+    .v11 .btn { flex: 1; padding: 0.45rem 0.5rem; text-align: center; color: #a1a1aa; background: #18181b; font-size: 0.72rem; font-weight: 600; border-right: 1px solid #3f3f46; }
+    .v11 .btn:last-child { border-right: 0; }
+    .v11 .btn.is-on { color: #ecfdf5; background: #047857; }
+
+    /* 12 Monospace terminal */
+    .v12 .track { display: inline-flex; border: 1px solid #3f3f46; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .v12 .btn { padding: 0.4rem 0.7rem; color: #71717a; background: #000; font-size: 0.72rem; font-weight: 500; border-right: 1px solid #27272a; }
+    .v12 .btn:last-child { border-right: 0; }
+    .v12 .btn.is-on { color: #4ade80; background: #052e16; }
+    .v12 .btn.is-on::before { content: '> '; color: #22c55e; }
+
+    /* 13 Double border active */
+    .v13 .track { display: inline-flex; gap: 0.4rem; }
+    .v13 .btn { min-width: 3rem; padding: 0.38rem 0.7rem; border: 1px solid #3f3f46; color: #a1a1aa; background: #18181b; font-size: 0.75rem; font-weight: 600; box-shadow: none; }
+    .v13 .btn.is-on { border-color: #10b981; color: #6ee7b7; box-shadow: inset 0 0 0 1px #10b981; }
+
+    /* 14 Editorial uppercase tracking */
+    .v14 .track { display: inline-flex; gap: 1rem; align-items: baseline; }
+    .v14 .btn { padding: 0.15rem 0; border: 0; border-bottom: 1px solid transparent; background: transparent; color: #52525b; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+    .v14 .btn.is-on { color: #fafafa; border-bottom-color: #fafafa; }
+    .v14 .btn:hover:not(.is-on):not(.is-off) { color: #a1a1aa; }
+
+    /* 15 Inset track */
+    .v15 .track { display: inline-flex; padding: 3px; border: 1px solid #27272a; background: #000; gap: 2px; }
+    .v15 .btn { min-width: 2.8rem; padding: 0.38rem 0.75rem; color: #71717a; background: transparent; font-size: 0.75rem; font-weight: 600; }
+    .v15 .btn.is-on { color: #ecfdf5; background: #27272a; }
+    .v15 .btn:hover:not(.is-on):not(.is-off) { color: #d4d4d8; }
+
+    /* 16 Icon + short */
+    .v16 .track { display: inline-flex; border: 1px solid #3f3f46; }
+    .v16 .btn { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.75rem; color: #a1a1aa; background: #18181b; font-size: 0.75rem; font-weight: 600; border-right: 1px solid #3f3f46; }
+    .v16 .btn:last-child { border-right: 0; }
+    .v16 .btn i { font-size: 0.7rem; color: #52525b; }
+    .v16 .btn.is-on { color: #10b981; background: rgba(16,185,129,0.1); }
+    .v16 .btn.is-on i { color: #34d399; }
+
+    /* 17 Stacked vertical compact */
+    .v17 .track { display: inline-flex; flex-direction: column; border: 1px solid #3f3f46; min-width: 5.5rem; }
+    .v17 .btn { padding: 0.35rem 0.7rem; text-align: left; color: #a1a1aa; background: #18181b; font-size: 0.75rem; font-weight: 600; border-bottom: 1px solid #3f3f46; }
+    .v17 .btn:last-child { border-bottom: 0; }
+    .v17 .btn.is-on { color: #6ee7b7; background: rgba(16,185,129,0.12); }
+
+    /* 18 Two-tone panel */
+    .v18 .track { display: inline-flex; overflow: hidden; border: 1px solid #3f3f46; }
+    .v18 .btn { min-width: 3.2rem; padding: 0.45rem 0.9rem; font-size: 0.75rem; font-weight: 700; color: #71717a; background: #0a0a0a; }
+    .v18 .btn.is-on { color: #fff; background: #065f46; }
+    .v18 .btn:hover:not(.is-on):not(.is-off) { background: #18181b; color: #d4d4d8; }
+
+    /* 19 Diagonal cut illusion (rect, clipped corners via clip-path square-ish) */
+    .v19 .track { display: inline-flex; gap: 0.35rem; }
+    .v19 .btn { min-width: 3rem; padding: 0.42rem 0.8rem; color: #a1a1aa; background: #18181b; border: 1px solid #3f3f46; font-size: 0.75rem; font-weight: 600; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); }
+    .v19 .btn.is-on { color: #6ee7b7; border-color: #059669; background: rgba(16,185,129,0.12); }
+
+    /* 20 Soft zinc bar + active marker */
+    .v20 .track { display: inline-flex; background: #18181b; border: 1px solid #27272a; padding: 0; }
+    .v20 .btn { position: relative; min-width: 3rem; padding: 0.48rem 0.9rem; color: #71717a; background: transparent; font-size: 0.75rem; font-weight: 600; }
+    .v20 .btn.is-on { color: #f4f4f5; }
+    .v20 .btn.is-on::after { content: ''; position: absolute; left: 0.55rem; right: 0.55rem; bottom: 0; height: 2px; background: #10b981; }
+    .v20 .btn:hover:not(.is-on):not(.is-off) { color: #d4d4d8; }
+
+    .sticky-pick {
+      position: sticky;
+      bottom: 0;
+      margin-top: 1.5rem;
+      padding: 0.85rem 1rem;
+      border-top: 1px solid #27272a;
+      background: rgba(10,10,10,0.92);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      align-items: center;
+      font-size: 0.8rem;
+      color: #a1a1aa;
+    }
+    .sticky-pick strong { color: #6ee7b7; font-weight: 600; }
+  </style>
+  <link rel="stylesheet" href="/assets/tailwind.css?v=20261001">
+</head>
+<body>
+  <div class="page">
+    <header class="page-head">
+      <h1>Propositions · sélecteur de saison</h1>
+      <p>
+        20 variantes modernes et épurées (pas de forme circulaire). Clique sur S1 / S2 pour tester.
+        Au-dessus : extension <strong style="color:#a1a1aa">Midnight</strong> + logo World of Warcraft grisé.
+        <br>
+        <a href="/">← Leaderboard</a>
+        ·
+        <a href="/proposals/season-switcher.html">Toutes</a>
+        ·
+        <a href="/proposals/season-switcher-06.html"><strong>Variantes du #06</strong></a>
+      </p>
+    </header>
+
+    <div class="grid-demos" id="demos"></div>
+
+    <div class="sticky-pick" id="pick-bar">
+      Sélection : <strong id="pick-label">aucune</strong>
+      <span style="color:#52525b">·</span>
+      <span id="pick-hint">Clique « Préférer » sur une carte pour noter ton choix.</span>
+    </div>
+  </div>
+
+  <script>
+    const EXP_ICON = '/assets/wow-icon.png';
+    const DEMOS = [
+      { id: '01', cls: 'v01', name: 'Split rect baseline', note: 'Direction actuelle du site (rectangles joints).' },
+      { id: '02', cls: 'v02', name: 'Onglets soulignés', note: 'Style tab Leaderboard / Progress.' },
+      { id: '03', cls: 'v03', name: 'Boîtes séparées', note: 'Deux rectangles indépendants.' },
+      { id: '04', cls: 'v04', name: 'Remplissage émeraude', note: 'Actif plein, fort contraste.' },
+      { id: '05', cls: 'v05', name: 'Contour seul', note: 'Minimal, fond transparent.' },
+      { id: '06', cls: 'v06', name: 'Grand numéro', note: '1 / 2 avec libellé Season.' },
+      { id: '07', cls: 'v07', name: 'Liste barre gauche', note: 'Vertical, accent latéral.' },
+      { id: '08', cls: 'v08', name: 'Accent haut', note: 'Filet coloré sur le haut du bouton.' },
+      { id: '09', cls: 'v09', name: 'Texte ghost', note: 'Ultra minimal, séparateur ·' },
+      { id: '10', cls: 'v10', name: 'Compact dense', note: 'Petit, dense, pour header serré.' },
+      { id: '11', cls: 'v11', name: 'Labels complets', note: 'Season 1 / Season 2 pleine largeur.' },
+      { id: '12', cls: 'v12', name: 'Terminal mono', note: 'Look technique / monoespacé.' },
+      { id: '13', cls: 'v13', name: 'Double bordure', note: 'Actif avec double trait intérieur.' },
+      { id: '14', cls: 'v14', name: 'Éditorial caps', note: 'Tracking large, soulignement fin.' },
+      { id: '15', cls: 'v15', name: 'Track en retrait', note: 'Inset sombre, bouton zinc.' },
+      { id: '16', cls: 'v16', name: 'Icône + code', note: 'Petite icône FA + S1/S2.' },
+      { id: '17', cls: 'v17', name: 'Pile verticale', note: 'Empilé, bon mobile.' },
+      { id: '18', cls: 'v18', name: 'Bicolore panneau', note: 'Actif vert sombre uni.' },
+      { id: '19', cls: 'v19', name: 'Coins coupés', note: 'Rectangles clip-path (pas ronds).' },
+      { id: '20', cls: 'v20', name: 'Barre + marqueur', note: 'Soulignement émeraude sous l’actif.' }
+    ];
+
+    function expRow() {
+      return `<div class="exp" title="World of Warcraft · Midnight">
+        <img class="exp__icon" src="${EXP_ICON}" alt="World of Warcraft" width="17" height="17" aria-hidden="true">
+        <span class="exp__name">Midnight</span>
+      </div>`;
+    }
+
+    function switcherHtml(demo) {
+      const full = demo.id === '11';
+      const bigNum = demo.id === '06';
+      const withIcon = demo.id === '16';
+      const wrapExtra = full ? 'ss-wrap--stretch' : (demo.id === '07' || demo.id === '17' ? 'ss-wrap--left' : '');
+
+      const label1 = full ? 'Season 1' : (bigNum ? '<span class="n">1</span><span class="l">Season</span>' : (withIcon ? '<i class="fa-solid fa-star"></i>S1' : 'S1'));
+      const label2 = full ? 'Season 2' : (bigNum ? '<span class="n">2</span><span class="l">Season</span>' : (withIcon ? '<i class="fa-solid fa-star"></i>S2' : 'S2'));
+      const soon = full || bigNum ? '' : '<span class="soon">Soon</span>';
+
+      return `<div class="ss-wrap ${wrapExtra}">
+        ${expRow()}
+        <div class="ss ${demo.cls}" data-demo="${demo.id}">
+          <div class="track" role="tablist">
+            <button type="button" class="btn is-on" data-val="s1" role="tab" aria-selected="true">${label1}</button>
+            <button type="button" class="btn is-off" data-val="s2" role="tab" aria-selected="false" disabled>${label2}${soon}</button>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    const root = document.getElementById('demos');
+    root.innerHTML = DEMOS.map((d) => `
+      <article class="demo-card" data-id="${d.id}">
+        <div class="demo-card__meta">
+          <div>
+            <div class="demo-card__id">#${d.id}</div>
+            <div class="demo-card__name">${d.name}</div>
+          </div>
+          <button type="button" class="pick-btn" data-pick="${d.id}">Préférer</button>
+        </div>
+        <div class="demo-card__stage">${switcherHtml(d)}</div>
+        <p class="demo-card__note">${d.note}</p>
+      </article>
+    `).join('');
+
+    // Interactive toggle (S2 stays disabled to mirror "soon" state; still allow force-toggle for demo feel on S1 only)
+    // Allow enabling S2 temporarily in demo for visual check of active styles
+    root.querySelectorAll('.ss').forEach((ss) => {
+      ss.addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn');
+        if (!btn || btn.classList.contains('is-off') && btn.disabled) {
+          // unlock S2 for preview: shift-click or double intent
+        }
+        if (!btn) return;
+        // In demos, allow selecting S2 to preview active styles
+        if (btn.disabled) {
+          btn.disabled = false;
+          btn.classList.remove('is-off');
+          const soon = btn.querySelector('.soon');
+          if (soon) soon.remove();
+        }
+        ss.querySelectorAll('.btn').forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-on', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+      });
+    });
+
+    let picked = null;
+    root.querySelectorAll('.pick-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        picked = btn.getAttribute('data-pick');
+        root.querySelectorAll('.pick-btn').forEach((b) => b.classList.toggle('is-picked', b === btn));
+        const demo = DEMOS.find((d) => d.id === picked);
+        document.getElementById('pick-label').textContent = demo ? `#${demo.id} · ${demo.name}` : 'aucune';
+        document.getElementById('pick-hint').textContent = 'Dis-moi le numéro (#01–#20) pour l’appliquer sur le leaderboard.';
+      });
+    });
+  </script>
+</body>
+</html>

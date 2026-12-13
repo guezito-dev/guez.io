@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stats guez.io</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='50%25' y='50%25' font-family='system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,Roboto,Arial,sans-serif' font-size='20' font-weight='700' text-anchor='middle' dominant-baseline='middle' fill='%23fff'%3EG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    body { background: #0a0a0a; }
+    .stat-card { background: #18181b; border: 1px solid #27272a; }
+    th, td { border-right: 1px solid #27272a; }
+    th:last-child, td:last-child { border-right: none; }
+    .table-row:hover { background: rgb(var(--guez-accent-rgb) / 0.12) !important; }
+    .table-row-fr { background: rgba(16, 185, 129, 0.18) !important; }
+    .table-row-fr:hover { background: rgb(var(--guez-accent-rgb) / 0.28) !important; }
+    .kpi-filter { cursor: pointer; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+    .kpi-filter:hover { border-color: rgb(var(--guez-accent-rgb) / 0.45); }
+    .kpi-filter-active { border-color: var(--guez-accent) !important; box-shadow: 0 0 0 1px rgb(var(--guez-accent-rgb) / 0.35); }
+  </style>
+  <link rel="stylesheet" href="/assets/tailwind.css?v=20261007accent">
+</head>
+<body class="text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-12">
+    <!-- STATS_HEADER_BEGIN -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div>
+        <a href="/" class="text-5xl font-bold tracking-tighter hover:opacity-90">guez.io</a>
+        <p class="text-zinc-400 text-base mt-2">Unique IP visits. Private dashboard.</p>
+        <p class="text-zinc-500 text-sm mt-0.5">Heures selon le fuseau de votre navigateur • compteurs réinitialisés à minuit (serveur) • bots exclus</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button type="button" id="stats-reload-btn"
+                class="inline-flex items-center gap-2 px-4 py-2 text-sm border border-zinc-700 hover:border-accent text-zinc-400 hover:text-accent transition-colors">
+          <i class="fa-solid fa-sync"></i>
+          <span>Reload</span>
+        </button>
+      </div>
+    </div>
+    <!-- STATS_HEADER_END -->
+
+    <p id="meta" class="text-sm text-zinc-500 mb-6 text-right"></p>
+
+    <div id="loading" class="text-zinc-400 text-center py-16">
+      <i class="fa-solid fa-spinner fa-spin mr-2"></i> Loading stats…
+    </div>
+
+    <div id="content" class="hidden space-y-8">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+        <div class="stat-card p-4 kpi-filter kpi-filter-active" data-page="all" title="Show countries for all pages">
+          <p class="text-xs uppercase tracking-wider text-zinc-500">Total today</p>
+          <p id="kpi-total" class="text-3xl font-bold text-emerald-400 mt-1">…</p>
+        </div>
+        <div class="stat-card p-4 kpi-filter" data-page="root" title="Show countries for home /">
+          <p class="text-xs uppercase tracking-wider text-zinc-500">Home /</p>
+          <p id="kpi-root" class="text-3xl font-bold mt-1">…</p>
+        </div>
+        <div class="stat-card p-4 kpi-filter" data-page="leaderboard-fr" title="Show countries for / (FR)">
+          <p class="text-xs uppercase tracking-wider text-zinc-500">/ (FR)</p>
+          <p id="kpi-leaderboard-fr" class="text-3xl font-bold mt-1">…</p>
+        </div>
+        <div class="stat-card p-4 kpi-filter" data-page="news" title="Show countries for /news list">
+          <p class="text-xs uppercase tracking-wider text-zinc-500">/news</p>
+          <p id="kpi-news" class="text-3xl font-bold mt-1">…</p>
+        </div>
+        <div class="stat-card p-4 kpi-filter" data-page="news-article" title="Show countries for /news/:id">
+          <p class="text-xs uppercase tracking-wider text-zinc-500">/news/:id</p>
+          <p id="kpi-news-article" class="text-3xl font-bold mt-1">…</p>
+        </div>
+        <div class="stat-card p-4 kpi-filter" data-page="lfg" title="Show countries for /lfg">
+          <p class="text-xs uppercase tracking-wider text-zinc-500">/lfg</p>
+          <p id="kpi-lfg" class="text-3xl font-bold mt-1">…</p>
+        </div>
+        <div class="stat-card p-4 kpi-filter" data-page="player" title="Show countries for /player">
+          <p class="text-xs uppercase tracking-wider text-zinc-500">/player</p>
+          <p id="kpi-player" class="text-3xl font-bold mt-1">…</p>
+        </div>
+        <div class="stat-card p-4 kpi-filter" data-page="stats" title="Show countries for /stats">
+          <p class="text-xs uppercase tracking-wider text-zinc-500">/stats</p>
+          <p id="kpi-stats" class="text-3xl font-bold mt-1">…</p>
+        </div>
+        <div class="stat-card p-4 kpi-filter" data-page="watchlist" title="Show countries for /watchlist">
+          <p class="text-xs uppercase tracking-wider text-zinc-500">/watchlist</p>
+          <p id="kpi-watchlist" class="text-3xl font-bold mt-1">…</p>
+        </div>
+        <div class="stat-card p-4 kpi-filter" data-page="discord" title="Show countries for /discord">
+          <p class="text-xs uppercase tracking-wider text-zinc-500">/discord</p>
+          <p id="kpi-discord" class="text-3xl font-bold mt-1">…</p>
+        </div>
+        <div class="stat-card p-4 kpi-filter" data-page="profile" title="Show countries for /profile">
+          <p class="text-xs uppercase tracking-wider text-zinc-500">/profile</p>
+          <p id="kpi-profile" class="text-3xl font-bold mt-1">…</p>
+        </div>
+        <div class="stat-card p-4 kpi-filter" data-page="register" title="Show countries for /register">
+          <p class="text-xs uppercase tracking-wider text-zinc-500">/register</p>
+          <p id="kpi-register" class="text-3xl font-bold mt-1">…</p>
+        </div>
+      </div>
+      <p class="text-xs text-zinc-500 -mt-4 mb-2">Click a page counter to filter countries below.</p>
+
+      <div class="stat-card overflow-hidden">
+        <div class="px-5 py-4 border-b border-zinc-800">
+          <h2 class="text-sm uppercase tracking-wider text-zinc-400">Registered users, last visit</h2>
+          <p id="user-visits-tz" class="text-xs text-zinc-500 mt-1">Logged-in page views • horaires selon le fuseau de votre navigateur</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="text-zinc-400 uppercase text-xs border-b border-zinc-800">
+              <tr>
+                <th class="text-left py-3 px-5">User</th>
+                <th class="text-left py-3 px-5">Last seen</th>
+                <th class="text-left py-3 px-5">Last page</th>
+                <th class="text-left py-3 px-5">Recent pages</th>
+                <th class="text-right py-3 px-5 pr-5">Admin</th>
+              </tr>
+            </thead>
+            <tbody id="user-visits" class="divide-y divide-zinc-800">
+              <tr><td colspan="5" class="py-6 px-5 text-zinc-500 text-center">Loading user activity…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="stat-card overflow-hidden">
+        <div class="px-5 py-4 border-b border-zinc-800">
+          <h2 id="countries-title" class="text-sm uppercase tracking-wider text-zinc-400">Countries detected today</h2>
+          <p id="countries-subtitle" class="text-xs text-zinc-500 mt-1">All pages • unique IPs • IP geolocation (cached)</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="text-zinc-400 uppercase text-xs border-b border-zinc-800">
+              <tr>
+                <th class="text-left py-3 px-5">Country</th>
+                <th class="text-right py-3 px-5">Unique IPs</th>
+                <th class="text-right py-3 px-5 pr-5">Share</th>
+              </tr>
+            </thead>
+            <tbody id="countries" class="divide-y divide-zinc-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <p id="error" class="hidden text-red-400 text-center py-16"></p>
+  </div>
+
+  <script src="/js/local-datetime.js?v=3"></script>
+  <script>
+    const FRANCOPHONE_COUNTRIES = new Set([
+      'FR', 'BE', 'CH', 'CA', 'LU', 'MC',
+      'SN', 'CI', 'ML', 'BF', 'NE', 'TG', 'BJ', 'GN', 'CM', 'CD', 'CG', 'GA', 'CF', 'TD',
+      'MA', 'TN', 'DZ', 'HT', 'MG', 'RW', 'BI', 'KM', 'DJ', 'MU', 'SC', 'VU',
+      'RE', 'GP', 'MQ', 'GF', 'PF', 'YT', 'NC', 'PM', 'WF', 'BL', 'MF'
+    ]);
+
+    function isFrancophone(code) {
+      return FRANCOPHONE_COUNTRIES.has((code || '').toUpperCase());
+    }
+
+    const PAGE_LABELS = {
+      all: 'All pages',
+      root: 'Home /',
+      'leaderboard-fr': '/ (FR)',
+      news: '/news',
+      'news-article': '/news/:id',
+      lfg: '/lfg',
+      player: '/player',
+      stats: '/stats',
+      watchlist: '/watchlist',
+      discord: '/discord',
+      profile: '/profile',
+      register: '/register',
+    };
+
+    let dashboardToday = null;
+    let selectedCountryPage = 'all';
+
+    function countriesForSelectedPage(today, page) {
+      if (!today) return {};
+      if (page === 'all') return today.countries || {};
+      return (today.countriesByPage || {})[page] || {};
+    }
+
+    function selectCountryPage(page) {
+      if (!PAGE_LABELS[page]) return;
+      selectedCountryPage = page;
+      document.querySelectorAll('.kpi-filter').forEach((el) => {
+        el.classList.toggle('kpi-filter-active', el.dataset.page === page);
+      });
+      const title = document.getElementById('countries-title');
+      const subtitle = document.getElementById('countries-subtitle');
+      if (page === 'all') {
+        title.textContent = 'Countries detected today';
+        subtitle.textContent = 'All pages • unique IPs • IP geolocation (cached)';
+      } else {
+        title.textContent = `Countries: ${PAGE_LABELS[page]}`;
+        subtitle.textContent = 'Unique IPs for this page today • IP geolocation (cached)';
+      }
+      renderCountries(countriesForSelectedPage(dashboardToday, page));
+    }
+
+    function setupKpiFilters() {
+      document.querySelectorAll('.kpi-filter').forEach((card) => {
+        if (card.dataset.bound) return;
+        card.dataset.bound = '1';
+        card.addEventListener('click', () => selectCountryPage(card.dataset.page));
+      });
+    }
+
+    function renderCountries(countries) {
+      const tbody = document.getElementById('countries');
+      const entries = Object.entries(countries || {}).sort((a, b) => b[1] - a[1]);
+      const total = entries.reduce((s, [, n]) => s + n, 0);
+
+      if (!entries.length) {
+        const hint = selectedCountryPage === 'all'
+          ? 'Geolocation in progress… check back in a few minutes.'
+          : 'No geolocated visits for this page today (or still resolving).';
+        tbody.innerHTML = `<tr><td colspan="3" class="py-6 px-5 text-zinc-500 text-center">${hint}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = entries.map(([code, count]) => {
+        const pct = total ? Math.round((count / total) * 100) : 0;
+        const fr = isFrancophone(code);
+        const rowCls = fr ? 'table-row table-row-fr' : 'table-row';
+        const codeCls = fr ? 'text-emerald-300 font-medium' : '';
+        return `<tr class="${rowCls}">
+          <td class="py-3 px-5 ${codeCls}">${code}</td>
+          <td class="py-3 px-5 text-right font-medium ${fr ? 'text-emerald-300' : ''}">${count}</td>
+          <td class="py-3 px-5 pr-5 text-right ${fr ? 'text-emerald-400/80' : 'text-zinc-400'}">${pct}%</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function localTimeHtml(iso, format = 'browser') {
+      if (!iso) return '…';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '…';
+      return `<time datetime="${d.toISOString()}" data-local-time data-local-format="${format}">…</time>`;
+    }
+
+    function updateUserVisitsTimezoneHint() {
+      const el = document.getElementById('user-visits-tz');
+      if (!el) return;
+      el.textContent = 'Logged-in page views • horaires selon le fuseau de votre navigateur';
+    }
+
+    function renderUserVisits(users) {
+      const tbody = document.getElementById('user-visits');
+      if (!users.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-6 px-5 text-zinc-500 text-center">No registered users yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = users.map((user) => {
+        const recent = (user.recentVisits || []).slice(0, 6).map((visit) => {
+          const when = localTimeHtml(visit.visited_at);
+          return `<span class="inline-block mr-3 mb-1 text-xs text-zinc-400"><span class="text-zinc-300">${escapeHtml(visit.page_label)}</span> <span class="text-zinc-600">•</span> ${when}</span>`;
+        }).join('');
+
+        const lastSeen = user.last_seen_at
+          ? localTimeHtml(user.last_seen_at)
+          : '<span class="text-zinc-600">Never</span>';
+
+        const lastPage = user.last_page_label
+          ? `<div class="text-zinc-200">${escapeHtml(user.last_page_label)}</div><div class="text-xs text-zinc-500 font-mono mt-0.5">${escapeHtml(user.last_seen_path || '')}</div>`
+          : '…';
+
+        return `<tr class="table-row">
+          <td class="py-3 px-5 font-medium text-emerald-400">${escapeHtml(user.username)}</td>
+          <td class="py-3 px-5 text-zinc-300 whitespace-nowrap">${lastSeen}</td>
+          <td class="py-3 px-5">${lastPage}</td>
+          <td class="py-3 px-5">${recent || '<span class="text-zinc-600">…</span>'}</td>
+          <td class="py-3 px-5 pr-5 text-right"><a href="/admin/users/${user.id}" class="text-zinc-400 hover:text-accent text-xs">Details →</a></td>
+        </tr>`;
+      }).join('');
+
+      if (window.GuezLocalDatetime?.apply) window.GuezLocalDatetime.apply(tbody);
+      updateUserVisitsTimezoneHint();
+    }
+
+    async function loadUserVisits(force) {
+      const tbody = document.getElementById('user-visits');
+      try {
+        const res = await fetch('/api/user-visits-summary?t=' + (force ? Date.now() : ''));
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        renderUserVisits(data.users || []);
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 px-5 text-red-400 text-center">Could not load user visits: ${escapeHtml(e.message)}</td></tr>`;
+      }
+    }
+
+    function applyDashboard(data) {
+      const today = data.today || {};
+      document.getElementById('kpi-total').textContent = today.total ?? 0;
+      document.getElementById('kpi-root').textContent = today.root ?? 0;
+      document.getElementById('kpi-leaderboard-fr').textContent = today['leaderboard-fr'] ?? today.leaderboard ?? 0;
+      document.getElementById('kpi-news').textContent = today.news ?? 0;
+      document.getElementById('kpi-news-article').textContent = today['news-article'] ?? 0;
+      document.getElementById('kpi-lfg').textContent = today.lfg ?? 0;
+      document.getElementById('kpi-player').textContent = today.player ?? 0;
+      document.getElementById('kpi-stats').textContent = today.stats ?? 0;
+      document.getElementById('kpi-watchlist').textContent = today.watchlist ?? 0;
+      document.getElementById('kpi-discord').textContent = today.discord ?? 0;
+      document.getElementById('kpi-profile').textContent = today.profile ?? 0;
+      document.getElementById('kpi-register').textContent = today.register ?? 0;
+
+      const meta = document.getElementById('meta');
+      if (data.date && window.GuezLocalDatetime) {
+        meta.textContent = window.GuezLocalDatetime.formatStatsMeta(
+          data.date,
+          data.generatedAt || data.lastUpdated
+        );
+      } else {
+        meta.textContent = '';
+      }
+
+      dashboardToday = today;
+      selectCountryPage(selectedCountryPage);
+    }
+
+    async function loadStats(force) {
+      const loading = document.getElementById('loading');
+      const content = document.getElementById('content');
+      const error = document.getElementById('error');
+
+      loading.classList.remove('hidden');
+      content.classList.add('hidden');
+      error.classList.add('hidden');
+
+      try {
+        const [dashRes] = await Promise.all([
+          fetch('/visits-dashboard.json?t=' + (force ? Date.now() : '')),
+          loadUserVisits(force)
+        ]);
+        if (!dashRes.ok) throw new Error('HTTP ' + dashRes.status);
+        const data = await dashRes.json();
+        applyDashboard(data);
+        loading.classList.add('hidden');
+        content.classList.remove('hidden');
+      } catch (e) {
+        loading.classList.add('hidden');
+        error.classList.remove('hidden');
+        error.textContent = 'Could not load visits-dashboard.json: ' + e.message;
+      }
+    }
+
+    window.onload = () => {
+      setupKpiFilters();
+      updateUserVisitsTimezoneHint();
+      document.getElementById('stats-reload-btn')?.addEventListener('click', () => loadStats(true));
+      loadStats(false);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Internal tools • guez.io</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='50%25' y='50%25' font-family='system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,Roboto,Arial,sans-serif' font-size='20' font-weight='700' text-anchor='middle' dominant-baseline='middle' fill='%23fff'%3EG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    body { background: #0a0a0a; color: #fff; }
+    .tool-card {
+      transition: all 0.2s ease;
+    }
+    .tool-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--guez-accent);
+      box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+    }
+  </style>
+  <link rel="stylesheet" href="/assets/tailwind.css?v=20261007accent">
+</head>
+<body>
+  <div class="max-w-4xl mx-auto px-6 py-12">
+    <div class="flex items-center gap-4 mb-8">
+      <div class="w-12 h-12 bg-emerald-500/10 rounded-2xl flex items-center justify-center">
+        <i class="fa-solid fa-tools text-emerald-400 text-3xl"></i>
+      </div>
+      <div>
+        <h1 class="text-4xl font-bold tracking-tighter">Internal tools</h1>
+        <p class="text-zinc-400">guez.io • Restricted access</p>
+      </div>
+    </div>
+
+    <div class="mb-8">
+      <p class="text-zinc-400">
+        Private tools for the team. Do not share publicly.
+      </p>
+    </div>
+
+    <div id="tools-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    </div>
+  </div>
+
+  <script>
+    const tools = [
+      {
+        id: "common-mythic-runs",
+        name: "Common Mythic+ run checker",
+        description: "Checks whether two or more players have run Mythic+ together via the Raider.io API.",
+        url: "common-mythic-runs.html",
+        icon: "fa-search"
+      }
+    ];
+
+    function renderTools() {
+      const container = document.getElementById('tools-grid');
+      container.innerHTML = '';
+
+      tools.forEach(tool => {
+        const card = document.createElement('a');
+        card.href = tool.url;
+        card.className = `
+          tool-card group block bg-zinc-900 border border-zinc-700 hover:border-accent 
+          rounded-2xl p-6 no-underline text-white
+        `;
+
+        card.innerHTML = `
+          <div class="flex items-start gap-4">
+            <div class="w-11 h-11 bg-zinc-800 group-hover:bg-accent/10 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors">
+              <i class="fa-solid ${tool.icon} text-emerald-400 text-xl"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 class="font-semibold text-lg tracking-tight group-hover:text-accent transition-colors">
+                ${tool.name}
+              </h3>
+              <p class="text-zinc-400 text-sm mt-1 leading-snug">
+                ${tool.description}
+              </p>
+              <div class="mt-3 flex items-center text-emerald-400 text-sm font-medium">
+                Open tool
+                <i class="fa-solid fa-arrow-right ml-1.5 text-xs transition-transform group-hover:translate-x-0.5"></i>
+              </div>
+            </div>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      if (tools.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-zinc-900 border border-zinc-700 rounded-2xl p-8 text-center">
+            <p class="text-zinc-400">No tools available yet.</p>
+          </div>
+        `;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderTools();
+    });
+  </script>
+</body>
+</html>

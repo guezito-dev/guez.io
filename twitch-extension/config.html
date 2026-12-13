@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>guez.io config</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body class="cfg">
+  <h1>Personnages affichés</h1>
+  <p>Ajoute jusqu’à <strong>3</strong> persos (principal + rerolls) au format Nom-Serveur. Sur le panel, un switch sous la carte permet de basculer entre eux (nom seul, couleur de classe).</p>
+  <div id="players-list" class="cfg-players" aria-live="polite"></div>
+  <button type="button" id="add-player" class="cfg-secondary">+ Ajouter un reroll</button>
+  <button type="button" id="save">Enregistrer</button>
+  <p id="status" class="status"></p>
+  <div id="preview" class="preview"></div>
+  <script src="https://extension-files.twitch.tv/helper/v1/twitch-ext.min.js"></script>
+  <script src="config.js"></script>
+</body>
+</html>

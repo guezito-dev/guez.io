@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Variantes #06 · grand numéro · test.guez.io</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { background: #0a0a0a; color: #e4e4e7; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    .page { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+    .page-head { margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #27272a; }
+    .page-head h1 { font-size: 1.3rem; font-weight: 700; color: #fafafa; margin: 0 0 0.35rem; }
+    .page-head p { margin: 0; font-size: 0.875rem; color: #a1a1aa; line-height: 1.45; }
+    .page-head a { color: #34d399; text-decoration: none; }
+    .page-head a:hover { text-decoration: underline; }
+    .ref {
+      margin-bottom: 1.25rem; padding: 0.85rem 1rem; border: 1px solid #065f46;
+      background: rgba(16,185,129,0.06);
+    }
+    .ref__label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #34d399; margin-bottom: 0.55rem; }
+    .grid {
+      display: grid; grid-template-columns: 1fr; gap: 1rem;
+    }
+    @media (min-width: 768px) { .grid { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 1100px) { .grid { grid-template-columns: 1fr 1fr 1fr; } }
+    .card {
+      border: 1px solid #27272a; background: #111113; padding: 1rem;
+      display: flex; flex-direction: column; gap: 0.75rem; min-height: 10rem;
+    }
+    .card__meta { display: flex; justify-content: space-between; gap: 0.5rem; align-items: baseline; }
+    .card__id { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #71717a; }
+    .card__name { font-size: 0.82rem; font-weight: 600; color: #d4d4d8; }
+    .card__stage {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      min-height: 5rem; padding: 0.85rem; background: #0a0a0a; border: 1px dashed #27272a;
+    }
+    .card__note { margin: 0; font-size: 0.7rem; color: #71717a; line-height: 1.35; }
+    .pick {
+      font-size: 0.7rem; font-weight: 600; padding: 0.32rem 0.5rem;
+      border: 1px solid #3f3f46; background: #18181b; color: #a1a1aa; cursor: pointer;
+    }
+    .pick:hover { border-color: #10b981; color: #6ee7b7; }
+    .pick.is-picked { border-color: #059669; color: #6ee7b7; background: rgba(16,185,129,0.12); }
+
+    .exp { display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.4rem; }
+    .exp__icon { width: 1.05rem; height: 1.05rem; object-fit: contain; display: block; opacity: 0.55; }
+    .exp__name {
+      font-size: 0.65rem; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: #71717a;
+    }
+    .wrap { display: inline-flex; flex-direction: column; align-items: center; }
+    .wrap--left { align-items: flex-start; }
+    .wrap--stretch { align-items: stretch; width: 100%; max-width: 12rem; }
+
+    .ss button {
+      font: inherit; cursor: pointer; border: 0; background: transparent;
+      color: inherit; user-select: none; box-sizing: border-box;
+    }
+    .ss .btn { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .ss .n { font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+    .ss .l { font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.9; }
+    .ss .btn { position: relative; min-height: 2.7rem; }
+    .ss .soon {
+      position: absolute; left: 0; right: 0; bottom: 0.16rem;
+      font-size: 0.48rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: #52525b; text-align: center; line-height: 1;
+    }
+    .ss .btn.is-on .soon { visibility: hidden; }
+
+    /* ===== Base #06 ===== */
+    .v06-base .track { display: inline-flex; gap: 0.35rem; }
+    .v06-base .btn {
+      min-width: 3.4rem; padding: 0.35rem 0.55rem 0.4rem;
+      border: 1px solid #3f3f46; background: #18181b; color: #71717a;
+    }
+    .v06-base .n { font-size: 1rem; }
+    .v06-base .l { font-size: 0.55rem; }
+    .v06-base .btn.is-on { border-color: #10b981; color: #6ee7b7; background: rgba(16,185,129,0.08); }
+
+    /* 06a larger numbers */
+    .v06a .track { display: inline-flex; gap: 0.4rem; }
+    .v06a .btn { min-width: 3.6rem; padding: 0.4rem 0.6rem 0.45rem; border: 1px solid #3f3f46; background: #0a0a0a; color: #71717a; }
+    .v06a .n { font-size: 1.35rem; }
+    .v06a .l { font-size: 0.52rem; margin-top: 0.15rem; }
+    .v06a .btn.is-on { border-color: #10b981; color: #6ee7b7; background: rgba(16,185,129,0.1); }
+
+    /* 06b solid fill active */
+    .v06b .track { display: inline-flex; gap: 0.35rem; }
+    .v06b .btn { min-width: 3.4rem; padding: 0.38rem 0.55rem; border: 1px solid #3f3f46; background: #18181b; color: #71717a; }
+    .v06b .n { font-size: 1.05rem; }
+    .v06b .l { font-size: 0.55rem; }
+    .v06b .btn.is-on { border-color: #059669; color: #022c22; background: #10b981; }
+    .v06b .btn.is-on .l { opacity: 0.85; }
+
+    /* 06c joined strip */
+    .v06c .track { display: inline-flex; border: 1px solid #3f3f46; background: #18181b; }
+    .v06c .btn { min-width: 3.3rem; padding: 0.4rem 0.65rem; color: #71717a; border-right: 1px solid #3f3f46; }
+    .v06c .btn:last-child { border-right: 0; }
+    .v06c .n { font-size: 1.05rem; }
+    .v06c .l { font-size: 0.52rem; }
+    .v06c .btn.is-on { color: #6ee7b7; background: rgba(16,185,129,0.12); }
+
+    /* 06d top accent */
+    .v06d .track { display: inline-flex; gap: 0.3rem; }
+    .v06d .btn { min-width: 3.4rem; padding: 0.45rem 0.55rem 0.35rem; border: 1px solid #3f3f46; border-top: 2px solid #3f3f46; background: #0a0a0a; color: #71717a; }
+    .v06d .n { font-size: 1.05rem; }
+    .v06d .l { font-size: 0.52rem; }
+    .v06d .btn.is-on { border-top-color: #10b981; border-color: #3f3f46; border-top-color: #10b981; color: #6ee7b7; background: #18181b; }
+
+    /* 06e bottom marker */
+    .v06e .track { display: inline-flex; align-items: stretch; gap: 0.3rem; }
+    .v06e .btn { position: relative; min-width: 3.4rem; min-height: 2.75rem; padding: 0.35rem 0.55rem 0.55rem; border: 1px solid #27272a; background: #18181b; color: #71717a; }
+    .v06e .n { font-size: 1.05rem; }
+    .v06e .l { font-size: 0.52rem; }
+    .v06e .btn.is-on { color: #f4f4f5; border-color: #3f3f46; }
+    .v06e .btn.is-on::after { content: ''; position: absolute; left: 0.55rem; right: 0.55rem; bottom: 0; height: 2px; background: #10b981; z-index: 1; }
+
+    /* 06f outline only */
+    .v06f .track { display: inline-flex; gap: 0.4rem; }
+    .v06f .btn { min-width: 3.4rem; padding: 0.38rem 0.55rem; border: 1px solid #3f3f46; background: transparent; color: #71717a; }
+    .v06f .n { font-size: 1.05rem; }
+    .v06f .l { font-size: 0.52rem; }
+    .v06f .btn.is-on { border-color: #34d399; color: #34d399; }
+
+    /* 06g dense compact */
+    .v06g .track { display: inline-flex; gap: 0.25rem; }
+    .v06g .btn { min-width: 2.6rem; padding: 0.28rem 0.4rem; border: 1px solid #3f3f46; background: #18181b; color: #71717a; }
+    .v06g .n { font-size: 0.88rem; }
+    .v06g .l { font-size: 0.48rem; }
+    .v06g .btn.is-on { border-color: #10b981; color: #6ee7b7; background: rgba(16,185,129,0.1); }
+
+    /* 06h S1/S2 codes instead of Season */
+    .v06h .track { display: inline-flex; gap: 0.35rem; }
+    .v06h .btn { min-width: 3.2rem; padding: 0.35rem 0.5rem; border: 1px solid #3f3f46; background: #18181b; color: #71717a; }
+    .v06h .n { font-size: 1.1rem; }
+    .v06h .l { font-size: 0.58rem; letter-spacing: 0.08em; }
+    .v06h .btn.is-on { border-color: #10b981; color: #6ee7b7; background: rgba(16,185,129,0.08); }
+
+    /* 06i FR labels Saison */
+    .v06i .track { display: inline-flex; gap: 0.35rem; }
+    .v06i .btn { min-width: 3.5rem; padding: 0.35rem 0.5rem; border: 1px solid #3f3f46; background: #18181b; color: #71717a; }
+    .v06i .n { font-size: 1.05rem; }
+    .v06i .l { font-size: 0.52rem; }
+    .v06i .btn.is-on { border-color: #10b981; color: #6ee7b7; background: rgba(16,185,129,0.08); }
+
+    /* 06j inverted number weight */
+    .v06j .track { display: inline-flex; gap: 0.35rem; }
+    .v06j .btn { min-width: 3.5rem; padding: 0.35rem 0.55rem; border: 1px solid #3f3f46; background: #0a0a0a; color: #52525b; }
+    .v06j .n { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; order: 2; margin-top: 0.1rem; }
+    .v06j .l { font-size: 0.85rem; font-weight: 800; letter-spacing: 0.04em; order: 1; text-transform: none; }
+    .v06j .btn.is-on { border-color: #10b981; color: #6ee7b7; background: rgba(16,185,129,0.08); }
+
+    /* 06k double border active */
+    .v06k .track { display: inline-flex; gap: 0.4rem; }
+    .v06k .btn { min-width: 3.4rem; padding: 0.38rem 0.55rem; border: 1px solid #3f3f46; background: #18181b; color: #71717a; }
+    .v06k .n { font-size: 1.05rem; }
+    .v06k .l { font-size: 0.52rem; }
+    .v06k .btn.is-on { border-color: #10b981; color: #6ee7b7; box-shadow: inset 0 0 0 1px #10b981; }
+
+    /* 06l left accent bar */
+    .v06l .track { display: inline-flex; gap: 0.35rem; }
+    .v06l .btn { min-width: 3.5rem; padding: 0.35rem 0.55rem 0.35rem 0.45rem; border: 1px solid #27272a; border-left: 3px solid #3f3f46; background: #18181b; color: #71717a; }
+    .v06l .n { font-size: 1.05rem; }
+    .v06l .l { font-size: 0.52rem; }
+    .v06l .btn.is-on { border-left-color: #10b981; border-color: #065f46; border-left-color: #10b981; color: #6ee7b7; background: rgba(16,185,129,0.08); }
+
+    /* 06m mono */
+    .v06m .track { display: inline-flex; gap: 0.3rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .v06m .btn { min-width: 3.3rem; padding: 0.35rem 0.5rem; border: 1px solid #3f3f46; background: #000; color: #52525b; }
+    .v06m .n { font-size: 1.05rem; font-weight: 700; }
+    .v06m .l { font-size: 0.5rem; letter-spacing: 0.04em; }
+    .v06m .btn.is-on { border-color: #22c55e; color: #4ade80; background: #052e16; }
+
+    /* 06n wide full season labels */
+    .v06n .track { display: flex; width: 100%; gap: 0.35rem; }
+    .v06n .btn { flex: 1; min-width: 0; padding: 0.4rem 0.4rem; border: 1px solid #3f3f46; background: #18181b; color: #71717a; }
+    .v06n .n { font-size: 1.1rem; }
+    .v06n .l { font-size: 0.5rem; }
+    .v06n .btn.is-on { border-color: #10b981; color: #6ee7b7; background: rgba(16,185,129,0.1); }
+
+    /* 06o stacked vertical */
+    .v06o .track { display: inline-flex; flex-direction: column; gap: 0.3rem; min-width: 4.5rem; }
+    .v06o .btn { width: 100%; padding: 0.35rem 0.5rem; border: 1px solid #3f3f46; background: #18181b; color: #71717a; }
+    .v06o .n { font-size: 1.05rem; }
+    .v06o .l { font-size: 0.52rem; }
+    .v06o .btn.is-on { border-color: #10b981; color: #6ee7b7; background: rgba(16,185,129,0.1); }
+
+    /* 06p inset track */
+    .v06p .track { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid #27272a; background: #000; }
+    .v06p .btn { min-width: 3.2rem; padding: 0.35rem 0.5rem; color: #71717a; background: transparent; border: 0; }
+    .v06p .n { font-size: 1.05rem; }
+    .v06p .l { font-size: 0.5rem; }
+    .v06p .btn.is-on { color: #ecfdf5; background: #27272a; }
+
+    /* 06q ghost / no border idle */
+    .v06q .track { display: inline-flex; align-items: stretch; gap: 0.25rem; }
+    .v06q .btn { min-width: 3.35rem; min-height: 2.75rem; padding: 0.35rem 0.5rem 0.55rem; border: 1px solid transparent; background: transparent; color: #52525b; }
+    .v06q .n { font-size: 1.1rem; }
+    .v06q .l { font-size: 0.52rem; }
+    .v06q .btn.is-on { border-color: #3f3f46; color: #f4f4f5; background: #18181b; }
+    .v06q .btn.is-on .n { color: #6ee7b7; }
+
+    /* 06r editorial caps season */
+    .v06r .track { display: inline-flex; align-items: stretch; gap: 0.55rem; }
+    .v06r .btn { min-width: 3.6rem; min-height: 2.75rem; padding: 0.3rem 0.35rem 0.55rem; border: 0; border-bottom: 1px solid transparent; background: transparent; color: #52525b; }
+    .v06r .n { font-size: 1.2rem; font-weight: 800; }
+    .v06r .l { font-size: 0.5rem; letter-spacing: 0.12em; }
+    .v06r .btn.is-on { color: #fafafa; border-bottom-color: #10b981; }
+    .v06r .btn.is-on .n { color: #6ee7b7; }
+
+    /* 06s two-tone panel */
+    .v06s .track { display: inline-flex; border: 1px solid #3f3f46; overflow: hidden; }
+    .v06s .btn { min-width: 3.4rem; padding: 0.4rem 0.6rem; color: #71717a; background: #0a0a0a; border: 0; }
+    .v06s .n { font-size: 1.05rem; }
+    .v06s .l { font-size: 0.52rem; }
+    .v06s .btn.is-on { color: #fff; background: #065f46; }
+
+    /* 06t clipped corners */
+    .v06t .track { display: inline-flex; gap: 0.35rem; }
+    .v06t .btn {
+      min-width: 3.4rem; padding: 0.38rem 0.55rem; border: 1px solid #3f3f46; background: #18181b; color: #71717a;
+      clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+    }
+    .v06t .n { font-size: 1.05rem; }
+    .v06t .l { font-size: 0.52rem; }
+    .v06t .btn.is-on { border-color: #059669; color: #6ee7b7; background: rgba(16,185,129,0.12); }
+
+    .sticky {
+      position: sticky; bottom: 0; margin-top: 1.5rem; padding: 0.85rem 1rem;
+      border-top: 1px solid #27272a; background: rgba(10,10,10,0.92);
+      display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center;
+      font-size: 0.8rem; color: #a1a1aa;
+    }
+    .sticky strong { color: #6ee7b7; }
+  </style>
+  <link rel="stylesheet" href="/assets/tailwind.css?v=20261001">
+</head>
+<body>
+  <div class="page">
+    <header class="page-head">
+      <h1>Variantes autour du #06 (grand numéro)</h1>
+      <p>
+        Favoris : <strong style="color:#6ee7b7">#06q</strong>, <strong style="color:#6ee7b7">#06e</strong>, <strong style="color:#6ee7b7">#06r</strong>
+        (alignement S2 corrigé : badge « Soon » en absolu, même hauteur pour les deux cases).
+        <br>
+        Sur le leaderboard live : mix <strong>06q + 06e</strong> (ghost + grand numéro + marqueur bas).
+        <br>
+        <a href="/">← Leaderboard</a>
+        ·
+        <a href="/proposals/season-switcher.html">Toutes les propositions</a>
+        ·
+        <a href="/proposals/season-switcher-06.html">Cette page</a>
+      </p>
+    </header>
+
+    <div class="ref">
+      <div class="ref__label">Référence · #06 original</div>
+      <div class="card__stage" style="border-style:solid;border-color:#065f46">
+        <div class="wrap">
+          <div class="exp">
+            <img class="exp__icon" src="/assets/wow-icon.png" alt="World of Warcraft" width="17" height="17">
+            <span class="exp__name">Midnight</span>
+          </div>
+          <div class="ss v06-base">
+            <div class="track">
+              <button type="button" class="btn is-on"><span class="n">1</span><span class="l">Season</span><span class="soon" style="visibility:hidden">Soon</span></button>
+              <button type="button" class="btn"><span class="n">2</span><span class="l">Season</span><span class="soon">Soon</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+    <div class="sticky">Sélection : <strong id="pick-label">aucune</strong> · dis-moi le code (ex. <code>06c</code>) pour l’appliquer sur le leaderboard.</div>
+  </div>
+
+  <script>
+    const DEMOS = [
+      { id: '06a', cls: 'v06a', name: 'Numéros plus grands', note: 'Même structure, chiffre plus imposant.', l1: 'Season', l2: 'Season' },
+      { id: '06b', cls: 'v06b', name: 'Remplissage émeraude', note: 'Actif plein vert, fort contraste.', l1: 'Season', l2: 'Season' },
+      { id: '06c', cls: 'v06c', name: 'Bandeau joint', note: 'Deux cases collées dans un seul cadre.', l1: 'Season', l2: 'Season' },
+      { id: '06d', cls: 'v06d', name: 'Accent haut', note: 'Filet émeraude sur le bord supérieur.', l1: 'Season', l2: 'Season' },
+      { id: '06e', cls: 'v06e', name: 'Marqueur bas', note: 'Soulignement sous le chiffre actif.', l1: 'Season', l2: 'Season' },
+      { id: '06f', cls: 'v06f', name: 'Contour seul', note: 'Fond transparent, bordure active.', l1: 'Season', l2: 'Season' },
+      { id: '06g', cls: 'v06g', name: 'Compact dense', note: 'Version réduite pour header serré.', l1: 'Season', l2: 'Season' },
+      { id: '06h', cls: 'v06h', name: 'Codes S1 / S2', note: 'Chiffre + code court au lieu de Season.', l1: 'S1', l2: 'S2', n1: '1', n2: '2' },
+      { id: '06i', cls: 'v06i', name: 'Libellé FR', note: 'Chiffre + « Saison ».', l1: 'Saison', l2: 'Saison' },
+      { id: '06j', cls: 'v06j', name: 'Label au-dessus', note: 'Season en grand, numéro en dessous.', l1: 'Season', l2: 'Season', invert: true },
+      { id: '06k', cls: 'v06k', name: 'Double bordure', note: 'Actif avec double trait intérieur.', l1: 'Season', l2: 'Season' },
+      { id: '06l', cls: 'v06l', name: 'Barre gauche', note: 'Accent vertical à gauche du bloc.', l1: 'Season', l2: 'Season' },
+      { id: '06m', cls: 'v06m', name: 'Monospace', note: 'Look technique / monoespacé.', l1: 'Season', l2: 'Season' },
+      { id: '06n', cls: 'v06n', name: 'Pleine largeur', note: 'Deux blocs étirés côte à côte.', l1: 'Season', l2: 'Season', stretch: true },
+      { id: '06o', cls: 'v06o', name: 'Pile verticale', note: 'Empilé, pratique en mobile.', l1: 'Season', l2: 'Season', left: true },
+      { id: '06p', cls: 'v06p', name: 'Track en retrait', note: 'Inset sombre, bouton zinc actif.', l1: 'Season', l2: 'Season' },
+      { id: '06q', cls: 'v06q', name: 'Ghost minimal', note: 'Inactif sans bordure, actif cadré.', l1: 'Season', l2: 'Season' },
+      { id: '06r', cls: 'v06r', name: 'Éditorial', note: 'Sans cadre, soulignement bas.', l1: 'Season', l2: 'Season' },
+      { id: '06s', cls: 'v06s', name: 'Panneau bicolore', note: 'Actif en plaque vert sombre.', l1: 'Season', l2: 'Season' },
+      { id: '06t', cls: 'v06t', name: 'Coins coupés', note: 'Rectangles clip-path (pas ronds).', l1: 'Season', l2: 'Season' }
+    ];
+
+    function expRow() {
+      return `<div class="exp" title="World of Warcraft · Midnight">
+        <img class="exp__icon" src="/assets/wow-icon.png" alt="World of Warcraft" width="17" height="17">
+        <span class="exp__name">Midnight</span>
+      </div>`;
+    }
+
+    function switcher(d) {
+      const wrap = d.stretch ? 'wrap wrap--stretch' : (d.left ? 'wrap wrap--left' : 'wrap');
+      const n1 = d.n1 || '1';
+      const n2 = d.n2 || '2';
+      return `<div class="${wrap}">
+        ${expRow()}
+        <div class="ss ${d.cls}" data-id="${d.id}">
+          <div class="track" role="tablist">
+            <button type="button" class="btn is-on" data-val="s1">
+              <span class="n">${n1}</span><span class="l">${d.l1}</span>
+              <span class="soon" style="visibility:hidden" aria-hidden="true">Soon</span>
+            </button>
+            <button type="button" class="btn" data-val="s2">
+              <span class="n">${n2}</span><span class="l">${d.l2}</span>
+              <span class="soon">Soon</span>
+            </button>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    const grid = document.getElementById('grid');
+    grid.innerHTML = DEMOS.map((d) => `
+      <article class="card" data-id="${d.id}">
+        <div class="card__meta">
+          <div>
+            <div class="card__id">#${d.id}</div>
+            <div class="card__name">${d.name}</div>
+          </div>
+          <button type="button" class="pick" data-pick="${d.id}">Préférer</button>
+        </div>
+        <div class="card__stage">${switcher(d)}</div>
+        <p class="card__note">${d.note}</p>
+      </article>
+    `).join('');
+
+    grid.querySelectorAll('.ss').forEach((ss) => {
+      ss.addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn');
+        if (!btn) return;
+        ss.querySelectorAll('.btn').forEach((b) => b.classList.toggle('is-on', b === btn));
+      });
+    });
+
+    grid.querySelectorAll('.pick').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-pick');
+        const demo = DEMOS.find((d) => d.id === id);
+        grid.querySelectorAll('.pick').forEach((b) => b.classList.toggle('is-picked', b === btn));
+        document.getElementById('pick-label').textContent = demo ? `#${demo.id} · ${demo.name}` : 'aucune';
+      });
+    });
+  </script>
+</body>
+</html>

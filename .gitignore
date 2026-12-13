@@ -1,0 +1,63 @@
+# Dependencies
+node_modules/
+
+# Secrets — never commit (live values stay on the server only)
+data/api-secrets.env
+data/cookie-secret.env
+data/vapid-keys.json
+data/users.db
+data/users.db-shm
+data/users.db-wal
+data/*.bak*
+data/*.json.bak*
+*.env
+!*.env.example
+!.env.example
+**/*.pem
+**/id_rsa*
+**/id_ed25519*
+**/*cookie-secret*
+!**/*.example
+
+# User data & runtime caches
+data/avatars/
+data/player-avatars/
+data/user_*_recent_keys.json
+data/*.json
+!data/.gitkeep
+!data/*.example
+
+# Generated leaderboards & state (rebuilt by backend scripts)
+leaderboard*.json
+full-leaderboard*.json
+leaderboard-world-*.json
+mistweaver-leaderboard.json
+recent-keys.json
+regions/
+backend/state/
+visits*.json
+seasons/
+fr-writers/
+
+# Internal ops notes (may contain API key references)
+AGENTS.md
+SECURITY.md
+
+# Logs, OS, backups, packages
+*.log
+*.bak
+*.bak-*
+*.zip
+*.db
+*.db-shm
+*.db-wal
+.DS_Store
+Thumbs.db
+
+# First-party analytics / PM media (runtime)
+data/site-events/
+data/pm-media/
+data/pm-media-tmp/
+
+# Never reintroduce private git history into a review subset
+.git/

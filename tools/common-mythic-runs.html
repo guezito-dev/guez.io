@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Private Tool Common Mythic+ Runs guez.io</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='50%25' y='50%25' font-family='system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,Roboto,Arial,sans-serif' font-size='20' font-weight='700' text-anchor='middle' dominant-baseline='middle' fill='%23fff'%3EG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    body { background: #0a0a0a; color: #fff; }
+    .container { max-width: 1000px; margin: 0 auto; padding: 2rem; }
+    .run-card { background: #18181b; border: 1px solid #3f3f46; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    .player-row { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-top: 1px solid #27272a; }
+    .player-row:first-child { border-top: none; }
+    .score { font-family: ui-monospace, monospace; font-weight: 700; color: #10b981; }
+    .player-input-row { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; }
+    .player-input-row input, .player-input-row select { background: #111; border: 1px solid #3f3f46; color: white; padding: 0.5rem 0.75rem; border-radius: 6px; }
+    .player-input-row input { flex: 1; min-width: 180px; }
+    .player-input-row select { width: 220px; }
+    .remove-btn { color: #ef4444; padding: 0 0.5rem; font-size: 1.1rem; }
+    .remove-btn:hover { color: #b91c1c; }
+  </style>
+  <link rel="stylesheet" href="/assets/tailwind.css?v=20261007accent">
+</head>
+<body>
+  <div class="container">
+    <div class="mb-4 flex items-center gap-3">
+      <a href="index.html" class="inline-flex items-center gap-1.5 text-sm text-emerald-400 hover:text-accent">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>Back to internal tools</span>
+      </a>
+      <a href="/leaderboard" class="inline-flex items-center gap-1.5 text-sm px-3 py-1 rounded border border-zinc-700 hover:bg-zinc-800 text-zinc-400 hover:text-white transition">
+        <i class="fa-solid fa-home mr-1.5"></i>
+        <span>Back to guez.io</span>
+      </a>
+    </div>
+
+    <div class="flex items-center gap-3 mb-6">
+      <i class="fa-solid fa-search text-3xl text-emerald-400"></i>
+      <div>
+        <h1 class="text-3xl font-bold tracking-tight">Common Mythic+ run checker</h1>
+        <p class="text-zinc-400 text-sm">guez.io internal tool • Search via Raider.io API</p>
+      </div>
+    </div>
+
+    <div class="bg-zinc-900 border border-zinc-700 rounded-lg p-6 mb-6">
+      <div class="mb-3">
+        <label class="block text-sm font-medium text-zinc-400 mb-2">Players</label>
+        <p class="text-xs text-zinc-500 mb-2">Paste Raider.io URLs (e.g. https://raider.io/characters/eu/voljin/Guezio). Name and realm are extracted automatically. No manual entry needed.</p>
+
+        <button type="button" onclick="pastePlayersFromClipboard()"
+                class="mb-3 w-full md:w-auto bg-accent-strong hover:bg-accent transition px-5 py-2 rounded font-semibold flex items-center justify-center gap-2 text-sm text-zinc-950">
+          <i class="fa-solid fa-paste"></i>
+          <span>Paste from clipboard (Raider.io URLs)</span>
+        </button>
+
+        <div id="player-rows"></div>
+        <button type="button" onclick="addPlayerRow()"
+                class="mt-2 text-sm flex items-center gap-1 text-emerald-400 hover:text-accent">
+          <i class="fa-solid fa-plus"></i> Add a player manually
+        </button>
+      </div>
+
+      <div class="flex gap-3 mt-4">
+        <button onclick="searchCommonRuns()" id="search-btn"
+                class="bg-accent-strong hover:bg-accent transition px-6 py-2.5 rounded font-semibold flex items-center gap-2 text-zinc-950">
+          <i class="fa-solid fa-search"></i>
+          <span>Find common runs</span>
+        </button>
+        <button onclick="clearAll()" 
+                class="px-4 py-2.5 rounded border border-zinc-700 hover:bg-zinc-800 text-sm">
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <div id="results" class="hidden">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-semibold">Results</h2>
+        <button onclick="clearResults()" class="text-sm text-zinc-400 hover:text-white">
+          <i class="fa-solid fa-times mr-1"></i> Clear results
+        </button>
+      </div>
+      <div id="summary" class="mb-4 text-sm text-zinc-400"></div>
+      <div id="runs-list"></div>
+    </div>
+
+    <div class="text-xs text-zinc-500 mt-8">
+      <p><strong>Note:</strong> This tool uses each player's recent runs (latest ~10 per character via the Raider.io API).
+      It finds runs that share the same <code>keystone_run_id</code> across all entered players.</p>
+      <p class="mt-1">Use the "Paste from clipboard" button to import Raider.io profiles directly (character name and realm are read from the URL). You can still add or edit entries manually afterward.</p>
+      <p class="mt-1">For deep historical search, a full run scan would be required (slower).</p>
+    </div>
+  </div>
+
+  <!-- Datalist for realm autocomplete (all EU servers) -->
+  <datalist id="eu-realms"></datalist>
+
+  <script>
+    // Liste complète des royaumes EU (slugs pour l'API Raider.io)
+    // Inclut la grande majorité des serveurs EU actifs (toutes zones linguistiques)
+    const ALL_EU_REALMS = [
+      // France
+      "hyjal", "archimonde", "ysondre", "dalaran", "elune", "cho-gall", "khaz-modan",
+      "rashgarroth", "sargeras", "naxxramas", "nerzhul", "varimathras", "suramar",
+      "sinstralis", "marécage-de-zangar", "medivh", "kaelthas", "garona", "eldre-thalas",
+      "chants-eternels", "arak-arahm", "arathi", "drekthar", "eitrigg", "illidan",
+      "krasus", "temple-noir", "throkferoth", "uldaman", "voljin",
+      "kirin-tor", "confrérie-du-thorium", "conseil-des-ombres", "culte-de-la-rive-noire",
+      "la-croisade-écarlate", "les-clairvoyants", "les-sentinelles",
+      // Allemagne
+      "alexstrasza", "alleria", "ambossar", "anetheron", "antonidas", "anubarak", "arathi",
+      "area-52", "arthas", "arygos", "azshara", "baelgun", "blackhand", "blackmoore",
+      "blackrock", "blutkessel", "dalvengyr", "das-konsortium", "das-syndikat",
+      "der-abyssische-rat", "der-mithrilorden", "der-rat-von-dalaran", "die-aldor",
+      "die-arguswacht", "die-ewige-wacht", "die-nachtwache", "die-silberne-hand",
+      "die-todeskrallen", "die-todeswache", "durotan", "eldrethalas", "eredar",
+      "festung-der-sturme", "forscherliga", "frostmourne", "frostwolf", "garrosh",
+      "gilneas", "gorgonnash", "guldan", "kargath", "kelthuzad", "khazgoroth",
+      "kiljaeden", "kragjin", "kult-der-verdammten", "lordaeron", "lothar", "madmortem",
+      "malfurion", "malganis", "malorne", "malygos", "mannoroth", "marecage-de-zangar",
+      "medivh", "mugthol", "nathrezim", "nazjatar", "nefarian", "nerathor", "nerzhul",
+      "norgannon", "nozdormu", "onyxia", "perenolde", "proudmoore", "ragnaros", "rexxar",
+      "senjin", "shattrath", "taerar", "teldrassil", "thrall", "tichondrius", "tirion",
+      "todeswache", "ulduar", "ungoro", "veklor", "veknilash", "wrathbringer", "ysera",
+      "zirkel-des-cenarius", "zuljin",
+      // Espagne
+      "cthun", "exodar", "los-errantes", "minahonda", "shendralar", "tyrande", "uldum", "zuljin",
+      // Italie
+      "nemesis", "pozzo-delleternita",
+      // Russie
+      "gordunni", "howling-fjord", "blackscar", "soulflayer", "razuvious", "stormscale",
+      "ashenvale", "borean-tundra", "dragonblight", "eversong", "goldrinn", "grom",
+      // International / Anglais (beaucoup des plus actifs)
+      "twisting-nether", "kazzak", "tarren-mill", "draenor", "silvermoon", "outland",
+      "ragnaros", "stormscale", "aggramar", "alonsus", "anachronos", "arathor", "aszune",
+      "auchindoun", "azjol-nerub", "balnazzar", "bladefist", "bloodfeather", "bloodhoof",
+      "bloodscalp", "boulderfist", "bronzebeard", "burning-blade", "burning-legion",
+      "chromaggus", "crushridge", "daggerspine", "darkmoon-faire", "darksorrow",
+      "darkspear", "deathwing", "defias-brotherhood", "dentarg", "doomhammer",
+      "dragonblight", "dragonmaw", "drakthul", "dunemaul", "earthen-ring", "emerald-dream",
+      "emeriss", "eonar", "executus", "frostmane", "frostwhisper", "genjuros", "ghostlands",
+      "grim-batol", "hakkar", "haomarush", "hellfire", "hellscream", "jaedenar", "karazhan",
+      "khadgar", "kilrogg", "kul-tiras", "laughing-skull", "lightbringer", "lightnings-blade",
+      "magtheridon", "mazrigos", "molten-core", "moonglade", "nagrand", "neptulon",
+      "nordrassil", "quelthalas", "ravenholdt", "scarshield-legion", "shadowsong",
+      "shattered-halls", "shattered-hand", "skullcrusher", "spinebreaker", "sporeggar",
+      "steamwheedle-cartel", "stormrage", "stormreaver", "sunstrider", "sylvanas",
+      "talnivarr", "terenas", "terokkar", "the-maelstrom", "the-shatar", "the-venture-co",
+      "thunderhorn", "turalyon", "twilights-hammer", "veknilash", "wildhammer", "xavius",
+      "zenedar"
+    ];
+
+    let playerRowCount = 0;
+
+    function createPlayerRow(name = '', realm = 'hyjal') {
+      playerRowCount++;
+      const rowId = `player-row-${playerRowCount}`;
+
+      const row = document.createElement('div');
+      row.className = `player-input-row`;
+      row.id = rowId;
+
+      // Name input
+      const nameInput = document.createElement('input');
+      nameInput.type = 'text';
+      nameInput.placeholder = 'Player name';
+      nameInput.value = name;
+      nameInput.className = 'flex-1';
+
+      // Realm input with autocomplete (datalist) - supports any EU server
+      const realmInput = document.createElement('input');
+      realmInput.type = 'text';
+      realmInput.placeholder = 'Realm (slug e.g. hyjal)';
+      realmInput.value = realm;
+      realmInput.setAttribute('list', 'eu-realms');
+      realmInput.className = '';
+
+      // Remove button
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.innerHTML = '<i class="fa-solid fa-times"></i>';
+      removeBtn.className = 'remove-btn';
+      removeBtn.onclick = () => removePlayerRow(rowId);
+
+      row.appendChild(nameInput);
+      row.appendChild(realmInput);
+      row.appendChild(removeBtn);
+
+      return row;
+    }
+
+    function addPlayerRow(name = '', realm = 'hyjal') {
+      const container = document.getElementById('player-rows');
+      const row = createPlayerRow(name, realm);
+      container.appendChild(row);
+    }
+
+    function removePlayerRow(rowId) {
+      const row = document.getElementById(rowId);
+      if (row) row.remove();
+    }
+
+    function getPlayersFromForm() {
+      const container = document.getElementById('player-rows');
+      const rows = container.querySelectorAll('.player-input-row');
+      const players = [];
+
+      rows.forEach(row => {
+        const inputs = row.querySelectorAll('input');
+        const name = inputs[0].value.trim();
+        const realm = inputs[1].value.trim().toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]/g, '');
+        if (name && realm) {
+          players.push({
+            original: `${name}-${realm}`,
+            name: name,
+            realm: realm,
+            displayRealm: inputs[1].value.trim()
+          });
+        }
+      });
+
+      return players;
+    }
+
+    function normalizeRealm(realm) {
+      return realm.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]/g, '');
+    }
+
+    // Parse player name + realm from pasted text containing Raider.io character URLs (and fallback formats).
+    // Supports: https://raider.io/characters/eu/voljin/Guezio , /eu/hyjal/S%C3%A9qu%C3%B8i%C3%A2 etc.
+    function parsePlayersFromText(text) {
+      const players = [];
+      const seen = new Set();
+
+      if (!text || typeof text !== 'string') return players;
+
+      // Primary: Raider.io character profile URLs (region ignored, we force eu)
+      const urlRe = /https?:\/\/raider\.io\/characters\/eu\/([^\/?#]+)\/([^\/?#\s]+)/gi;
+      let m;
+      while ((m = urlRe.exec(text)) !== null) {
+        let realm = decodeURIComponent(m[1] || '').toLowerCase().trim();
+        let name = decodeURIComponent(m[2] || '').trim();
+        if (realm && name) {
+          // clean realm slug the same way the form does
+          const cleanRealm = realm.replace(/['’]/g, '').replace(/[^a-z0-9\-]/g, '');
+          const key = `${name.toLowerCase()}-${cleanRealm}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            players.push({ name, realm: cleanRealm || realm });
+          }
+        }
+      }
+
+      // Fallbacks: lines like "Guezio voljin", "Guezio-voljin", "Guezio, voljin", "Name-Realm"
+      const lines = text.split(/[\r\n,;]+/);
+      for (let raw of lines) {
+        let line = raw.trim();
+        if (!line || /raider\.io/i.test(line)) continue;
+
+        // name [ - ] realm   (realm last token). Name must start with a real char (letter/digit/accents)
+        let fm = line.match(/^([A-Za-zÀ-ÿ0-9][A-Za-zÀ-ÿ0-9'’\- ]{1,24}?)[\s\-– · ]+([a-zA-Z0-9][a-zA-Z0-9\-]{1,20})$/i);
+        if (fm) {
+          let name = fm[1].trim();
+          let realm = fm[2].toLowerCase().trim().replace(/['’]/g, '').replace(/[^a-z0-9\-]/g, '');
+          if (name.length >= 2 && realm.length >= 2) {
+            const key = `${name.toLowerCase()}-${realm}`;
+            if (!seen.has(key)) {
+              seen.add(key);
+              players.push({ name, realm });
+            }
+          }
+        }
+      }
+
+      return players;
+    }
+
+    async function pastePlayersFromClipboard() {
+      const btn = document.getElementById('search-btn');
+      try {
+        const text = await navigator.clipboard.readText();
+        const parsed = parsePlayersFromText(text);
+        if (parsed.length === 0) {
+          alert("No players detected in the clipboard.\n\nCopy URLs like:\nhttps://raider.io/characters/eu/voljin/Guezio\nhttps://raider.io/characters/eu/hyjal/Epiroul");
+          return;
+        }
+
+        const container = document.getElementById('player-rows');
+        // Merge: keep existing + add newly parsed (avoid exact dupes by normalized key)
+        const existingRows = Array.from(container.querySelectorAll('.player-input-row'));
+        const existingKeys = new Set();
+        existingRows.forEach(row => {
+          const ins = row.querySelectorAll('input');
+          if (ins[0] && ins[1]) {
+            const n = ins[0].value.trim().toLowerCase();
+            const r = ins[1].value.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+            if (n && r) existingKeys.add(`${n}-${r}`);
+          }
+        });
+        parsed.forEach(p => {
+          const key = `${p.name.toLowerCase()}-${p.realm.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+          if (!existingKeys.has(key)) {
+            addPlayerRow(p.name, p.realm);
+          }
+        });
+
+        // Small toast-like feedback
+        const summary = document.getElementById('summary');
+        if (summary) {
+          summary.innerHTML = `<span class="text-emerald-400">✓ ${parsed.length} player(s) imported from clipboard.</span>`;
+          setTimeout(() => {
+            if (summary.innerHTML.includes('imported')) summary.innerHTML = '';
+          }, 2500);
+        }
+      } catch (e) {
+        alert("Unable to access the clipboard.\n\n" +
+              "1. Copy the Raider.io link(s) first\n" +
+              "2. Click the button\n" +
+              "3. Allow access if the browser prompts you (works best over https).");
+      }
+    }
+
+    async function fetchRecentRuns(player) {
+      const url = `https://raider.io/api/v1/characters/profile?region=eu&realm=${encodeURIComponent(player.realm)}&name=${encodeURIComponent(player.name)}&fields=mythic_plus_recent_runs`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`Player not found or API error: ${player.original}`);
+      }
+      const data = await res.json();
+      const runs = data.mythic_plus_recent_runs || [];
+      const runMap = {};
+      for (const run of runs) {
+        if (run.keystone_run_id) {
+          runMap[run.keystone_run_id] = {
+            dungeon: run.dungeon?.name || run.short_name || 'Unknown',
+            level: run.mythic_level,
+            affixes: (run.affixes || []).map(a => a.name),
+            score: run.score,
+            clearMs: run.clear_time_ms,
+            upgrades: run.num_keystone_upgrades,
+            completed: run.completed_at,
+            spec: run.spec,
+            role: run.role,
+            url: run.url
+          };
+        }
+      }
+      return {
+        player: player,
+        runCount: runs.length,
+        runs: runMap
+      };
+    }
+
+    async function searchCommonRuns() {
+      const btn = document.getElementById('search-btn');
+      const resultsDiv = document.getElementById('results');
+      const summaryDiv = document.getElementById('summary');
+      const listDiv = document.getElementById('runs-list');
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Searching...';
+      resultsDiv.classList.add('hidden');
+      listDiv.innerHTML = '';
+      summaryDiv.innerHTML = '';
+
+      const players = getPlayersFromForm();
+
+      if (players.length < 2) {
+        alert('Please enter at least 2 players (use the "Paste" button to import from Raider.io URLs, or add them manually).');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-search"></i> <span>Find common runs</span>';
+        return;
+      }
+
+      try {
+        const playerDataPromises = players.map(p => fetchRecentRuns(p));
+        const playerData = await Promise.all(playerDataPromises);
+
+        // Intersection des keystone_run_id
+        let commonRunIds = null;
+        for (const pd of playerData) {
+          const ids = Object.keys(pd.runs);
+          if (commonRunIds === null) {
+            commonRunIds = new Set(ids);
+          } else {
+            commonRunIds = new Set([...commonRunIds].filter(id => ids.includes(id)));
+          }
+        }
+
+        const commonIds = Array.from(commonRunIds || []);
+
+        const commonRuns = commonIds.map(runId => {
+          const performances = playerData.map(pd => ({
+            player: pd.player.original,
+            data: pd.runs[runId]
+          }));
+          const completed = performances[0]?.data?.completed || '1970-01-01';
+          return { runId, completed, performances };
+        }).sort((a, b) => new Date(b.completed) - new Date(a.completed));
+
+        resultsDiv.classList.remove('hidden');
+
+        if (commonRuns.length === 0) {
+          summaryDiv.innerHTML = `<div class="text-red-400">No common runs found among the recent runs analyzed.</div>`;
+          const totalAnalyzed = playerData.reduce((sum, pd) => sum + pd.runCount, 0);
+          summaryDiv.innerHTML += `<div class="text-xs mt-1 text-zinc-500">Runs analyzed: ${totalAnalyzed} total (latest ~10 per player).</div>`;
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-search"></i> <span>Find common runs</span>';
+          return;
+        }
+
+        summaryDiv.innerHTML = `
+          <div class="bg-emerald-950 border border-emerald-800 rounded p-3 mb-4">
+            <strong>${commonRuns.length} common run(s)</strong> found among recent runs.
+            <span class="text-xs block mt-0.5 text-emerald-400">These players completed these runs together (same keystone_run_id).</span>
+          </div>
+        `;
+
+        listDiv.innerHTML = commonRuns.map(run => {
+          const firstPerf = run.performances[0].data;
+          const affixesHtml = firstPerf.affixes.map(a => `<span class="inline-block bg-zinc-800 text-xs px-1.5 py-0.5 rounded mr-1">${a}</span>`).join('');
+
+          const playersHtml = run.performances.map(perf => {
+            const d = perf.data;
+            const clearTime = d.clearMs ? (d.clearMs / 1000 / 60).toFixed(1) + ' min' : '?';
+            const upgrades = d.upgrades != null ? `+${d.upgrades}` : '';
+            return `
+              <div class="player-row text-sm">
+                <div class="font-semibold">${perf.player}</div>
+                <div class="flex items-center gap-3 text-right">
+                  <div>
+                    <span class="score">${d.score}</span>
+                    <span class="text-xs text-zinc-400 ml-1">${d.spec} ${d.role}</span>
+                  </div>
+                  <div class="text-xs text-zinc-400">
+                    ${clearTime} ${upgrades}
+                  </div>
+                  ${d.url ? `<a href="${d.url}" target="_blank" class="text-emerald-400 hover:underline text-xs"><i class="fa-solid fa-external-link-alt"></i></a>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          const date = browserTimeHtml(firstPerf.completed);
+
+          return `
+            <div class="run-card">
+              <div class="flex justify-between items-start mb-2">
+                <div>
+                  <span class="font-bold text-lg">${firstPerf.dungeon} +${firstPerf.level}</span>
+                  <span class="ml-2 text-emerald-400 text-sm">${date}</span>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs text-zinc-400">keystone_run_id</div>
+                  <div class="font-mono text-xs">${run.runId}</div>
+                </div>
+              </div>
+              <div class="mb-2">${affixesHtml}</div>
+              <div class="border-t border-zinc-700 pt-1">
+                ${playersHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        summaryDiv.innerHTML += `<div class="text-xs mt-2 text-zinc-500">Players analyzed: ${playerData.length}. Recent runs per player: ~10 max.</div>`;
+        if (window.GuezLocalDatetime?.apply) window.GuezLocalDatetime.apply(summaryDiv);
+
+      } catch (err) {
+        resultsDiv.classList.remove('hidden');
+        summaryDiv.innerHTML = `<div class="error">Error: ${err.message}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-search"></i> <span>Find common runs</span>';
+      }
+    }
+
+    function clearResults() {
+      document.getElementById('results').classList.add('hidden');
+      document.getElementById('summary').innerHTML = '';
+      document.getElementById('runs-list').innerHTML = '';
+    }
+
+    function clearAll() {
+      document.getElementById('player-rows').innerHTML = '';
+      // Reset to the default demo players
+      addPlayerRow('Guezio', 'voljin');
+      addPlayerRow('Séquøiâ', 'hyjal');
+      clearResults();
+    }
+
+    function initPlayerRows() {
+      const container = document.getElementById('player-rows');
+      container.innerHTML = '';
+
+      // Demo players on load (as requested)
+      addPlayerRow('Guezio', 'voljin');
+      addPlayerRow('Séquøiâ', 'hyjal');
+    }
+
+    function browserTimeHtml(iso) {
+      if (!iso) return '…';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '…';
+      return `<time datetime="${d.toISOString()}" data-local-time data-local-format="browser">…</time>`;
+    }
+
+    function populateRealmDatalist() {
+      const datalist = document.getElementById('eu-realms');
+      if (!datalist) return;
+      datalist.innerHTML = '';
+      ALL_EU_REALMS.forEach(slug => {
+        const opt = document.createElement('option');
+        opt.value = slug;
+        datalist.appendChild(opt);
+      });
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', () => {
+      initPlayerRows();
+      populateRealmDatalist();
+    });
+  </script>
+  <script src="/js/local-datetime.js?v=3"></script>
+</body>
+</html>

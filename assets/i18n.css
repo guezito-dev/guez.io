@@ -1,0 +1,61 @@
+textarea,
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="file"]):not([type="image"]):not([type="range"]):not([type="color"]) {
+  resize: none !important;
+}
+
+textarea {
+  overflow-y: auto;
+  field-sizing: fixed;
+}
+
+.guez-lang-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  border: 1px solid #3f3f46;
+  border-radius: 2px;
+  overflow: hidden;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  background: rgba(24, 24, 27, 0.6);
+}
+
+.guez-lang-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #71717a;
+  padding: 0.35rem 0.5rem;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.guez-lang-btn:hover {
+  color: #e4e4e7;
+}
+
+.guez-guest-tagline {
+  transition: opacity 0.2s ease;
+  min-height: 1.25em;
+}
+
+.guez-guest-tagline--fade {
+  opacity: 0.3;
+}
+
+.guez-lang-btn.is-active {
+  background: rgb(var(--guez-accent-rgb) / 0.15);
+  color: var(--guez-accent);
+}
+
+html:not(.i18n-ready) [data-i18n],
+html:not(.i18n-ready) [data-i18n-html] {
+  visibility: hidden;
+}
+
+html.i18n-ready [data-i18n],
+html.i18n-ready [data-i18n-html] {
+  visibility: visible;
+}

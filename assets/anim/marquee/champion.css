@@ -1,0 +1,13 @@
+/* guez.io marquee « Champion » (créneau 00-06), lot marquee-rotation-20261028 */
+.gz-o1 .gz-ch img { object-fit: contain; object-position: 50% 100%; opacity: 0; }
+.gz-o1 .gz-ch .gz-o1__walk { opacity: 1; }
+.gz-o1.is-raise .gz-o1__walk, .gz-o1.is-slash .gz-o1__walk, .gz-o1.is-asleep .gz-o1__walk { opacity: 0; }
+.gz-o1.is-raise .gz-o1__raise, .gz-o1.is-slash .gz-o1__slash, .gz-o1.is-asleep .gz-o1__sleep { opacity: 1; }
+.gz-o1 .gz-ch { animation: gzO1Breath 3.2s ease-in-out infinite; }
+.gz-o1.is-moving .gz-mrail__hop:not(.is-hop) { animation: gzChStep .3s steps(2, jump-none) infinite; }
+.gz-o1 .gz-ch svg.gz-o1__arc { left: 6px; width: 40px; height: 38px; opacity: 0; stroke-dasharray: 46; stroke-dashoffset: 46; }
+.gz-o1.is-slash .gz-o1__arc { animation: gzO1Arc .36s ease-out forwards; }
+.gz-o1.is-slash .gz-ch { animation: gzO1Lunge .42s ease-out; }
+@keyframes gzO1Breath { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.01, 1.025); } }
+@keyframes gzO1Arc { 0% { opacity: 1; stroke-dashoffset: 46; } 60% { opacity: 1; stroke-dashoffset: 0; } 100% { opacity: 0; stroke-dashoffset: 0; } }
+@keyframes gzO1Lunge { 0% { transform: translateX(0); } 30% { transform: translateX(3px); } 100% { transform: translateX(0); } }

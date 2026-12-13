@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEW badge — coin haut-droite • guez.io</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='50%25' y='50%25' font-family='system-ui,sans-serif' font-size='20' font-weight='700' text-anchor='middle' dominant-baseline='middle' fill='%23fff'%3EG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0a0a;
+      color: #fff;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: #34d399; }
+
+    .page { max-width: 72rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .page-head { margin-bottom: 2rem; padding-bottom: 1.25rem; border-bottom: 1px solid #27272a; }
+    .page-head h1 { margin: 0 0 0.5rem; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em; }
+    .page-head p { margin: 0; color: #a1a1aa; font-size: 0.9375rem; line-height: 1.55; max-width: 44rem; }
+    .page-head .back { display: inline-block; margin-bottom: 1rem; font-size: 0.8125rem; text-decoration: none; }
+    .page-head .back:hover { text-decoration: underline; }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+      gap: 1rem;
+    }
+    .demo-card {
+      border: 1px solid #27272a;
+      background: #111113;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      min-height: 11.5rem;
+    }
+    .demo-card:hover { border-color: #3f3f46; }
+    .demo-meta { display: flex; align-items: baseline; gap: 0.5rem; }
+    .demo-id { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.08em; color: #10b981; flex-shrink: 0; }
+    .demo-title { margin: 0; font-size: 0.8125rem; font-weight: 600; color: #e4e4e7; line-height: 1.35; }
+    .demo-note { margin: 0; font-size: 0.6875rem; color: #71717a; line-height: 1.4; }
+    .demo-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.75rem 0.5rem 0.75rem;
+      background: rgba(9, 9, 11, 0.65);
+      border: 1px dashed #27272a;
+      min-height: 6.5rem;
+    }
+
+    .demo-wrap { position: relative; display: inline-flex; flex-shrink: 0; }
+    .demo-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      height: 2.5rem;
+      padding: 0 0.7rem;
+      border: 1px solid #3f3f46;
+      background: linear-gradient(180deg, rgba(24, 24, 27, 0.98), rgba(9, 9, 11, 0.98));
+      color: #d4d4d8;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .demo-btn i { font-size: 0.8rem; color: #71717a; }
+
+    /* Toutes les variantes : coin haut-droite du bouton */
+    .demo-wrap .badge {
+      position: absolute;
+      top: -0.5rem;
+      right: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .new-v01 .badge {
+      font-size: 0.5rem; font-weight: 500; letter-spacing: 0.18em;
+      text-transform: uppercase; color: #a1a1aa;
+    }
+
+    .new-v02 .badge {
+      font-size: 0.5rem; font-weight: 500; letter-spacing: 0.14em;
+      text-transform: uppercase; color: #6ee7b7; opacity: 0.85;
+    }
+
+    .new-v03 .badge {
+      font-size: 0.4375rem; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: #042f2e;
+      padding: 0.1rem 0.34rem; background: #34d399; border-radius: 999px;
+    }
+
+    .new-v04 .badge {
+      font-size: 0.4375rem; font-weight: 500; letter-spacing: 0.1em;
+      text-transform: uppercase; color: #6ee7b7;
+      padding: 0.08rem 0.3rem;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 999px; background: rgba(6, 78, 59, 0.3);
+    }
+
+    .new-v05 .badge {
+      font-size: 0.5625rem; font-weight: 400; font-style: italic;
+      letter-spacing: 0.04em; text-transform: lowercase; color: #34d399;
+    }
+
+    .new-v06 .badge {
+      font-size: 0.5rem; font-weight: 500; letter-spacing: 0.12em;
+      text-transform: uppercase; color: #71717a;
+      font-family: ui-monospace, 'Cascadia Code', Menlo, monospace;
+    }
+    .new-v06 .badge::after {
+      content: ''; display: inline-block; width: 1px; height: 0.7em;
+      margin-left: 2px; vertical-align: -0.05em; background: #34d399;
+      animation: v06-blink 1s step-end infinite;
+    }
+    @keyframes v06-blink { 50% { opacity: 0; } }
+
+    .new-v07 .badge {
+      font-size: 0.5rem; font-weight: 500; letter-spacing: 0.16em;
+      text-transform: uppercase; color: #10b981;
+      animation: v07-breathe 2.4s ease-in-out infinite;
+    }
+    @keyframes v07-breathe { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+    .new-v08 .badge {
+      font-size: 0.5rem; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #34d399, #10b981);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    .new-v09 .badge {
+      font-size: 0.5rem; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #52525b 0%, #52525b 38%, #6ee7b7 50%, #52525b 62%, #52525b 100%);
+      background-size: 220% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: v09-shimmer 2.6s ease-in-out infinite;
+    }
+    @keyframes v09-shimmer {
+      0%, 100% { background-position: 120% 0; }
+      50% { background-position: -20% 0; }
+    }
+
+    .new-v10 .badge {
+      font-size: 0.5rem; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; color: #34d399;
+      text-shadow: 0 0 5px rgba(52, 211, 153, 0.45);
+    }
+
+    .new-v11 .badge {
+      font-size: 0.5rem; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: transparent;
+      -webkit-text-stroke: 0.45px rgba(110, 231, 183, 0.9);
+    }
+
+    .new-v12 .badge {
+      width: 0.9rem; height: 0.9rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 50%; border: 1px solid rgba(16, 185, 129, 0.5);
+      background: rgba(6, 78, 59, 0.35);
+      font-size: 0.4375rem; font-weight: 700; color: #6ee7b7; letter-spacing: 0;
+    }
+
+    .new-v13 .badge {
+      display: inline-flex; align-items: center; gap: 0.25rem;
+      font-size: 0.5rem; font-weight: 500; letter-spacing: 0.12em;
+      text-transform: uppercase; color: #d4d4d8;
+    }
+    .new-v13 .badge::before {
+      content: ''; width: 0.3rem; height: 0.3rem; border-radius: 50%;
+      background: #10b981; box-shadow: 0 0 4px rgba(16, 185, 129, 0.45);
+    }
+
+    .new-v14 .badge {
+      font-size: 0.5rem; font-weight: 500; letter-spacing: 0.06em; color: #a1a1aa;
+    }
+    .new-v14 .badge::before { content: '['; color: #52525b; margin-right: 0.12em; }
+    .new-v14 .badge::after { content: ']'; color: #52525b; margin-left: 0.12em; }
+
+    .new-v15 .badge {
+      font-size: 0.5rem; font-weight: 500; letter-spacing: 0.12em;
+      text-transform: uppercase; color: #a1a1aa;
+    }
+    .new-v15 .badge::before { content: '+ '; color: #10b981; }
+
+    .new-v16 .badge {
+      display: inline-flex; align-items: center; gap: 0.22rem;
+      font-size: 0.5rem; font-weight: 500; letter-spacing: 0.12em;
+      text-transform: uppercase; color: #a1a1aa;
+    }
+    .new-v16 .badge i { font-size: 0.4rem; color: #fbbf24; }
+
+    .new-v17 .badge {
+      display: inline-flex; align-items: center; gap: 0.2rem;
+      font-size: 0.5rem; font-weight: 500; letter-spacing: 0.1em;
+      text-transform: uppercase; color: #6ee7b7;
+    }
+    .new-v17 .badge i { font-size: 0.42rem; color: #34d399; }
+
+    .new-v18 .badge {
+      font-size: 0.4375rem; font-weight: 500; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #71717a;
+    }
+
+    .new-v19 .badge {
+      font-size: 0.4375rem; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: #a7f3d0;
+      padding: 0.1rem 0.28rem; background: #18181b; border: 1px solid #3f3f46;
+    }
+
+    .new-v20 .badge {
+      font-size: 0.4375rem; font-weight: 500; letter-spacing: 0.1em;
+      text-transform: uppercase; color: #6ee7b7;
+      padding: 0.08rem 0.28rem;
+      border: 1px dashed rgba(16, 185, 129, 0.4);
+      border-radius: 2px;
+    }
+
+    .pick-hint {
+      margin-top: 2rem;
+      padding: 1rem 1.1rem;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      background: rgba(6, 78, 59, 0.12);
+      font-size: 0.875rem;
+      color: #d4d4d8;
+      line-height: 1.5;
+    }
+    .pick-hint strong { color: #6ee7b7; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="page-head">
+      <a class="back" href="/">← Retour au leaderboard</a>
+      <p class="demo-note" style="margin-top:0.5rem;color:#52525b;">URL : <code>/leaderboard/new-badge-demos</code></p>
+      <h1>NEW — coin haut-droite (20 propositions)</h1>
+      <p>
+        Toutes les variantes sont placées au <strong>coin haut-droite</strong> du bouton
+        <strong>ALL 13 SPECS</strong>. Dis-moi le numéro (#01–#20) ou une combinaison
+        (ex.&nbsp;«&nbsp;#02 + animation de #07&nbsp;»).
+      </p>
+    </header>
+
+    <div class="demo-grid">
+      <article class="demo-card" id="demo-01">
+        <div class="demo-meta"><span class="demo-id">#01</span><h2 class="demo-title">Zinc discret</h2></div>
+        <p class="demo-note">Gris clair, caps espacées, sans animation</p>
+        <div class="demo-stage">
+          <span class="demo-wrap new-v01"><span class="badge">NEW</span><span class="demo-btn"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>ALL 13 SPECS</span></span></span>
+        </div>
+      </article>
+
+      <article class="demo-card" id="demo-02">
+        <div class="demo-meta"><span class="demo-id">#02</span><h2 class="demo-title">Émeraude léger</h2></div>
+        <p class="demo-note">Vert doux, opacité réduite</p>
+        <div class="demo-stage">
+          <span class="demo-wrap new-v02"><span class="badge">NEW</span><span class="demo-btn"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>ALL 13 SPECS</span></span></span>
+        </div>
+      </article>
+
+      <article class="demo-card" id="demo-03">
+        <div class="demo-meta"><span class="demo-id">#03</span><h2 class="demo-title">Pill plein</h2></div>
+        <p class="demo-note">Pastille émeraude remplie</p>
+        <div class="demo-stage">
+          <span class="demo-wrap new-v03"><span class="badge">NEW</span><span class="demo-btn"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>ALL 13 SPECS</span></span></span>
+        </div>
+      </article>
+
+      <article class="demo-card" id="demo-04">
+        <div class="demo-meta"><span class="demo-id">#04</span><h2 class="demo-title">Pill contour</h2></div>
+        <p class="demo-note">Fond sombre, bordure verte</p>
+        <div class="demo-stage">
+          <span class="demo-wrap new-v04"><span class="badge">NEW</span><span class="demo-btn"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>ALL 13 SPECS</span></span></span>
+        </div>
+      </article>
+
+      <article class="demo-card" id="demo-05">
+        <div class="demo-meta"><span class="demo-id">#05</span><h2 class="demo-title">new italique</h2></div>
+        <p class="demo-note">Minuscule, style éditorial</p>
+        <div class="demo-stage">
+          <span class="demo-wrap new-v05"><span class="badge">new</span><span class="demo-btn"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>ALL 13 SPECS</span></span></span>
+        </div>
+      </article>
+
+      <article class="demo-card" id="demo-06">
+        <div class="demo-meta"><span class="demo-id">#06</span><h2 class="demo-title">Monospace + curseur</h2></div>
+        <p class="demo-note">Effet machine à écrire</p>
+        <div class="demo-stage">
+          <span class="demo-wrap new-v06"><span class="badge">NEW</span><span class="demo-btn"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>ALL 13 SPECS</span></span></span>
+        </div>
+      </article>
+
+      <article class="demo-card" id="demo-07">
+        <div class="demo-meta"><span class="demo-id">#07</span><h2 class="demo-title">Respiration</h2></div>
+        <p class="demo-note">Pulse d’opacité lent</p>
+        <div class="demo-stage">
+          <span class="demo-wrap new-v07"><span class="badge">NEW</span><span class="demo-btn"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>ALL 13 SPECS</span></span></span>
+        </div>
+      </article>
+
+      <article class="demo-card" id="demo-08">
+        <div class="demo-meta"><span class="demo-id">#08</span><h2 class="demo-title">Dégradé</h2></div>
+        <p class="demo-note">Texte en dégradé émeraude</p>
+        <div class="demo-stage">
+          <span class="demo-wrap new-v08"><span class="badge">NEW</span><span class="demo-btn"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>ALL 13 SPECS</span></span></span>
+        </div>
+      </article>
+
+      <article class="demo-card" id="demo-09">
+        <div class="demo-meta"><span class="demo-id">#09</span><h2 class="demo-title">Shimmer</h2></div>
+        <p class="demo-note">Reflet lumineux animé</p>
+        <div class="demo-stage">
+          <span class="demo-wrap new-v09"><span class="badge">NEW</span><span class="demo-btn"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>ALL 13 SPECS</span></span></span>
+        </div>
+      </article>
+
+      <article class="demo-card" id="demo-10">
+        <div class="demo-meta"><span class="demo-id">#10</span><h2 class="demo-title">Glow</h2></div>
+        <p class="demo-note">Lueur douce autour du texte</p>
+        <div class="demo-stage">
+          <span class="demo-wrap new-v10"><span class="badge">NEW</span><span class="demo-btn"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>ALL 13 SPECS</span></span></span>
+        </div>
+      </article>
+
+      <article class="demo-card" id="demo-11">
+        <div class="demo-meta"><span class="demo-id">#11</span><h2 class="demo-title">Outline</h2></div>
+        <p class="demo-note">Lettres contourées, creux</p>
+        <div class="demo-stage">
+          <span class="demo-wrap new-v11"><span class="badge">NEW</span><span class="demo-btn"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>ALL 13 SPECS</span></span></span>
+        </div>
+      </article>
+
+      <article class="demo-card" id="demo-12">
+        <div class="demo-meta"><span class="demo-id">#12</span><h2 class="demo-title">N en cercle</h2></div>
+        <p class="demo-note">Une seule lettre en pastille</p>
+        <div class="demo-stage">
+          <span class="demo-wrap new-v12"><span class="badge">N</span><span class="demo-btn"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>ALL 13 SPECS</span></span></span>
+        </div>
+      </article>
+
+      <article class="demo-card" id="demo-13">
+        <div class="demo-meta"><span class="demo-id">#13</span><h2 class="demo-title">Point + NEW</h2></div>
+        <p class="demo-note">Pastille verte avant le texte</p>
+        <div class="demo-stage">
+          <span class="demo-wrap new-v13"><span class="badge">NEW</span><span class="demo-btn"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>ALL 13 SPECS</span></span></span>
+        </div>
+      </article>
+
+      <article class="demo-card" id="demo-14">
+        <div class="demo-meta"><span class="demo-id">#14</span><h2 class="demo-title">[NEW]</h2></div>
+        <p class="demo-note">Crochets discrets</p>
+        <div class="demo-stage">
+          <span class="demo-wrap new-v14"><span class="badge">NEW</span><span class="demo-btn"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>ALL 13 SPECS</span></span></span>
+        </div>
+      </article>
+
+      <article class="demo-card" id="demo-15">
+        <div class="demo-meta"><span class="demo-id">#15</span><h2 class="demo-title">+ NEW</h2></div>
+        <p class="demo-note">Préfixe plus vert</p>
+        <div class="demo-stage">
+          <span class="demo-wrap new-v15"><span class="badge">NEW</span><span class="demo-btn"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>ALL 13 SPECS</span></span></span>
+        </div>
+      </article>
+
+      <article class="demo-card" id="demo-16">
+        <div class="demo-meta"><span class="demo-id">#16</span><h2 class="demo-title">★ NEW</h2></div>
+        <p class="demo-note">Étoile dorée miniature</p>
+        <div class="demo-stage">
+          <span class="demo-wrap new-v16"><span class="badge"><i class="fa-solid fa-star" aria-hidden="true"></i>NEW</span><span class="demo-btn"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>ALL 13 SPECS</span></span></span>
+        </div>
+      </article>
+
+      <article class="demo-card" id="demo-17">
+        <div class="demo-meta"><span class="demo-id">#17</span><h2 class="demo-title">Sparkles</h2></div>
+        <p class="demo-note">Icône ✨ + NEW</p>
+        <div class="demo-stage">
+          <span class="demo-wrap new-v17"><span class="badge"><i class="fa-solid fa-sparkles" aria-hidden="true"></i>NEW</span><span class="demo-btn"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>ALL 13 SPECS</span></span></span>
+        </div>
+      </article>
+
+      <article class="demo-card" id="demo-18">
+        <div class="demo-meta"><span class="demo-id">#18</span><h2 class="demo-title">NOUVEAU</h2></div>
+        <p class="demo-note">Mot complet en français</p>
+        <div class="demo-stage">
+          <span class="demo-wrap new-v18"><span class="badge">NOUVEAU</span><span class="demo-btn"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>ALL 13 SPECS</span></span></span>
+        </div>
+      </article>
+
+      <article class="demo-card" id="demo-19">
+        <div class="demo-meta"><span class="demo-id">#19</span><h2 class="demo-title">Tag carré</h2></div>
+        <p class="demo-note">Fond zinc, bordure fine</p>
+        <div class="demo-stage">
+          <span class="demo-wrap new-v19"><span class="badge">NEW</span><span class="demo-btn"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>ALL 13 SPECS</span></span></span>
+        </div>
+      </article>
+
+      <article class="demo-card" id="demo-20">
+        <div class="demo-meta"><span class="demo-id">#20</span><h2 class="demo-title">Contour pointillé</h2></div>
+        <p class="demo-note">Bordure dashed, sans fond</p>
+        <div class="demo-stage">
+          <span class="demo-wrap new-v20"><span class="badge">NEW</span><span class="demo-btn"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>ALL 13 SPECS</span></span></span>
+        </div>
+      </article>
+    </div>
+
+    <p class="pick-hint">
+      <strong>Comment choisir :</strong> indique le numéro (#01 à #20). Toutes les propositions partagent
+      la même position (coin haut-droite) — seuls le style et l’animation changent.
+    </p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,16 @@
+/* guez.io marquee « Grunt » (créneau 06-12), lot marquee-rotation-20261028 */
+.gz-o2 .gz-ch { animation: gzO2Breath 2.6s ease-in-out infinite; }
+.gz-o2 .gz-o2__legb, .gz-o2 .gz-o2__legf { transform-box: view-box; }
+.gz-o2 .gz-o2__legb { transform-origin: 27px 50px; }
+.gz-o2 .gz-o2__legf { transform-origin: 35px 50px; }
+.gz-o2 .gz-o2__arm { transform-box: view-box; transform-origin: 24px 36px; }
+.gz-o2.is-moving .gz-o2__legf { animation: gzO2Leg .36s ease-in-out infinite alternate; }
+.gz-o2.is-moving .gz-o2__legb { animation: gzO2Leg .36s ease-in-out infinite alternate-reverse; }
+.gz-o2.is-moving .gz-mrail__hop:not(.is-hop) { animation: gzChStep .18s steps(2, jump-none) infinite; }
+.gz-o2.is-swing .gz-o2__arm { animation: gzO2Swing .6s cubic-bezier(.5, 0, .3, 1); }
+.gz-o2.is-swing .gz-o2__mouth, .gz-o2.has-say .gz-o2__mouth { d: path("M38 28h9v3h-9z"); fill: #3a1010; }
+.gz-o2.is-asleep .gz-o2__eye rect:last-child { height: 1px; y: 19px; }
+.gz-o2.is-asleep .gz-ch { animation-duration: 4.4s; }
+@keyframes gzO2Leg { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+@keyframes gzO2Swing { 0% { transform: rotate(0); } 35% { transform: rotate(-28deg); } 60% { transform: rotate(70deg); } 100% { transform: rotate(0); } }
+@keyframes gzO2Breath { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, 1.04); } }

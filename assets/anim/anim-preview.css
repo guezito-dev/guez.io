@@ -1,0 +1,93 @@
+/* 2026-10-24 : preview admin /admin/previews/animations (Piixpal). Copie des styles réels pour la mise en contexte. */
+*, *::before, *::after { box-sizing: border-box; border-radius: 0; }
+html { background: #0a0a0a; }
+body.ap { margin: 0; background: #0a0a0a; color: #e4e4e7; font-family: 'Inter', system-ui, sans-serif; font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+.ap-main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 120px; }
+.ap code { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #d4d4d8; background: #141417; border: 1px solid #1a1a1e; padding: 0 .3rem; }
+.ap-head { padding-bottom: 18px; border-bottom: 1px solid #1a1a1e; }
+.ap-tag { display: inline-block; margin: 0 0 10px; padding: 2px 8px; border: 1px solid #1a1a1e; border-left: 2px solid #ff8000; background: #0e0e10; color: #a1a1aa; font-size: 11.5px; }
+.ap-head h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; color: #f4f4f5; }
+.ap-intro { margin: 8px 0 0; max-width: 62rem; color: #a1a1aa; font-size: 13px; }
+.ap-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.ap-nav a { display: inline-flex; align-items: center; min-height: 30px; padding: 0 10px; border: 1px solid #27272a; color: #f4f4f5; font-size: 12.5px; font-weight: 600; text-decoration: none; }
+.ap-nav a:hover, .ap-nav a:focus-visible { border-color: #ff8000; color: #ff8000; outline: none; }
+.ap-sec { margin-top: 30px; }
+.ap-h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 12px; font-size: 15px; font-weight: 700; color: #f4f4f5; }
+.ap-where { font-size: 12.5px; font-weight: 400; color: #71717a; }
+.ap-k { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 20px; padding: 0 5px; border: 1px solid #27272a; color: #ff8000; font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.ap-card { margin: 0; border: 1px solid #1a1a1e; background: #0e0e10; display: flex; flex-direction: column; min-width: 0; }
+.ap-wide { grid-column: 1 / -1; }
+.ap-cap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 12px; border-bottom: 1px solid #1a1a1e; }
+.ap-t { font-weight: 600; color: #f4f4f5; font-size: 13.5px; }
+.ap-pal { color: #71717a; font-size: 12px; font-family: 'JetBrains Mono', ui-monospace, monospace; }
+.ap-reco { margin-left: auto; padding: 1px 7px; border: 1px solid #ff8000; color: #ff8000; font-size: 11px; font-weight: 600; }
+.ap-stage { position: relative; flex: 1 1 auto; padding: 34px 22px; background: #0a0a0a; min-height: 200px; }
+.ap-note { margin: 0; padding: 10px 12px; border-top: 1px solid #1a1a1e; color: #a1a1aa; font-size: 12.5px; }
+
+/* A : copie de l'écran de chargement /player (server/player-routes.js) */
+.ap-stage--load { display: flex; justify-content: center; align-items: center; padding: 30px 14px; }
+.player-loading-shimmer-card { position: relative; width: 100%; max-width: 28rem; min-width: 0; border: 1px solid #27272a; background: rgba(9, 9, 11, .85); padding: 1.75rem 1.5rem; }
+.player-loading-shimmer-head { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid #27272a; }
+.player-loading-avatar-wrap { width: 3.5rem; height: 3.5rem; flex-shrink: 0; position: relative; overflow: hidden; border: 1px solid #3f3f46; background: #18181b; }
+.player-loading-avatar-shimmer { position: absolute; inset: 0; background: linear-gradient(110deg, #18181b 8%, #27272a 18%, #18181b 33%); background-size: 200% 100%; animation: ap-shimmer 1.6s ease-in-out infinite; }
+.player-loading-shimmer-meta { flex: 1; min-width: 0; overflow: hidden; }
+.player-loading-shimmer-name { font-size: 1.5rem; font-weight: 700; letter-spacing: -.03em; margin: 0; line-height: 1.15; color: #fff; }
+.player-loading-shimmer-realm { margin: .25rem 0 0; font-size: .75rem; color: #71717a; text-transform: capitalize; }
+.ap-load-sprite { flex: 0 0 auto; align-self: center; }
+.player-loading-script-log { min-height: 6.5rem; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .75rem; line-height: 1.7; color: #a1a1aa; overflow-wrap: anywhere; }
+.player-loading-script-line { margin: 0; }
+.player-loading-script-prompt { color: #34d399; }
+.player-loading-script-ok { color: #6ee7b7; }
+.player-loading-script-dim { color: #52525b; }
+.player-loading-script-cursor { display: inline-block; width: .5rem; height: 1em; background: #34d399; vertical-align: -.15em; margin-left: .2rem; animation: ap-blink 1s steps(1) infinite; }
+@keyframes ap-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+@keyframes ap-blink { 50% { opacity: 0; } }
+
+/* B : watchlist vide (server/index.js .wl-empty) */
+.ap-panel { max-width: 30rem; margin: 28px auto 0; border: 1px solid #1a1a1e; background: #0e0e10; }
+.ap-panel__h { display: flex; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid #1a1a1e; font-weight: 600; color: #f0f0f0; font-size: 13px; }
+.ap-panel__h span { color: #5c5c5c; font-weight: 500; font-variant-numeric: tabular-nums; }
+.ap-form { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid #1a1a1e; }
+.ap-input { flex: 1; min-height: 32px; display: flex; align-items: center; padding: 0 10px; border: 1px solid #27272a; background: #0a0a0a; color: #52525b; font-size: 12.5px; }
+.ap-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 12px; border: 1px solid #27272a; color: #f4f4f5; font-size: 12.5px; font-weight: 600; text-decoration: none; background: #0e0e10; }
+.ap-btn--link:hover, .ap-btn--link:focus-visible { border-color: #ff8000; color: #ff8000; outline: none; }
+.wl-empty { margin: 0; padding: 28px 16px; text-align: center; color: #8a8a8a; font-size: 13px; }
+.wl-empty--compact { padding: 22px 12px 26px; text-align: left; }
+
+/* C : /lfg sans résultat (server/availability-routes.js) */
+.ap-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 56px; }
+.ap-chip { padding: 4px 10px; border: 1px solid #27272a; color: #a1a1aa; font-size: 12px; }
+.ap-chip.is-on { border-color: #ff8000; color: #ff8000; }
+.avail-browse-empty-filters { display: none; font-size: .875rem; color: #71717a; margin: 26px 0 1.5rem; }
+.avail-browse-empty-filters.is-visible { display: block; }
+
+/* D : page 404 proposée */
+.ap-404 { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 70px 20px 44px; min-height: 340px; }
+.ap-brand { position: absolute; top: 16px; left: 18px; font-size: 20px; font-weight: 700; letter-spacing: -.05em; color: #fff; text-decoration: none; opacity: .92; }
+.ap-404-code { margin: 0; font-family: 'Rubik', 'Inter', sans-serif; font-weight: 800; font-size: clamp(84px, 16vw, 132px); line-height: 1; letter-spacing: -.02em; color: #f4f4f5; font-variant-numeric: tabular-nums; }
+.ap-404-t { margin: 18px 0 0; font-size: 16px; font-weight: 600; color: #f4f4f5; }
+.ap-404-s { margin: 6px 0 20px; color: #71717a; font-size: 13px; }
+
+/* E : bannière maintenance WCL (server/nav.js .guez-wcl-maint) */
+.ap-stage--wcl { padding: 22px 22px 120px; }
+.guez-wcl-maint { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 14px; padding: 9px 8px 9px 12px; background: #0e0e10; border: 1px solid #1a1a1e; border-left: 2px solid #ff8000; color: #a1a1aa; font-size: 13px; line-height: 1.45; }
+.guez-wcl-maint__ico { flex: 0 0 auto; width: 14px; height: 14px; margin-top: 2px; color: #ff8000; }
+.guez-wcl-maint__ico svg { display: block; width: 14px; height: 14px; }
+.guez-wcl-maint__text { margin: 0; flex: 1 1 auto; min-width: 0; }
+.guez-wcl-maint__text strong { color: #f0f0f0; font-weight: 600; }
+.guez-wcl-maint__close { flex: 0 0 auto; width: 24px; height: 24px; margin: -3px 0 -3px 4px; color: #5c5c5c; font-size: 18px; line-height: 24px; text-align: center; }
+.ap-skel { display: grid; gap: 8px; margin-top: 18px; }
+.ap-skel i { display: block; height: 34px; border: 1px solid #1a1a1e; background: #0e0e10; }
+
+@media (max-width: 767px) {
+  .ap-main { padding: 20px 12px 100px; }
+  .ap-grid { grid-template-columns: minmax(0, 1fr); }
+  .ap-stage { padding: 26px 14px; }
+  .guez-wcl-maint { font-size: 12px; padding: 8px 6px 8px 10px; gap: 8px; }
+  .player-loading-shimmer-card { padding: 1.25rem 1rem; }
+  .ap-404 { padding-top: 84px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-loading-avatar-shimmer, .player-loading-script-cursor { animation: none; }
+}

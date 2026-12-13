@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr" class="dark" data-gz-tab="404">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Page introuvable · guez.io</title>
+  <link rel="icon" href="/icons/themes/classic/favicon.ico?v=20261005m65" sizes="48x48">
+  <link rel="icon" href="/icons/themes/classic/icon.svg?v=20261005m65" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/rubik-latin-var.woff2?v=20261024r" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/fonts/rubik-site.css?v=20261024p">
+  <link rel="stylesheet" href="/assets/anim/guez-scroll.css?v=20261028d">
+  <script src="/assets/anim/guez-scroll.js?v=20261028d" defer></script>
+  <!-- 2026-10-24 : vraie page 404 guez.io (nginx error_page + handler Express final). Bitbug Piixpal (MIT, local), aucun script inline. -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; border-radius: 0; }
+    html, body { margin: 0; background: #0a0a0a; color: #e4e4e7; }
+    body { font-family: 'Rubik Site', 'Rubik', 'Inter', system-ui, sans-serif; font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; min-height: 100vh; display: flex; flex-direction: column; }
+    .nf-top { max-width: 80rem; width: 100%; margin: 0 auto; padding: 24px 16px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .nf-logo { font-size: 30px; font-weight: 700; letter-spacing: -.05em; color: #fff; text-decoration: none; line-height: 1.1; }
+    .nf-back { color: #a1a1aa; font-size: 14px; text-decoration: none; }
+    .nf-back:hover, .nf-back:focus-visible { color: #fff; outline: none; }
+    .nf-main { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; padding: 48px 16px 72px; }
+    .nf-card { width: 100%; max-width: 30rem; padding: 64px 28px 32px; background: #0e0e10; border: 1px solid #1a1a1e; border-top: 2px solid #ff8000; text-align: center; }
+    .nf-code { display: inline-block; margin: 0; font-weight: 800; font-size: clamp(84px, 18vw, 132px); line-height: 1; letter-spacing: -.02em; color: #f4f4f5; font-variant-numeric: tabular-nums; }
+    .nf-title { margin: 20px 0 0; font-size: 18px; font-weight: 700; color: #f4f4f5; }
+    .nf-sub { margin: 6px 0 0; color: #71717a; font-size: 13px; }
+    .nf-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 24px; }
+    .nf-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px; border: 1px solid #27272a; background: #0a0a0a; color: #f4f4f5; font-size: 13px; font-weight: 600; text-decoration: none; }
+    .nf-btn--main { border-color: #ff8000; color: #ff8000; }
+    .nf-btn:hover, .nf-btn:focus-visible { border-color: #ff8000; color: #ff8000; outline: none; }
+    .nf-foot { padding: 0 16px 28px; text-align: center; color: #52525b; font-size: 12px; }
+    @media (max-width: 767px) {
+      .nf-top { padding-top: 16px; }
+      .nf-logo { font-size: 24px; }
+      .nf-main { padding: 32px 12px 56px; }
+      .nf-card { padding: 72px 18px 26px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nf-top">
+    <a href="/" class="nf-logo">guez.io</a>
+    <a href="/" class="nf-back">← Retour au site</a>
+  </header>
+  <main class="nf-main">
+    <section class="nf-card" aria-labelledby="nf-title">
+      <p class="nf-code" id="nf-code" data-piix="bitbug" data-piix-hue="-60">404</p>
+      <h1 class="nf-title" id="nf-title">Cette page n'existe pas.</h1>
+      <p class="nf-sub">Le lien est peut-être ancien, ou la page a changé d'adresse.</p>
+      <div class="nf-actions">
+        <a href="/" class="nf-btn nf-btn--main">Classement M+</a>
+        <a href="/watchlist" class="nf-btn">Watchlist</a>
+        <a href="/lfg" class="nf-btn">LFG</a>
+      </div>
+    </section>
+  </main>
+  <p class="nf-foot">guez.io · Mythic+ FR</p>
+  <script src="/assets/anim/guez-anim.js?v=20261024a" defer></script>
+</body>
+</html>

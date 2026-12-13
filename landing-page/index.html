@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>guez.io French Mythic+ tools for competitive players</title>
+  <meta name="description" content="French Mythic+ leaderboards, private watchlist, favorites tracking, player profiles, and since-last-visit summaries. Free account.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='50%25' y='50%25' font-family='system-ui' font-size='20' font-weight='700' text-anchor='middle' dominant-baseline='middle' fill='%23fff'%3EG%3C/text%3E%3C/svg%3E">
+  <!-- LANDING_LANG_BEGIN -->
+  <script>window.__GUEZ_LANDING_LANG__ = null;</script>
+  <!-- LANDING_LANG_END -->
+  <script src="/landing-i18n.js" defer></script>
+  <style>
+    :root {
+      --emerald: #10b981;
+      --amber: #fbbf24;
+      --bg: #050505;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: #fafafa;
+      overflow-x: hidden;
+    }
+
+    /* Hero mesh */
+    .hero-mesh {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.45;
+      animation: float 14s ease-in-out infinite;
+    }
+    .orb-1 { width: 420px; height: 420px; background: #065f46; top: -120px; left: -80px; }
+    .orb-2 { width: 360px; height: 360px; background: #134e4a; top: 20%; right: -100px; animation-delay: -4s; }
+    .orb-3 { width: 280px; height: 280px; background: #78350f; bottom: 10%; left: 30%; animation-delay: -8s; opacity: 0.25; }
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(24px, -18px) scale(1.06); }
+    }
+
+    .hero-grid {
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black, transparent);
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    /* Browser / video frame */
+    .media-frame {
+      border: 1px solid #27272a;
+      background: #0a0a0a;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.65), 0 0 0 1px rgba(16,185,129,0.08);
+    }
+    .media-chrome {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      background: #111;
+      border-bottom: 1px solid #27272a;
+    }
+    .chrome-mark {
+      width: 3px;
+      height: 14px;
+      background: #3f3f46;
+      flex-shrink: 0;
+    }
+    .media-url {
+      flex: 1;
+      margin-left: 8px;
+      font-size: 11px;
+      color: #71717a;
+      font-family: ui-monospace, monospace;
+      truncate: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    /* Animated demos inside frames */
+    .demo-viewport {
+      aspect-ratio: 16 / 10;
+      position: relative;
+      overflow: hidden;
+      background: #0a0a0a;
+    }
+    .demo-slide {
+      position: absolute;
+      inset: 0;
+      padding: 1.25rem;
+      opacity: 0;
+      animation: demoCycle 12s infinite;
+    }
+    .demo-slide:nth-child(1) { animation-delay: 0s; }
+    .demo-slide:nth-child(2) { animation-delay: 4s; }
+    .demo-slide:nth-child(3) { animation-delay: 8s; }
+    @keyframes demoCycle {
+      0%, 26% { opacity: 1; }
+      33%, 100% { opacity: 0; }
+    }
+
+    .scanline {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(transparent 50%, rgba(0,0,0,0.03) 50%);
+      background-size: 100% 4px;
+      pointer-events: none;
+      opacity: 0.4;
+    }
+
+    .rank-gain-demo {
+      display: inline-flex;
+      padding: 0.1rem 0.3rem;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: #fef3c7;
+      background: rgba(120,53,15,0.5);
+      border: 1px solid rgba(251,191,36,0.45);
+    }
+
+    .spec-icon {
+      width: 28px;
+      height: 28px;
+      border: 1px solid #3f3f46;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .spec-icon.active {
+      border-color: var(--guez-accent);
+      box-shadow: 0 0 12px rgb(var(--guez-accent-rgb) / 0.25);
+    }
+    .spec-cycle .spec-icon:nth-child(1) { animation: specPulse 7s infinite 0s; }
+    .spec-cycle .spec-icon:nth-child(2) { animation: specPulse 7s infinite 1s; }
+    .spec-cycle .spec-icon:nth-child(3) { animation: specPulse 7s infinite 2s; }
+    .spec-cycle .spec-icon:nth-child(4) { animation: specPulse 7s infinite 3s; }
+    .spec-cycle .spec-icon:nth-child(5) { animation: specPulse 7s infinite 4s; }
+    .spec-cycle .spec-icon:nth-child(6) { animation: specPulse 7s infinite 5s; }
+    .spec-cycle .spec-icon:nth-child(7) { animation: specPulse 7s infinite 6s; }
+    @keyframes specPulse {
+      0%, 12% { border-color: var(--emerald); transform: scale(1.08); }
+      14%, 100% { border-color: #3f3f46; transform: scale(1); }
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 2rem;
+      animation: marquee 28s linear infinite;
+      width: max-content;
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .cta-glow {
+      position: relative;
+    }
+    .cta-glow::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: inherit;
+      background: linear-gradient(135deg, #10b981, #34d399, #059669);
+      opacity: 0.5;
+      filter: blur(8px);
+      z-index: -1;
+      animation: ctaPulse 3s ease-in-out infinite;
+    }
+    @keyframes ctaPulse {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 0.65; }
+    }
+
+    .stat-counter {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .feature-card:hover {
+      border-color: rgb(var(--guez-accent-rgb) / 0.35);
+      transform: translateY(-2px);
+    }
+    .feature-card {
+      transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+    }
+
+    .feature-mark {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.6875rem;
+      letter-spacing: 0.14em;
+      color: #52525b;
+      margin-bottom: 1.25rem;
+    }
+    .feature-mark span { color: #10b981; }
+    .feature-mark::after {
+      content: '';
+      display: block;
+      width: 1.75rem;
+      height: 1px;
+      background: linear-gradient(90deg, #10b981, transparent);
+      margin-top: 0.625rem;
+    }
+
+    .list-mark {
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      background: #10b981;
+      margin-right: 0.625rem;
+      vertical-align: 2px;
+      flex-shrink: 0;
+    }
+    .demo-list li {
+      display: flex;
+      align-items: baseline;
+    }
+
+    .link-out {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.375rem;
+      height: 1.125rem;
+      padding: 0 0.2rem;
+      font-size: 0.5rem;
+      font-family: ui-monospace, monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #52525b;
+      border: 1px solid #3f3f46;
+      line-height: 1;
+    }
+
+    .chip-dot {
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      background: #fbbf24;
+      margin-right: 0.375rem;
+      vertical-align: 1px;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      background: #10b981;
+      flex-shrink: 0;
+    }
+
+    .marquee-sep {
+      color: #3f3f46;
+      font-weight: 300;
+      user-select: none;
+    }
+
+    .board-pick {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      padding: 2px;
+      border: 1px solid #3f3f46;
+      flex-shrink: 0;
+    }
+    .board-pick img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .board-pick.is-active {
+      border-color: var(--guez-accent);
+      background: rgba(6, 95, 70, 0.35);
+    }
+
+    .roadmap-banner {
+      border: 1px solid #27272a;
+      background: linear-gradient(135deg, rgba(24, 24, 27, 0.9), rgba(9, 9, 11, 0.95));
+    }
+  </style>
+  <link rel="stylesheet" href="/assets/tailwind.css?v=20261007accent">
+</head>
+<body>
+  <!-- Nav -->
+  <header class="fixed top-0 inset-x-0 z-50 border-b border-zinc-800/80 bg-[#050505]/80 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <a href="/" class="text-2xl font-bold tracking-tighter hover:opacity-90">guez.io</a>
+      <nav class="hidden sm:flex items-center gap-6 text-sm text-zinc-400">
+        <a href="#features" class="hover:text-accent transition-colors" data-i18n="nav.features">Features</a>
+        <a href="#demos" class="hover:text-accent transition-colors" data-i18n="nav.demos">Demos</a>
+        <a href="/leaderboard" class="hover:text-accent transition-colors" data-i18n="nav.leaderboard">Leaderboard</a>
+      </nav>
+      <div class="flex items-center gap-3">
+        <!-- LANDING_AUTH_BEGIN -->
+        <a href="/login" class="text-sm text-zinc-400 hover:text-white hidden sm:inline" data-i18n="nav.login">Log in</a>
+        <a href="/register" class="text-sm bg-accent-strong hover:bg-accent px-4 py-2 font-medium transition-colors text-zinc-950" data-i18n="nav.signup">Sign up</a>
+        <!-- LANDING_AUTH_END -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="relative min-h-screen flex items-center pt-14 overflow-hidden">
+    <div class="hero-mesh">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="hero-grid absolute inset-0"></div>
+    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-20 lg:py-28 w-full">
+      <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+        <div>
+          <p class="reveal text-emerald-400 text-sm font-medium tracking-wide uppercase mb-4" data-i18n="hero.eyebrow">French Mythic+ • Season MN-1</p>
+          <h1 class="reveal reveal-delay-1 text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08] mb-6" data-i18n-html="hero.title">
+            Track FR rankings.<br>
+            <span class="text-zinc-400">Watch your roster.</span><br>
+            <span class="text-emerald-400/90">Never miss a rank up.</span>
+          </h1>
+          <p class="reveal reveal-delay-2 text-zinc-400 text-lg leading-relaxed mb-8 max-w-xl" data-i18n="hero.desc">
+            guez.io combines hourly French leaderboards for 12 meta specs, a private character watchlist, favorite-player tracking, and rich player profile pages, built for the competitive M+ community.
+          </p>
+          <div class="reveal reveal-delay-3 flex flex-wrap gap-4">
+            <a href="/leaderboard" class="cta-glow inline-flex items-center gap-2 bg-accent-strong hover:bg-accent px-6 py-3 font-semibold transition-colors text-zinc-950" data-i18n="hero.cta.leaderboards">
+              Open leaderboards
+            </a>
+            <a href="/register" class="inline-flex items-center gap-2 border border-zinc-700 hover:border-accent px-6 py-3 text-zinc-300 hover:text-white transition-colors" data-i18n="hero.cta.account">
+              Create free account
+            </a>
+          </div>
+          <div class="reveal reveal-delay-3 mt-10 flex flex-wrap gap-8 text-sm">
+            <div><span class="stat-counter text-2xl font-bold text-white">12</span><br><span class="text-zinc-500" data-i18n="hero.stat.boards">spec boards</span></div>
+            <div><span class="stat-counter text-2xl font-bold text-white">1h</span><br><span class="text-zinc-500" data-i18n="hero.stat.refresh">refresh cycle</span></div>
+            <div><span class="stat-counter text-2xl font-bold text-white">Free</span><br><span class="text-zinc-500" data-i18n="hero.stat.free">watchlist &amp; favorites</span></div>
+          </div>
+        </div>
+
+        <!-- Hero video-style demo -->
+        <div class="reveal reveal-delay-2">
+          <div class="media-frame">
+            <div class="media-chrome">
+              <span class="chrome-mark" aria-hidden="true"></span>
+              <span class="media-url" data-i18n="hero.demo.url">guez.io / French Mythic+ leaderboards</span>
+            </div>
+            <div class="demo-viewport">
+              <div class="scanline"></div>
+              <div class="demo-slide">
+                <div class="flex gap-1 mb-3 spec-cycle">
+                  <img src="https://assets-ng.maxroll.gg/images/wow/build-guides/class-icons/druid-guardian-class-icon.webp" class="spec-icon rounded-sm" alt="">
+                  <img src="https://assets-ng.maxroll.gg/images/wow/build-guides/class-icons/monk-mistweaver-class-icon.webp" class="spec-icon rounded-sm" alt="">
+                  <img src="https://assets-ng.maxroll.gg/images/wow/build-guides/class-icons/demon-hunter-devourer-class-icon.webp" class="spec-icon rounded-sm" alt="">
+                  <img src="https://assets-ng.maxroll.gg/images/wow/build-guides/class-icons/death-knight-unholy-class-icon.webp" class="spec-icon rounded-sm" alt="">
+                  <img src="https://assets-ng.maxroll.gg/images/wow/build-guides/class-icons/evoker-augmentation-class-icon.webp" class="spec-icon rounded-sm" alt="">
+                  <img src="https://assets-ng.maxroll.gg/images/wow/build-guides/class-icons/warlock-demonology-class-icon.webp" class="spec-icon rounded-sm" alt="">
+                  <img src="https://assets-ng.maxroll.gg/images/wow/build-guides/class-icons/monk-brewmaster-class-icon.webp" class="spec-icon rounded-sm" alt="">
+                </div>
+                <div class="text-xs text-zinc-500 mb-2" data-i18n="hero.demo.cols">FR Rank • EU Rank • Score • 24h Gain</div>
+                <div class="space-y-2 text-sm">
+                  <div class="flex items-center gap-3 py-2 px-2 bg-emerald-950/30 border border-emerald-900/30 rounded-sm">
+                    <span class="text-emerald-400/80 font-bold w-16 text-right">#12</span>
+                    <span class="rank-gain-demo">+3</span>
+                    <span class="flex-1 font-medium">Player</span>
+                    <span class="font-mono text-emerald-300">3842.1</span>
+                    <span class="text-emerald-400 font-bold">+18</span>
+                  </div>
+                  <div class="flex items-center gap-3 py-2 px-2 border border-zinc-800 rounded-sm opacity-70">
+                    <span class="text-emerald-400/80 font-bold w-16 text-right">#13</span>
+                    <span class="w-8"></span>
+                    <span class="flex-1">Player Two</span>
+                    <span class="font-mono text-zinc-400">3820.5</span>
+                    <span class="text-zinc-500">0</span>
+                  </div>
+                </div>
+              </div>
+              <div class="demo-slide">
+                <div class="text-xs text-emerald-400 font-medium mb-2" data-i18n="hero.demo.since">Since your last visit</div>
+                <div class="p-3 border border-emerald-900/40 bg-emerald-950/20 rounded-sm text-sm text-zinc-300 mb-3">
+                  <ul class="space-y-1 list-disc list-inside text-xs">
+                    <li data-i18n="hero.demo.since.rank">Rank ups: Player +2 ranks (#18 to #16)</li>
+                    <li data-i18n="hero.demo.since.fav">Favorites: Player Two +12.4 pts</li>
+                  </ul>
+                </div>
+                <div class="flex gap-2 flex-wrap">
+                  <span class="text-xs px-2 py-1 border border-amber-500/40 text-amber-400"><span class="chip-dot" aria-hidden="true"></span><span data-i18n="hero.demo.chip.fav">Favorites bar</span></span>
+                  <span class="text-xs px-2 py-1 border border-zinc-700 text-zinc-400" data-i18n="hero.demo.chip.filter">Show favorites only</span>
+                </div>
+              </div>
+              <div class="demo-slide">
+                <div class="text-xs text-zinc-500 mb-2" data-i18n="hero.demo.keys.title">Recent Keys, Watchlist</div>
+                <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                  <div class="p-2 border border-zinc-800 rounded-sm"><div class="text-emerald-400 font-bold">+21</div><div class="text-zinc-500">MT</div></div>
+                  <div class="p-2 border border-zinc-800 rounded-sm"><div class="text-emerald-400 font-bold">+20</div><div class="text-zinc-500">SEAT</div></div>
+                  <div class="p-2 border border-zinc-800 rounded-sm"><div class="text-emerald-400 font-bold">+19</div><div class="text-zinc-500">AA</div></div>
+                </div>
+                <p class="text-[10px] text-zinc-600 mt-3" data-i18n="hero.demo.keys.footer">Private • Refreshed every 15 min • Raider.io links</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Spec marquee (12 boards — duplicated for seamless scroll) -->
+  <section class="py-8 border-y border-zinc-800/80 overflow-hidden bg-zinc-950/50">
+    <div class="marquee-track text-sm text-zinc-500 uppercase tracking-widest" data-i18n-html="marquee.specs" aria-label="Tracked specs">
+      <span>Druid Guardian</span><span class="marquee-sep">/</span><span>Monk Mistweaver</span><span class="marquee-sep">/</span><span>DH Devourer</span><span class="marquee-sep">/</span><span>DK Unholy</span><span class="marquee-sep">/</span><span>Evoker Aug</span><span class="marquee-sep">/</span><span>Monk Brewmaster</span><span class="marquee-sep">/</span><span>Shaman Resto</span><span class="marquee-sep">/</span><span>Warrior</span><span class="marquee-sep">/</span><span>Druid Feral</span><span class="marquee-sep">/</span><span>Rogue</span><span class="marquee-sep">/</span><span>Hunter</span><span class="marquee-sep">/</span><span>Paladin Ret</span><span class="marquee-sep">/</span>
+      <span>Druid Guardian</span><span class="marquee-sep">/</span><span>Monk Mistweaver</span><span class="marquee-sep">/</span><span>DH Devourer</span><span class="marquee-sep">/</span><span>DK Unholy</span><span class="marquee-sep">/</span><span>Evoker Aug</span><span class="marquee-sep">/</span><span>Monk Brewmaster</span><span class="marquee-sep">/</span><span>Shaman Resto</span><span class="marquee-sep">/</span><span>Warrior</span><span class="marquee-sep">/</span><span>Druid Feral</span><span class="marquee-sep">/</span><span>Rogue</span><span class="marquee-sep">/</span><span>Hunter</span><span class="marquee-sep">/</span><span>Paladin Ret</span><span class="marquee-sep">/</span>
+    </div>
+  </section>
+
+  <!-- Features grid -->
+  <section id="features" class="py-24 lg:py-32">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-16 reveal">
+        <h2 class="text-3xl sm:text-4xl font-bold mb-4" data-i18n="features.title">Everything in one place</h2>
+        <p class="text-zinc-400 max-w-2xl mx-auto" data-i18n="features.subtitle">Public leaderboards for the community. Private tools when you sign up.</p>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <article class="feature-card reveal border border-zinc-800 bg-zinc-900/40 p-6">
+          <div class="feature-mark" aria-hidden="true"><span>01</span> / 06</div>
+          <h3 class="font-semibold text-lg mb-2" data-i18n="features.1.title">FR leaderboards</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed" data-i18n-html="features.1.desc">Top 50 French players across 12 specs. FR &amp; EU rank, Rio score colors, 24h point gains, rank-up highlights.</p>
+        </article>
+        <article class="feature-card reveal reveal-delay-1 border border-zinc-800 bg-zinc-900/40 p-6">
+          <div class="feature-mark" aria-hidden="true"><span>02</span> / 06</div>
+          <h3 class="font-semibold text-lg mb-2" data-i18n="features.2.title">Progress tab</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed" data-i18n="features.2.desc">Top Rank Gains and Top Point Gains since the 8am reset. Spot who's climbing fast.</p>
+        </article>
+        <article class="feature-card reveal reveal-delay-2 border border-zinc-800 bg-zinc-900/40 p-6">
+          <div class="feature-mark" aria-hidden="true"><span>03</span> / 06</div>
+          <h3 class="font-semibold text-lg mb-2" data-i18n="features.3.title">Favorites</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed" data-i18n="features.3.desc">Star up to 20 players per account. Filter the board to favorites only. Per-board favorite buttons on player pages.</p>
+        </article>
+        <article class="feature-card reveal border border-zinc-800 bg-zinc-900/40 p-6">
+          <div class="feature-mark" aria-hidden="true"><span>04</span> / 06</div>
+          <h3 class="font-semibold text-lg mb-2" data-i18n="features.4.title">Since your last visit</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed" data-i18n="features.4.desc">Summary of favorite score/rank changes and new watchlist keys since your previous session. Dismissible until the next rank up.</p>
+        </article>
+        <article class="feature-card reveal reveal-delay-1 border border-zinc-800 bg-zinc-900/40 p-6">
+          <div class="feature-mark" aria-hidden="true"><span>05</span> / 06</div>
+          <h3 class="font-semibold text-lg mb-2" data-i18n="features.5.title">Private watchlist</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed" data-i18n="features.5.desc">Track any EU character's timed keys (last 20 days). Filter by character. Rio &amp; WCL links per run. Refreshed every 15 minutes.</p>
+        </article>
+        <article class="feature-card reveal reveal-delay-2 border border-zinc-800 bg-zinc-900/40 p-6">
+          <div class="feature-mark" aria-hidden="true"><span>06</span> / 06</div>
+          <h3 class="font-semibold text-lg mb-2" data-i18n="features.6.title">Player profiles</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed" data-i18n-html="features.6.desc">Dedicated <code class="text-emerald-400/80">/player</code> pages with M+ score, guez.io board ranks, recent keys, Rio &amp; WCL, linked from every leaderboard name.</p>
+        </article>
+      </div>
+
+      <p class="mt-10 reveal roadmap-banner px-5 py-4 sm:px-6 text-sm sm:text-base text-zinc-400 text-center" data-i18n="features.roadmap">New features are coming soon</p>
+    </div>
+  </section>
+
+  <!-- Demo sections with video-style frames -->
+  <section id="demos" class="py-24 bg-zinc-950/40 border-t border-zinc-800/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-24">
+      <!-- Demo 1 -->
+      <div class="grid lg:grid-cols-2 gap-10 items-center reveal">
+        <div>
+          <span class="text-xs uppercase tracking-wider text-emerald-500 font-medium" data-i18n="demo1.tag">Public</span>
+          <h2 class="text-2xl sm:text-3xl font-bold mt-2 mb-4" data-i18n="demo1.title">Hourly French leaderboards</h2>
+          <p class="text-zinc-400 leading-relaxed mb-6" data-i18n="demo1.desc">Switch between 12 spec boards with a single click. Search players, compare FR vs EU rank, and jump to Raider.io or Warcraft Logs with spec-aware WCL links.</p>
+          <ul class="demo-list text-sm text-zinc-500 space-y-2">
+            <li><span class="list-mark" aria-hidden="true"></span><span data-i18n="demo1.li1">Rank-up badge (+N) and row highlight</span></li>
+            <li><span class="list-mark" aria-hidden="true"></span><span data-i18n="demo1.li2">Rio score tier colors</span></li>
+            <li><span class="list-mark" aria-hidden="true"></span><span data-i18n="demo1.li3">Mobile-friendly card layout</span></li>
+          </ul>
+        </div>
+        <div class="media-frame">
+          <div class="media-chrome">
+            <span class="chrome-mark" aria-hidden="true"></span>
+            <span class="media-url">guez.io/leaderboard</span>
+          </div>
+          <div class="demo-viewport p-4 relative">
+            <div class="scanline"></div>
+            <div class="flex flex-wrap gap-1 mb-3" role="img" aria-label="Spec board selector, 12 boards">
+              <span class="board-pick is-active" title="Druid Guardian"><img src="https://assets-ng.maxroll.gg/images/wow/build-guides/class-icons/druid-guardian-class-icon.webp" alt=""></span>
+              <span class="board-pick" title="Monk Mistweaver"><img src="https://assets-ng.maxroll.gg/images/wow/build-guides/class-icons/monk-mistweaver-class-icon.webp" alt=""></span>
+              <span class="board-pick" title="DH Devourer"><img src="https://assets-ng.maxroll.gg/images/wow/build-guides/class-icons/demon-hunter-devourer-class-icon.webp" alt=""></span>
+              <span class="board-pick" title="DK Unholy"><img src="https://assets-ng.maxroll.gg/images/wow/build-guides/class-icons/death-knight-unholy-class-icon.webp" alt=""></span>
+              <span class="board-pick" title="Evoker Augmentation"><img src="https://assets-ng.maxroll.gg/images/wow/build-guides/class-icons/evoker-augmentation-class-icon.webp" alt=""></span>
+              <span class="board-pick" title="Monk Brewmaster"><img src="https://assets-ng.maxroll.gg/images/wow/build-guides/class-icons/monk-brewmaster-class-icon.webp" alt=""></span>
+              <span class="board-pick" title="Shaman Restoration"><img src="https://assets-ng.maxroll.gg/images/wow/build-guides/class-icons/shaman-restoration-class-icon.webp" alt=""></span>
+              <span class="board-pick" title="Warrior"><img src="https://wow.zamimg.com/images/wow/icons/large/class_warrior.jpg" class="rounded-sm" alt=""></span>
+              <span class="board-pick" title="Rogue"><img src="https://wow.zamimg.com/images/wow/icons/large/class_rogue.jpg" class="rounded-sm" alt=""></span>
+              <span class="board-pick" title="Hunter"><img src="https://wow.zamimg.com/images/wow/icons/large/class_hunter.jpg" class="rounded-sm" alt=""></span>
+            </div>
+            <div class="text-[10px] text-zinc-500 uppercase mb-2 tracking-wide" data-i18n="demo1.preview">Top Point Gains</div>
+            <div class="space-y-2">
+              <div class="flex items-center gap-3 p-2 border border-emerald-900/40 bg-zinc-900/80 text-xs">
+                <span class="text-emerald-400 font-bold text-lg">+24</span>
+                <span class="flex-1">Player</span>
+                <span class="text-zinc-500">Demo Realm</span>
+              </div>
+              <div class="flex items-center gap-3 p-2 border border-zinc-800 bg-zinc-900/50 text-xs opacity-80">
+                <span class="text-emerald-400 font-bold text-lg">+18</span>
+                <span class="flex-1">Player Two</span>
+                <span class="text-zinc-500">Example Realm</span>
+              </div>
+            </div>
+            <div class="absolute bottom-4 right-4 text-[10px] text-zinc-600 flex items-center gap-1.5 uppercase tracking-wider">
+              <span class="live-dot" aria-hidden="true"></span> <span data-i18n="demo1.live">Preview</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Demo 2 -->
+      <div class="grid lg:grid-cols-2 gap-10 items-center reveal">
+        <div class="lg:order-2">
+          <span class="text-xs uppercase tracking-wider text-emerald-500 font-medium" data-i18n="demo2.tag">Account</span>
+          <h2 class="text-2xl sm:text-3xl font-bold mt-2 mb-4" data-i18n="demo2.title">Your private watchlist</h2>
+          <p class="text-zinc-400 leading-relaxed mb-6" data-i18n="demo2.desc">Add any Raider.io character (name + realm slug). See recent timed keys in the same format as the public boards. Onboarding guides you through profile setup after your first character.</p>
+          <a href="/register" class="inline-flex items-center gap-2 text-emerald-400 hover:text-accent text-sm font-medium" data-i18n="demo2.cta">
+            Start your watchlist
+          </a>
+        </div>
+        <div class="media-frame lg:order-1">
+          <div class="media-chrome">
+            <span class="chrome-mark" aria-hidden="true"></span>
+            <span class="media-url">guez.io/watchlist</span>
+          </div>
+          <div class="demo-viewport p-4">
+            <div class="text-sm font-semibold mb-3" data-i18n="demo2.watchlist">Watchlist</div>
+            <div class="flex gap-2 mb-4">
+              <span class="text-xs px-2 py-1 border border-zinc-700 rounded-sm text-zinc-400" data-i18n="demo2.filter.all">All</span>
+              <span class="text-xs px-2 py-1 border border-emerald-600 bg-emerald-950/30 rounded-sm text-emerald-400">Player</span>
+            </div>
+            <table class="w-full text-xs">
+              <thead>
+                <tr class="text-zinc-500 border-b border-zinc-800">
+                  <th class="py-1 text-left font-normal" data-i18n="demo.table.dungeon">Dungeon</th>
+                  <th class="py-1 text-center font-normal" data-i18n="demo.table.time">Time</th>
+                  <th class="py-1 text-center font-normal" data-i18n="demo.table.left">Left</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-zinc-800/50">
+                  <td class="py-2">
+                    <div class="flex items-center gap-1.5">
+                      <img src="https://cdn.raiderio.net/images/wow/icons/large/inv_achievement_dungeon_magistersterrace.jpg" class="w-5 h-5 rounded" alt="">
+                      <span class="font-medium text-zinc-300">MT</span>
+                      <span class="text-emerald-400 font-semibold">+21</span>
+                    </div>
+                  </td>
+                  <td class="py-2 text-center font-mono text-zinc-400">28:14</td>
+                  <td class="py-2 text-center text-emerald-400/80">+1:56</td>
+                </tr>
+                <tr class="border-b border-zinc-800/50">
+                  <td class="py-2">
+                    <div class="flex items-center gap-1.5">
+                      <img src="https://cdn.raiderio.net/images/wow/icons/large/achievement_boss_triumvirate_darknaaru.jpg" class="w-5 h-5 rounded" alt="">
+                      <span class="font-medium text-zinc-300">SEAT</span>
+                      <span class="text-emerald-400 font-semibold">+20</span>
+                    </div>
+                  </td>
+                  <td class="py-2 text-center font-mono text-zinc-400">29:02</td>
+                  <td class="py-2 text-center text-emerald-400/80">+6:12</td>
+                </tr>
+                <tr>
+                  <td class="py-2">
+                    <div class="flex items-center gap-1.5">
+                      <img src="https://cdn.raiderio.net/images/wow/icons/large/achievement_dungeon_dragonacademy.jpg" class="w-5 h-5 rounded" alt="">
+                      <span class="font-medium text-zinc-300">AA</span>
+                      <span class="text-emerald-400 font-semibold">+19</span>
+                    </div>
+                  </td>
+                  <td class="py-2 text-center font-mono text-zinc-400">31:07</td>
+                  <td class="py-2 text-center text-emerald-400/80">+0:55</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Demo 3 -->
+      <div class="grid lg:grid-cols-2 gap-10 items-center reveal">
+        <div>
+          <span class="text-xs uppercase tracking-wider text-emerald-500 font-medium" data-i18n="demo3.tag">Profiles</span>
+          <h2 class="text-2xl sm:text-3xl font-bold mt-2 mb-4" data-i18n="demo3.title">Player pages &amp; your account</h2>
+          <p class="text-zinc-400 leading-relaxed mb-6" data-i18n="demo3.desc">Every leaderboard name links to a rich player page. Your account gets an avatar in the header, optional social links (X, Discord, Twitch), and password recovery email.</p>
+        </div>
+        <div class="media-frame">
+          <div class="media-chrome">
+            <span class="chrome-mark" aria-hidden="true"></span>
+            <span class="media-url">guez.io/player/demo-realm/Player</span>
+          </div>
+          <div class="demo-viewport p-4">
+            <div class="flex justify-between items-start mb-4">
+              <div>
+                <div class="text-xl font-bold text-emerald-400/90">Player</div>
+                <div class="text-xs text-zinc-500">Demo Realm • Monk Brewmaster</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] text-zinc-500" data-i18n="demo3.score">M+ SCORE</div>
+                <div class="font-mono text-2xl font-bold text-amber-300">3912.4</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mb-3">
+              <div class="p-2 border border-zinc-800 text-center"><div class="text-lg font-bold text-emerald-400/80">#4</div><div class="text-[10px] text-zinc-500">Monk Brew FR</div></div>
+              <div class="p-2 border border-zinc-800 text-center"><div class="text-lg font-bold text-violet-400/80">#89</div><div class="text-[10px] text-zinc-500">EU</div></div>
+            </div>
+            <div class="text-[10px] text-zinc-500 uppercase mb-2 tracking-wide" data-i18n="demo3.recent">Recent timed keys</div>
+            <table class="w-full text-xs">
+              <thead>
+                <tr class="text-zinc-500 border-b border-zinc-800">
+                  <th class="py-1 text-left font-normal" data-i18n="demo.table.dungeon">Dungeon</th>
+                  <th class="py-1 text-center font-normal" data-i18n="demo.table.time">Time</th>
+                  <th class="py-1 text-center font-normal" data-i18n="demo.table.left">Left</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-zinc-800/50">
+                  <td class="py-2">
+                    <div class="flex items-center gap-1.5">
+                      <img src="https://cdn.raiderio.net/images/wow/icons/large/inv_achievement_dungeon_magistersterrace.jpg" class="w-5 h-5 rounded" alt="">
+                      <span class="font-medium text-zinc-300">MT</span>
+                      <span class="text-emerald-400 font-semibold">+21</span>
+                    </div>
+                  </td>
+                  <td class="py-2 text-center font-mono text-zinc-400">32:04</td>
+                  <td class="py-2 text-center text-emerald-400/80">+1:56</td>
+                </tr>
+                <tr class="border-b border-zinc-800/50">
+                  <td class="py-2">
+                    <div class="flex items-center gap-1.5">
+                      <img src="https://cdn.raiderio.net/images/wow/icons/large/achievement_boss_triumvirate_darknaaru.jpg" class="w-5 h-5 rounded" alt="">
+                      <span class="font-medium text-zinc-300">SEAT</span>
+                      <span class="text-emerald-400 font-semibold">+20</span>
+                    </div>
+                  </td>
+                  <td class="py-2 text-center font-mono text-zinc-400">23:48</td>
+                  <td class="py-2 text-center text-emerald-400/80">+6:12</td>
+                </tr>
+                <tr>
+                  <td class="py-2">
+                    <div class="flex items-center gap-1.5">
+                      <img src="https://cdn.raiderio.net/images/wow/icons/large/achievement_dungeon_dragonacademy.jpg" class="w-5 h-5 rounded" alt="">
+                      <span class="font-medium text-zinc-300">AA</span>
+                      <span class="text-emerald-400 font-semibold">+19</span>
+                    </div>
+                  </td>
+                  <td class="py-2 text-center font-mono text-zinc-400">29:11</td>
+                  <td class="py-2 text-center text-emerald-400/80">+0:42</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Account CTA -->
+  <section class="py-24 border-t border-zinc-800">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 text-center reveal">
+      <p class="text-xs uppercase tracking-[0.2em] text-emerald-500/80 mb-4 font-medium" data-i18n="cta.eyebrow">Get started</p>
+      <h2 class="text-3xl sm:text-4xl font-bold mb-4" data-i18n="cta.title">Ready to track your scene?</h2>
+      <p class="text-zinc-400 mb-8 leading-relaxed" data-i18n="cta.desc">Free account, username and password only. Build your watchlist, star your rivals, and get a summary every time you return.</p>
+      <div class="flex flex-wrap justify-center gap-4">
+        <a href="/register" class="cta-glow bg-accent-strong hover:bg-accent px-8 py-3.5 font-semibold transition-colors text-zinc-950" data-i18n="cta.register">Create account</a>
+        <a href="/leaderboard" class="border border-zinc-700 hover:border-zinc-500 px-8 py-3.5 text-zinc-300 transition-colors" data-i18n="cta.browse">Browse leaderboards</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-zinc-800 py-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-zinc-500">
+      <a href="/" class="text-xl font-bold text-white tracking-tighter hover:opacity-90">guez.io</a>
+      <p data-i18n="footer.tagline">French Mythic+ leaderboards for 12 specs • Hourly updates</p>
+      <div class="flex gap-4">
+        <a href="/leaderboard" class="hover:text-accent" data-i18n="footer.leaderboard">Leaderboard</a>
+        <a href="/watchlist" class="hover:text-accent" data-i18n="footer.watchlist">Watchlist</a>
+        <a href="/register" class="hover:text-accent" data-i18n="footer.signup">Sign up</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const reveals = document.querySelectorAll('.reveal');
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('visible');
+            io.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+      reveals.forEach((el) => io.observe(el));
+
+      // Hero reveals on load
+      requestAnimationFrame(() => {
+        document.querySelectorAll('.hero-mesh').forEach(() => {});
+        reveals.forEach((el, i) => {
+          if (el.closest('section')?.querySelector('.hero-mesh')) {
+            setTimeout(() => el.classList.add('visible'), 80 + i * 60);
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
